@@ -136,8 +136,14 @@
                     <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <input id="search-input" type="search" placeholder="Search items, houses, or zones..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+                    <input id="search-input" type="search" placeholder="Search items, SKUs, houses, or zones..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
                 </div>
+                <button id="open-scanner-btn" type="button" title="Scan Barcode or Enter SKU" class="px-2.5 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-700/70 text-xs font-extrabold text-sky-300 transition-colors shrink-0 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"></path>
+                    </svg>
+                    <span>Scan</span>
+                </button>
                 <button id="toggle-secondary-filter" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 hover:border-slate-700 transition-colors shrink-0">
                     <span id="secondary-filter-label">Selected Only</span>
                 </button>
@@ -271,6 +277,32 @@
             <div class="flex justify-end gap-2">
                 <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
                 <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Barcode / SKU Quick-Scanner -->
+    <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-sky-300">Barcode / SKU Quick-Scan</h2>
+                <button id="close-scanner-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
+                    <video id="scanner-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                    <div class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500/80 shadow-[0_0_8px_#f43f5e] pointer-events-none"></div>
+                    <div id="scanner-status-banner" class="absolute bottom-2 inset-x-2 text-center text-[11px] font-bold bg-slate-950/80 text-slate-200 px-2.5 py-1 rounded-lg">
+                        Point camera at shelf barcode or enter SKU below
+                    </div>
+                </div>
+                <form id="manual-sku-form" class="space-y-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Scan / Type SKU or Product Code</label>
+                    <div class="flex items-center gap-2">
+                        <input id="manual-sku-input" type="text" placeholder="Scan USB barcode or type SKU..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-sky-500">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shrink-0">Find &amp; +1</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -428,6 +460,8 @@
                         sectionId: secId,
                         group: raw.group || 'General',
                         aisle: raw.aisle || '',
+                        sku: raw.sku || '',
+                        urgent: !!raw.urgent,
                         sortOrder: raw.sortOrder,
                         name: String(raw.name || 'Unnamed Garment'),
                         sizes: { ...createEmptySizesMap(sizeType), ...(raw.sizes || {}) }
@@ -439,6 +473,8 @@
                     sectionId: secId,
                     group: raw.group || 'General',
                     aisle: raw.aisle || '',
+                    sku: raw.sku || '',
+                    urgent: !!raw.urgent,
                     sortOrder: raw.sortOrder,
                     name: String(raw.name || 'Unnamed Item'),
                     qty: Number(raw.qty) || 0,
@@ -549,6 +585,7 @@
                         department: item.department || 'hardlines',
                         name: displayName,
                         aisle: item.aisle || '',
+                        urgent: !!item.urgent,
                         sizeType,
                         totalQty: 0,
                         innerQty: Number(item.innerQty) || 0,
@@ -562,6 +599,7 @@
 
                 const entry = mergedMap.get(mergeKey);
                 entry.sourceItems.push(item);
+                if (item.urgent) entry.urgent = true;
                 if (item.note && !entry.notes.includes(item.note)) entry.notes.push(item.note);
 
                 if (item.department === 'clothing') {
@@ -583,7 +621,7 @@
                 }
             });
 
-            return Array.from(mergedMap.values());
+            return Array.from(mergedMap.values()).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
         }
 
         async function sendPicklistToLiveScreen() {
@@ -617,6 +655,7 @@
                                 name: `${(labels[sz] || sz.toUpperCase())} ${entry.name}`,
                                 qtyLabel: `x${q}`,
                                 dept: 'clothing',
+                                urgent: !!entry.urgent,
                                 note: entry.notes.join('; ')
                             });
                         }
@@ -636,6 +675,7 @@
                         qtyLabel: formatted.primary,
                         secondaryQty: formatted.secondary,
                         dept: 'hardlines',
+                        urgent: !!entry.urgent,
                         note: entry.notes.join('; ')
                     });
                 }
@@ -662,6 +702,7 @@
                         item.qty = 0;
                         item.note = '';
                     }
+                    item.urgent = false;
                 });
                 appMode = 'setup';
                 saveState();
@@ -796,9 +837,12 @@
                                     ? Object.entries(e.sizes || {}).filter(([, v]) => v > 0).map(([k, v]) => `x${v} ${k.toUpperCase()}`).join(', ')
                                     : formatAutomaticContainerQty({ name: e.name, qty: e.totalQty, innerQty: e.innerQty, boxQty: e.boxQty }).primary;
                                 return `
-                                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
-                                        <div class="min-w-0">
-                                            <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(e.name)}</div>
+                                    <div class="p-3 rounded-xl bg-slate-950 border ${e.urgent ? 'border-rose-500/70' : 'border-slate-800'} flex items-center justify-between gap-3">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs sm:text-sm font-bold text-white leading-snug break-words">
+                                                ${e.urgent ? `<span class="inline-block px-1.5 py-0.2 mr-1.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider align-middle">URGENT</span>` : ''}
+                                                ${escapeHtml(e.name)}
+                                            </div>
                                             <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(zonesText)}</div>
                                         </div>
                                         <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-black shrink-0">${escapeHtml(qtyBadge)}</span>
@@ -821,7 +865,7 @@
                 let secItems = deptCatalog.filter(item => item.sectionId === sec.id);
                 if (secondaryFilterActive) secItems = secItems.filter(item => getItemTotalQty(item) > 0);
                 if (query.length > 0) {
-                    secItems = secItems.filter(item => `${item.name} ${item.group || ''} ${sec.label}`.toLowerCase().includes(query));
+                    secItems = secItems.filter(item => `${item.name} ${item.sku || ''} ${item.group || ''} ${sec.label}`.toLowerCase().includes(query));
                 }
                 if (secItems.length === 0 && (query.length > 0 || secondaryFilterActive)) return;
 
@@ -846,9 +890,16 @@
                             const totalGarmentQty = getItemTotalQty(item);
                             return `
                                 <div class="p-3 rounded-xl border ${totalGarmentQty > 0 ? 'bg-slate-900 border-purple-500/50' : 'bg-slate-900/60 border-slate-800/80'} space-y-2">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs sm:text-sm font-bold text-white">${escapeHtml(item.name)}</span>
-                                        ${totalGarmentQty > 0 ? `<span class="text-xs font-extrabold text-purple-300">${totalGarmentQty} total</span>` : ''}
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="flex items-start gap-1.5 min-w-0 flex-1">
+                                            <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(item.name)}</span>
+                                            <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
+                                                item.urgent
+                                                    ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                                                    : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
+                                            }">Urgent</button>
+                                        </div>
+                                        ${totalGarmentQty > 0 ? `<span class="text-xs font-extrabold text-purple-300 shrink-0">${totalGarmentQty} total</span>` : ''}
                                     </div>
                                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                                         ${keys.map(sz => {
@@ -873,7 +924,14 @@
                         return `
                             <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border ${qty > 0 ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80'}">
                                 <div class="min-w-0 flex-1">
-                                    <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.name)}</div>
+                                    <div class="flex items-start gap-1.5 min-w-0">
+                                        <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(item.name)}</span>
+                                        <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
+                                            item.urgent
+                                                ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                                                : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
+                                        }">Urgent</button>
+                                    </div>
                                     <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                         ${item.innerQty > 0 ? `<button type="button" data-step-id="${item.id}" data-step="${item.innerQty}" class="quick-step-btn px-2 py-0.5 rounded-md bg-sky-950/80 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold">+${singular} (${item.innerQty})</button>` : ''}
                                         ${item.boxQty > 0 ? `<button type="button" data-step-id="${item.id}" data-step="${item.boxQty}" class="quick-step-btn px-2 py-0.5 rounded-md bg-indigo-950/80 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+Box (${item.boxQty})</button>` : ''}
@@ -932,6 +990,16 @@
                 btn.addEventListener('click', () => {
                     expandedGroups[btn.dataset.toggleGroup] = !expandedGroups[btn.dataset.toggleGroup];
                     renderMain();
+                });
+            });
+            container.querySelectorAll('.toggle-urgent-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = catalog.find(i => i.id === btn.dataset.urgentId);
+                    if (!item) return;
+                    item.urgent = !item.urgent;
+                    saveState();
+                    renderMain();
+                    showToast(item.urgent ? `Marked "${item.name}" URGENT!` : `Removed URGENT tag`);
                 });
             });
             container.querySelectorAll('.dec-qty-btn').forEach(btn => {
@@ -1077,10 +1145,110 @@
                 catalog.forEach(i => {
                     if (i.department === 'clothing') i.sizes = createEmptySizesMap(getItemSizeConfig(i).sizeType);
                     else { i.qty = 0; i.note = ''; }
+                    i.urgent = false;
                 });
                 saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
                 document.getElementById('confirm-modal').classList.add('hidden');
                 showToast('Quantities cleared');
+            });
+
+            // Barcode / SKU Quick-Scanner
+            const scannerModal = document.getElementById('scanner-modal');
+            const scannerVideo = document.getElementById('scanner-video');
+            const scannerStatus = document.getElementById('scanner-status-banner');
+            const manualSkuInput = document.getElementById('manual-sku-input');
+            let scannerStream = null;
+            let scannerLoopId = null;
+
+            const stopCameraScanner = () => {
+                if (scannerLoopId) { cancelAnimationFrame(scannerLoopId); scannerLoopId = null; }
+                if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+                if (scannerVideo) scannerVideo.srcObject = null;
+            };
+
+            const handleScannedCode = (rawCode) => {
+                const code = String(rawCode || '').trim();
+                if (!code) return;
+                const codeLower = code.toLowerCase();
+                let match = catalog.find(i => i.sku && String(i.sku).trim().toLowerCase() === codeLower);
+                if (!match) match = catalog.find(i => i.name.toLowerCase().includes(codeLower));
+
+                stopCameraScanner();
+                scannerModal.classList.add('hidden');
+
+                if (!match) {
+                    searchQuery = code;
+                    document.getElementById('search-input').value = code;
+                    renderMain();
+                    showToast(`No SKU "${code}" found — filtered search`);
+                    return;
+                }
+
+                activeDepartment = match.department === 'clothing' ? 'clothing' : 'hardlines';
+                activeFloor = 'all';
+                activeSection = match.sectionId;
+                appMode = 'setup';
+                expandedSections[match.sectionId] = true;
+                expandedGroups[`${activeDepartment}::${match.sectionId}::${match.group || 'General'}`] = true;
+
+                if (match.department === 'clothing') {
+                    const { keys } = getItemSizeConfig(match);
+                    const defaultSz = keys.includes('m') ? 'm' : keys[0];
+                    match.sizes[defaultSz] = (Number(match.sizes[defaultSz]) || 0) + 1;
+                } else {
+                    match.qty = (Number(match.qty) || 0) + 1;
+                }
+
+                saveState();
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                showToast(`Scanned: +1 ${getWarehouseDisplayName(match)}`);
+            };
+
+            document.getElementById('open-scanner-btn').addEventListener('click', async () => {
+                manualSkuInput.value = '';
+                scannerModal.classList.remove('hidden');
+                setTimeout(() => manualSkuInput.focus(), 50);
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    scannerStatus.textContent = 'Camera unavailable — scan with USB barcode reader or type SKU below';
+                    return;
+                }
+                try {
+                    scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+                    scannerVideo.srcObject = scannerStream;
+                    if ('BarcodeDetector' in window) {
+                        const detector = new window.BarcodeDetector({
+                            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
+                        });
+                        scannerStatus.textContent = 'Camera ready — hold barcode in front of lens';
+                        const scanFrame = async () => {
+                            if (!scannerStream) return;
+                            try {
+                                const barcodes = await detector.detect(scannerVideo);
+                                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                                    handleScannedCode(barcodes[0].rawValue);
+                                    return;
+                                }
+                            } catch (e) {}
+                            scannerLoopId = requestAnimationFrame(scanFrame);
+                        };
+                        scannerLoopId = requestAnimationFrame(scanFrame);
+                    } else {
+                        scannerStatus.textContent = 'Live camera active — type or scan SKU below to match';
+                    }
+                } catch (err) {
+                    scannerStatus.textContent = 'Camera permission denied — type or scan SKU below';
+                }
+            });
+            document.getElementById('close-scanner-modal-btn').addEventListener('click', () => {
+                stopCameraScanner();
+                scannerModal.classList.add('hidden');
+            });
+            document.getElementById('manual-sku-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleScannedCode(manualSkuInput.value);
             });
 
             // Paste modal

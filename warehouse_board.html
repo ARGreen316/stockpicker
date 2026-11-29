@@ -312,6 +312,7 @@
                     qtyLabel: String(raw.qtyLabel || 'x1'),
                     secondaryQty,
                     dept: raw.dept === 'clothing' ? 'clothing' : 'hardlines',
+                    urgent: !!raw.urgent,
                     note: raw.note || '',
                     arrivedAt: arrivedTime
                 });
@@ -319,6 +320,7 @@
             });
 
             if (added > 0 || payload.replaceBoard) {
+                activeItems.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
                 saveBoardState();
                 renderBoard();
             }
@@ -370,7 +372,7 @@
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const demoId = `demo-${Date.now()}`;
             const demoItems = [
-                { uid: `${demoId}-1`, name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: '2 Boxes', secondaryQty: '48 units total', dept: 'hardlines' },
+                { uid: `${demoId}-1`, name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: '2 Boxes', secondaryQty: '48 units total', dept: 'hardlines', urgent: true },
                 { uid: `${demoId}-2`, name: 'Diagon Alley Christmas Snow Globe', zoneLabel: 'Diagon Alley', floor: 'RG', qtyLabel: '1 Box + x4', secondaryQty: '16 units total', dept: 'hardlines', note: 'Fill front display table' },
                 { uid: `${demoId}-3`, name: 'M Sherpa Hoodie', variantLabel: 'Slytherin', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: 'x6', dept: 'clothing' },
                 { uid: `${demoId}-4`, name: 'Chocolate Frog', zoneLabel: 'Honeydukes', floor: 'RG', qtyLabel: '3 Boxes', secondaryQty: '72 units total', dept: 'hardlines' },
@@ -426,17 +428,22 @@
                     data-line-number="${slotNum}"
                     title="Press ${slotNum} on numpad or tap card to clear"
                     class="fifo-item-card group relative rounded-2xl bg-slate-900/95 hover:bg-slate-900 border-2 ${
-                        isArmed ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-800 hover:border-amber-500/70'
+                        isArmed
+                            ? 'border-amber-400 ring-2 ring-amber-400/40'
+                            : (item.urgent
+                                ? 'border-rose-500/80 hover:border-rose-400 shadow-rose-950/30'
+                                : 'border-slate-800 hover:border-amber-500/70')
                     } p-4 shadow-lg flex items-center justify-between gap-4 cursor-pointer transition-all"
                 >
                     <!-- Left: Big Single-Digit Numpad Badge (1–9) -->
-                    <div class="w-16 h-16 rounded-2xl bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-black text-4xl flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20 tabular-nums">
+                    <div class="w-16 h-16 rounded-2xl ${item.urgent ? 'bg-rose-500 group-hover:bg-rose-400 text-white shadow-rose-500/30' : 'bg-amber-500 group-hover:bg-amber-400 text-slate-950 shadow-amber-500/20'} font-black text-4xl flex items-center justify-center shrink-0 shadow-md tabular-nums">
                         ${slotNum}
                     </div>
 
-                    <!-- Center: Floor, Zone, Item Name, House/Note -->
+                    <!-- Center: Urgent Pill, Floor, Zone, Item Name, House/Note -->
                     <div class="min-w-0 flex-1 space-y-1.5">
                         <div class="flex flex-wrap items-center gap-1.5">
+                            ${item.urgent ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-black uppercase tracking-wider animate-pulse">URGENT</span>` : ''}
                             <span class="px-2 py-0.5 rounded-lg border text-[11px] font-black uppercase tracking-wider ${floorPillClass}">
                                 ${escapeHtml(floorStr)}
                             </span>
@@ -446,7 +453,7 @@
                             ${houseHint ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${getHousePillClass(houseHint)}">${escapeHtml(houseHint)}</span>` : ''}
                             <span class="text-[11px] font-bold text-slate-500 tabular-nums">${escapeHtml(item.arrivedAt || '')}</span>
                         </div>
-                        <h2 class="text-lg sm:text-xl font-black text-white leading-snug truncate">
+                        <h2 class="text-base sm:text-lg xl:text-xl font-black text-white leading-snug break-words">
                             ${escapeHtml(item.name)}
                         </h2>
                         ${item.note ? `<div class="inline-block px-2 py-0.5 rounded-md bg-amber-950/80 border border-amber-700/70 text-amber-300 text-[11px] font-bold">Note: ${escapeHtml(item.note)}</div>` : ''}

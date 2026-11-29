@@ -32,6 +32,44 @@
         input[type=number] {
             -moz-appearance: textfield;
         }
+        /* Clean Black-on-White Printable Shift Sheet */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding-bottom: 0 !important;
+            }
+            header, #bottom-action-bar, #toast, .no-print, button {
+                display: none !important;
+            }
+            #print-sheet-header {
+                display: block !important;
+                border-bottom: 2px solid #000;
+                padding-bottom: 8px;
+                margin-bottom: 14px;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            section, div, label {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border-color: #cbd5e1 !important;
+                box-shadow: none !important;
+                opacity: 1 !important;
+            }
+            span {
+                color: #000000 !important;
+                background: #f1f5f9 !important;
+                border-color: #94a3b8 !important;
+            }
+            input[type="checkbox"] {
+                appearance: auto !important;
+                width: 16px !important;
+                height: 16px !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 pb-28 selection:bg-amber-500/30 selection:text-amber-200">
@@ -146,8 +184,14 @@
                     <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <input id="search-input" type="search" placeholder="Search items, houses, or zones..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    <input id="search-input" type="search" placeholder="Search items, SKUs, houses, or zones..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                 </div>
+                <button id="open-scanner-btn" type="button" title="Scan Barcode or Enter SKU" class="px-2.5 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-700/70 text-xs font-extrabold text-sky-300 transition-colors shrink-0 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"></path>
+                    </svg>
+                    <span>Scan</span>
+                </button>
                 <button id="toggle-secondary-filter" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 hover:border-slate-700 transition-colors shrink-0">
                     <span id="secondary-filter-label">Selected Only</span>
                 </button>
@@ -171,6 +215,15 @@
 
     <!-- Main Content Container -->
     <main class="max-w-4xl mx-auto px-4 pt-4">
+        <!-- Print-Only Header (visible when printing shift sheet) -->
+        <div id="print-sheet-header" class="hidden">
+            <div class="flex items-center justify-between">
+                <h1 id="print-sheet-title" class="text-xl font-black uppercase">Store Stock Picklist</h1>
+                <span id="print-sheet-timestamp" class="text-xs font-bold"></span>
+            </div>
+            <p id="print-sheet-meta" class="text-xs mt-1"></p>
+        </div>
+
         <div id="checklist-container" class="space-y-4">
             <!-- Populated dynamically via JS -->
         </div>
@@ -194,6 +247,12 @@
                 Tap <span class="text-slate-200 font-bold">+</span> to add items to your warehouse run
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                <button id="print-picklist-btn" type="button" title="Print Shift Picklist & Shortages" class="hidden px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Print</span>
+                </button>
                 <button id="copy-shortages-btn" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-rose-500/20 flex items-center gap-1.5">
                     <span>Copy Shortages (<span id="shortages-count-label">0</span>)</span>
                 </button>
@@ -346,10 +405,16 @@
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Work Name</label>
                     <input id="edit-item-name-input" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-bold text-white focus:outline-none focus:border-amber-500">
                 </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Warehouse Aisle / Bay (Optional)</label>
-                    <input id="edit-item-aisle-input" type="text" list="warehouse-aisles-datalist" placeholder="e.g. Aisle 1, Aisle 2, Mezzanine" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-sky-300 placeholder-slate-600 focus:outline-none focus:border-sky-500">
-                    <datalist id="warehouse-aisles-datalist"></datalist>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Warehouse Aisle / Bay</label>
+                        <input id="edit-item-aisle-input" type="text" list="warehouse-aisles-datalist" placeholder="e.g. Drinkware, Wands" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-sky-300 placeholder-slate-600 focus:outline-none focus:border-sky-500">
+                        <datalist id="warehouse-aisles-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">SKU / Barcode (Optional)</label>
+                        <input id="edit-item-sku-input" type="text" placeholder="e.g. 5055583412345" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Assigned Store Zone(s)</label>
@@ -622,6 +687,37 @@
         </div>
     </div>
 
+    <!-- Modal 9: Barcode / SKU Quick-Scanner -->
+    <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-sky-300">Barcode / SKU Quick-Scan</h2>
+                <button id="close-scanner-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="scanner-camera-wrap" class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
+                    <video id="scanner-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                    <div class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500/80 shadow-[0_0_8px_#f43f5e] pointer-events-none"></div>
+                    <div id="scanner-status-banner" class="absolute bottom-2 inset-x-2 text-center text-[11px] font-bold bg-slate-950/80 text-slate-200 px-2.5 py-1 rounded-lg">
+                        Point camera at shelf barcode or enter SKU below
+                    </div>
+                </div>
+
+                <form id="manual-sku-form" class="space-y-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Scan / Type SKU or Product Code</label>
+                    <div class="flex items-center gap-2">
+                        <input id="manual-sku-input" type="text" placeholder="Scan USB barcode or type SKU..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-sky-500">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shrink-0">Find &amp; +1</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl border border-emerald-400/30">
         Copied to clipboard!
@@ -630,6 +726,8 @@
     <script>
         // Application State & Storage Key
         const STORAGE_KEY = 'stock_picker_beta_catalog_v3';
+
+        // Clothing Size Sets
         const SIZE_SETS = {
             adult: {
                 keys: ['xs', 's', 'm', 'l', 'xl', 'xxl'],
@@ -648,18 +746,20 @@
                 labels: { '0-3m': '0-3M', '3-6m': '3-6M', '6-12m': '6-12M', '12-18m': '12-18M', '18-24m': '18-24M' }
             }
         };
+
+        // Core Application State
         let catalog = [];
         let shelfPhotos = {};
         let sectionFloors = {};
         let warehouseAisles = [];
-        let shortageFlags = {}; // key -> { requested, found, name, dept, aisle, zones }
-        let picklistViewMode = 'aisle'; // 'aisle' | 'zone'
-        let activeFloor = 'all'; // 'all' | 'RG' | 'First Floor'
-        let activeDepartment = 'hardlines'; // 'hardlines' | 'clothing'
-        let appMode = 'setup'; // 'setup' | 'picklist'
+        let shortageFlags = {};
+        let activeDepartment = 'hardlines';
+        let activeFloor = 'all';
         let activeSection = 'all';
-        let searchQuery = '';
+        let appMode = 'setup';
+        let picklistViewMode = 'aisle';
         let secondaryFilterActive = false;
+        let searchQuery = '';
         let expandedSections = {};
         let expandedGroups = {};
 
@@ -945,6 +1045,8 @@
                                 sectionId: item.sectionId === 'quidditch' ? 'qudditch' : item.sectionId,
                                 department: dept,
                                 aisle: item.aisle || '',
+                                sku: item.sku || '',
+                                urgent: !!item.urgent,
                                 sizeType,
                                 sizes: dept === 'clothing'
                                     ? { ...createEmptySizesMap(sizeType), ...(item.sizes || {}) }
@@ -987,6 +1089,7 @@
                             sectionId: item.sectionId,
                             group: item.group || 'General',
                             aisle: item.aisle || '',
+                            sku: item.sku || undefined,
                             sortOrder: item.sortOrder !== undefined ? Number(item.sortOrder) : undefined,
                             name: item.name
                         };
@@ -997,6 +1100,7 @@
                         sectionId: item.sectionId,
                         group: item.group || 'General',
                         aisle: item.aisle || '',
+                        sku: item.sku || undefined,
                         sortOrder: item.sortOrder !== undefined ? Number(item.sortOrder) : undefined,
                         name: item.name,
                         innerQty: Number(item.innerQty) || 0,
@@ -1034,6 +1138,7 @@
                 const key = `${dept}::${normalizedSecId}::${grp.toLowerCase()}::${String(raw.name || '').trim().toLowerCase()}`;
                 const prev = existingByKey.get(key);
                 const aisleVal = raw.aisle || (prev && prev.aisle) || '';
+                const skuVal = raw.sku || (prev && prev.sku) || '';
                 if (aisleVal && !warehouseAisles.includes(aisleVal)) {
                     warehouseAisles.push(aisleVal);
                 }
@@ -1047,6 +1152,9 @@
                         sectionId: normalizedSecId,
                         group: grp,
                         aisle: aisleVal,
+                        sku: skuVal,
+                        urgent: prev ? !!prev.urgent : false,
+                        sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder),
                         name: String(raw.name || 'Unnamed Garment'),
                         sizes: prev && prev.sizes ? { ...createEmptySizesMap(sizeType), ...prev.sizes } : createEmptySizesMap(sizeType),
                         pickedSizes: prev && prev.pickedSizes ? { ...createEmptyPickedSizesMap(sizeType), ...prev.pickedSizes } : createEmptyPickedSizesMap(sizeType)
@@ -1058,6 +1166,9 @@
                     sectionId: normalizedSecId,
                     group: grp,
                     aisle: aisleVal,
+                    sku: skuVal,
+                    urgent: prev ? !!prev.urgent : false,
+                    sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder),
                     name: String(raw.name || 'Unnamed Item'),
                     qty: prev ? (Number(prev.qty) || 0) : 0,
                     picked: prev ? !!prev.picked : false,
@@ -1073,147 +1184,7 @@
             renderMain();
         }
 
-        // RFC-4180 CSV parser & direct CSV-to-Catalog importer
-        function parseCSVRows(text) {
-            const rows = [];
-            let currentRow = [];
-            let currentField = '';
-            let inQuotes = false;
-            const cleanText = text.replace(/^\uFEFF/, '');
-
-            for (let i = 0; i < cleanText.length; i++) {
-                const ch = cleanText[i];
-                const next = cleanText[i + 1];
-                if (inQuotes) {
-                    if (ch === '"' && next === '"') {
-                        currentField += '"';
-                        i++;
-                    } else if (ch === '"') {
-                        inQuotes = false;
-                    } else {
-                        currentField += ch;
-                    }
-                } else {
-                    if (ch === '"') {
-                        inQuotes = true;
-                    } else if (ch === ',') {
-                        currentRow.push(currentField);
-                        currentField = '';
-                    } else if (ch === '\r' && next === '\n') {
-                        currentRow.push(currentField);
-                        rows.push(currentRow);
-                        currentRow = [];
-                        currentField = '';
-                        i++;
-                    } else if (ch === '\n' || ch === '\r') {
-                        currentRow.push(currentField);
-                        rows.push(currentRow);
-                        currentRow = [];
-                        currentField = '';
-                    } else {
-                        currentField += ch;
-                    }
-                }
-            }
-            if (currentField.length > 0 || currentRow.length > 0) {
-                currentRow.push(currentField);
-                rows.push(currentRow);
-            }
-            return rows.filter(r => r.some(cell => cell.trim() !== ''));
-        }
-
-        function importCSVToCatalog(csvText) {
-            const rows = parseCSVRows(csvText);
-            if (rows.length < 2) {
-                showToast('CSV file appears empty');
-                return;
-            }
-            const headers = rows[0].map(h => h.trim());
-            const zoneLabelToId = new Map(STORE_SECTIONS.map(z => [z.label.toLowerCase(), z.id]));
-            zoneLabelToId.set('quidditch', 'qudditch');
-
-            const dedupedEntries = new Map();
-            let seq = 1;
-
-            rows.slice(1).forEach(cols => {
-                const rec = {};
-                headers.forEach((h, idx) => {
-                    rec[h] = (cols[idx] ?? '').trim();
-                });
-
-                const name = rec['Product Name'] || rec['Title'] || rec['Name'] || '';
-                if (!name) return;
-
-                const isSock = /\bsocks?\b/i.test(name);
-                const deptRaw = (rec['Suggested Dept'] || rec['Department'] || 'Hard Lines').toLowerCase();
-                const dept = isSock ? 'hardlines' : (deptRaw === 'clothing' ? 'clothing' : 'hardlines');
-                const variantCol = rec['Variant / Size'] || rec['Variant'] || rec['Size'] || '';
-                const sizeType = dept === 'clothing' ? inferSizeTypeFromText(`${name} ${variantCol}`) : undefined;
-                const subsection = rec['Suggested Subsection'] || rec['Subsection'] || 'General';
-                const innerQty = parseInt(rec['Inner / Pack Qty'] || rec['Inner Qty'] || '0', 10) || 0;
-                const boxQty = parseInt(rec['Box Qty'] || '0', 10) || 0;
-
-                const zones = [];
-                let isBinned = false;
-                ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone'].forEach(col => {
-                    const val = (rec[col] || '').trim();
-                    if (!val) return;
-                    if (['bin', 'binned', 'exclude'].includes(val.toLowerCase())) {
-                        isBinned = true;
-                    } else if (!zones.includes(val)) {
-                        zones.push(val);
-                    }
-                });
-
-                if (isBinned && zones.length === 0) return;
-
-                zones.forEach(zoneLabel => {
-                    const secId = zoneLabelToId.get(zoneLabel.toLowerCase()) || zoneLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                    if (isSock && !/\b(s\/m|m\/l)\b/i.test(name)) {
-                        ['S/M', 'M/L'].forEach(szLabel => {
-                            const sockName = `${name} ${szLabel}`;
-                            const dedupeKey = `hardlines::${secId}::${subsection.toLowerCase()}::${sockName.toLowerCase()}`;
-                            if (!dedupedEntries.has(dedupeKey)) {
-                                dedupedEntries.set(dedupeKey, {
-                                    id: `item-${seq++}`,
-                                    department: 'hardlines',
-                                    sectionId: secId,
-                                    group: subsection,
-                                    name: sockName,
-                                    innerQty,
-                                    boxQty
-                                });
-                            }
-                        });
-                        return;
-                    }
-                    const dedupeKey = `${dept}::${secId}::${subsection.toLowerCase()}::${name.toLowerCase()}`;
-                    if (!dedupedEntries.has(dedupeKey)) {
-                        dedupedEntries.set(dedupeKey, {
-                            id: `${dept === 'clothing' ? 'cloth' : 'item'}-${seq++}`,
-                            department: dept,
-                            sizeType,
-                            sectionId: secId,
-                            group: subsection,
-                            name,
-                            innerQty,
-                            boxQty
-                        });
-                    }
-                });
-            });
-
-            const importedList = Array.from(dedupedEntries.values());
-            if (importedList.length === 0) {
-                showToast('No zoned products found in CSV');
-                return;
-            }
-
-            applyImportedCatalog({ catalog: importedList });
-            showToast(`Imported ${importedList.length} zone entries from CSV!`);
-        }
-
-        // Render Store Zone Filter Pills
+        // Render Store Zone Filter Tabs
         function renderTabs() {
             const tabsEl = document.getElementById('category-tabs');
             if (!tabsEl) return;
@@ -1223,30 +1194,22 @@
                 activeSection = 'all';
             }
 
-            const deptCatalog = catalog.filter(i =>
-                (i.department || 'hardlines') === activeDepartment && visibleSecIds.has(i.sectionId)
-            );
-
-            const totalActiveLines = deptCatalog.reduce((sum, i) => sum + getItemActiveLinesCount(i), 0);
-            const allActive = activeSection === 'all';
-            const allLabel = activeFloor === 'all' ? 'All Zones' : `All ${activeFloor} Zones`;
+            const deptCatalog = catalog.filter(i => (i.department || 'hardlines') === activeDepartment && visibleSecIds.has(i.sectionId));
+            const totalActive = deptCatalog.reduce((s, i) => s + getItemActiveLinesCount(i), 0);
 
             let html = `
                 <button type="button" data-sec-tab="all" class="zone-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border shrink-0 flex items-center gap-1.5 ${
-                    allActive
+                    activeSection === 'all'
                         ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                         : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
                 }">
-                    <span>${escapeHtml(allLabel)}</span>
-                    ${totalActiveLines > 0 ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] font-black tabular-nums ${allActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-amber-300'}">${totalActiveLines}</span>` : ''}
+                    <span>${activeFloor === 'all' ? 'All Zones' : `All ${activeFloor}`}</span>
+                    ${totalActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black bg-slate-950/20">${totalActive}</span>` : ''}
                 </button>
             `;
 
             visibleSecs.forEach(sec => {
-                const secItems = deptCatalog.filter(i => i.sectionId === sec.id);
-                const secActiveLines = secItems.reduce((sum, i) => sum + getItemActiveLinesCount(i), 0);
-                if (appMode === 'picklist' && secActiveLines === 0) return;
-
+                const secActive = deptCatalog.filter(i => i.sectionId === sec.id).reduce((s, i) => s + getItemActiveLinesCount(i), 0);
                 const isActive = activeSection === sec.id;
                 html += `
                     <button type="button" data-sec-tab="${sec.id}" class="zone-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 flex items-center gap-1.5 ${
@@ -1255,7 +1218,7 @@
                             : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
                     }">
                         <span>${escapeHtml(sec.label)}</span>
-                        ${secActiveLines > 0 ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] font-black tabular-nums ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-amber-300'}">${secActiveLines}</span>` : ''}
+                        ${secActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-amber-300'}">${secActive}</span>` : ''}
                     </button>
                 `;
             });
@@ -1264,16 +1227,14 @@
             tabsEl.querySelectorAll('.zone-tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeSection = btn.dataset.secTab;
-                    if (activeSection !== 'all') {
-                        expandedSections[activeSection] = true;
-                    }
+                    if (activeSection !== 'all') expandedSections[activeSection] = true;
                     renderTabs();
                     renderMain();
                 });
             });
         }
 
-        // Sync Department Toggle, Mode Toggle, Progress Bar, and Sticky Bottom Bar
+        // Update Top & Bottom Progress Bars and Mode Badges
         function updateHeaderAndBars() {
             const setupBtn = document.getElementById('mode-setup-btn');
             const picklistBtn = document.getElementById('mode-picklist-btn');
@@ -1283,6 +1244,7 @@
             const percentText = document.getElementById('status-percent-text');
             const progressBar = document.getElementById('progress-bar');
             const bottomInfo = document.getElementById('bottom-bar-info');
+            const printBtn = document.getElementById('print-picklist-btn');
             const shortagesBtn = document.getElementById('copy-shortages-btn');
             const shortagesCountLabel = document.getElementById('shortages-count-label');
             const whatsappBtn = document.getElementById('whatsapp-share-btn');
@@ -1354,6 +1316,7 @@
                 bottomInfo.innerHTML = activeLines > 0
                     ? `<span class="text-white font-bold">${activeLines}</span> line${activeLines === 1 ? '' : 's'} (${totalUnits} units) ready`
                     : `Tap <span class="text-slate-200 font-bold">+</span> to add items to your warehouse run`;
+                if (printBtn) printBtn.classList.add('hidden');
                 if (shortagesBtn) shortagesBtn.classList.add('hidden');
                 whatsappBtn.classList.add('hidden');
                 primaryBtn.className = 'px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/20 flex items-center gap-2 shrink-0';
@@ -1369,6 +1332,7 @@
                 progressBar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
                 progressBar.style.width = `${pct}%`;
                 bottomInfo.innerHTML = `<span class="text-emerald-400 font-bold">${pickedLines}/${activeLines}</span> picked · <span class="text-slate-200 font-semibold">${totalUnits}</span> units`;
+                if (printBtn) printBtn.classList.remove('hidden');
                 if (shortagesBtn && shortagesCountLabel) {
                     shortagesCountLabel.textContent = activeShortageCount;
                     shortagesBtn.classList.toggle('hidden', activeShortageCount === 0);
@@ -1405,6 +1369,7 @@
                         department: item.department || 'hardlines',
                         name: displayName,
                         aisle: item.aisle || '',
+                        urgent: !!item.urgent,
                         sizeType,
                         totalQty: 0,
                         innerQty: Number(item.innerQty) || 0,
@@ -1419,6 +1384,7 @@
 
                 const entry = mergedMap.get(mergeKey);
                 entry.sourceItems.push(item);
+                if (item.urgent) entry.urgent = true;
                 if (!entry.aisle && item.aisle) entry.aisle = item.aisle;
                 if (!entry.innerQty && item.innerQty) entry.innerQty = Number(item.innerQty) || 0;
                 if (!entry.boxQty && item.boxQty) entry.boxQty = Number(item.boxQty) || 0;
@@ -1470,7 +1436,7 @@
                     entry.isPicked = allSourcesPicked;
                 }
                 return entry;
-            });
+            }).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
         }
 
         // Re-attach House or LEGO prefix/suffix in Warehouse Picklist if stripped on Shop Floor view
@@ -1518,6 +1484,7 @@
             const lines = [`=== ${deptTitle}${floorTag} ===`];
 
             const formatEntryLine = (entry, includeZoneBreakdown = false) => {
+                const urgentPrefix = entry.urgent ? '[URGENT] ' : '';
                 const noteSuffix = entry.notes.length > 0 ? ` (${entry.notes.join('; ')})` : '';
                 const uniqueZones = [...new Set(entry.zoneParts.map(p => p.zone))];
                 const splitSuffix = (includeZoneBreakdown && uniqueZones.length > 1)
@@ -1531,7 +1498,7 @@
                         const q = Number(entry.sizes[sz] || 0);
                         if (q > 0) sizeParts.push(`x${q} ${labels[sz] || sz.toUpperCase()}`);
                     });
-                    return `${sizeParts.join(', ')} ${entry.name}${splitSuffix}${noteSuffix}`;
+                    return `${urgentPrefix}${sizeParts.join(', ')} ${entry.name}${splitSuffix}${noteSuffix}`;
                 } else {
                     const formatted = formatAutomaticContainerQty({
                         name: entry.name,
@@ -1540,7 +1507,7 @@
                         boxQty: entry.boxQty
                     });
                     const unitSuffix = formatted.hasBreakdown ? ` (${entry.totalQty} items)` : '';
-                    return `${formatted.primary} ${entry.name}${unitSuffix}${splitSuffix}${noteSuffix}`;
+                    return `${urgentPrefix}${formatted.primary} ${entry.name}${unitSuffix}${splitSuffix}${noteSuffix}`;
                 }
             };
 
@@ -1776,75 +1743,6 @@
             return rawName;
         }
 
-        // Merge imported catalog JSON while preserving any active quantities already entered on device
-        function applyImportedCatalog(data) {
-            if (data && data.shelfPhotos && typeof data.shelfPhotos === 'object') {
-                shelfPhotos = { ...shelfPhotos, ...data.shelfPhotos };
-            }
-            if (data && data.sectionFloors && typeof data.sectionFloors === 'object') {
-                sectionFloors = { ...sectionFloors, ...data.sectionFloors };
-            }
-            if (data && Array.isArray(data.warehouseAisles) && data.warehouseAisles.length > 0) {
-                warehouseAisles = [...data.warehouseAisles];
-            }
-            const incomingList = Array.isArray(data) ? data : (data && Array.isArray(data.catalog) ? data.catalog : null);
-            if (!incomingList || incomingList.length === 0) return;
-
-            const existingByKey = new Map();
-            catalog.forEach(item => {
-                const key = `${item.department || 'hardlines'}::${item.sectionId}::${(item.group || 'General').toLowerCase()}::${item.name.trim().toLowerCase()}`;
-                existingByKey.set(key, item);
-            });
-
-            catalog = incomingList.map((raw, i) => {
-                const isSock = /\bsocks?\b/i.test(String(raw.name || ''));
-                const dept = isSock ? 'hardlines' : (raw.department === 'clothing' ? 'clothing' : 'hardlines');
-                const grp = raw.group || 'General';
-                const normalizedSecId = raw.sectionId === 'quidditch' ? 'qudditch' : (raw.sectionId || 'qudditch');
-                const key = `${dept}::${normalizedSecId}::${grp.toLowerCase()}::${String(raw.name || '').trim().toLowerCase()}`;
-                const prev = existingByKey.get(key);
-                const aisleVal = raw.aisle || (prev && prev.aisle) || '';
-                if (aisleVal && !warehouseAisles.includes(aisleVal)) {
-                    warehouseAisles.push(aisleVal);
-                }
-
-                if (dept === 'clothing') {
-                    const sizeType = (raw.sizeType && SIZE_SETS[raw.sizeType]) ? raw.sizeType : inferSizeTypeFromText(raw.name);
-                    return {
-                        id: raw.id || (prev && prev.id) || `cloth-${Date.now()}-${i}`,
-                        department: 'clothing',
-                        sizeType,
-                        sectionId: normalizedSecId,
-                        group: grp,
-                        aisle: aisleVal,
-                        sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder !== undefined ? Number(prev.sortOrder) : undefined),
-                        name: cleanRedundantHouseName(raw.name || 'Unnamed Garment', grp),
-                        sizes: prev && prev.sizes ? { ...createEmptySizesMap(sizeType), ...prev.sizes } : createEmptySizesMap(sizeType),
-                        pickedSizes: prev && prev.pickedSizes ? { ...createEmptyPickedSizesMap(sizeType), ...prev.pickedSizes } : createEmptyPickedSizesMap(sizeType)
-                    };
-                }
-                return {
-                    id: raw.id || (prev && prev.id) || `item-${Date.now()}-${i}`,
-                    department: 'hardlines',
-                    sectionId: normalizedSecId,
-                    group: grp,
-                    aisle: aisleVal,
-                    sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder !== undefined ? Number(prev.sortOrder) : undefined),
-                    name: cleanRedundantHouseName(raw.name || 'Unnamed Item', grp),
-                    qty: prev ? (Number(prev.qty) || 0) : 0,
-                    picked: prev ? !!prev.picked : false,
-                    note: prev ? (prev.note || '') : '',
-                    innerQty: Number(raw.innerQty) || 0,
-                    boxQty: Number(raw.boxQty) || 0
-                };
-            });
-
-            saveState();
-            renderTabs();
-            updateHeaderAndBars();
-            renderMain();
-        }
-
         // Render Main Collapsible Zones, Subsections & Items (Hard Lines or Clothing)
         function renderMain() {
             const container = document.getElementById('checklist-container');
@@ -1886,8 +1784,9 @@
                             }">
                                 <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                                     <input type="checkbox" data-merged-key="${escapeHtml(entry.key)}" data-size="${sz}" ${isPicked ? 'checked' : ''} class="merged-cloth-pick-cb w-5 h-5 rounded-lg border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500 shrink-0">
-                                    <div class="min-w-0">
-                                        <div class="text-xs sm:text-sm font-bold ${isPicked && !flag ? 'line-through text-slate-500' : 'text-white'} truncate">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs sm:text-sm font-bold leading-snug break-words ${isPicked && !flag ? 'line-through text-slate-500' : 'text-white'}">
+                                            ${entry.urgent ? `<span class="inline-block px-1.5 py-0.2 mr-1.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider align-middle">URGENT</span>` : ''}
                                             <span class="uppercase text-purple-300 mr-1">${labels[sz]}</span> ${escapeHtml(entry.name)}
                                         </div>
                                         ${zoneBreakdownText ? `<div class="text-[10px] font-semibold text-slate-400 mt-0.5">${escapeHtml(zoneBreakdownText)}</div>` : ''}
@@ -1938,8 +1837,11 @@
                         }">
                             <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                                 <input type="checkbox" data-merged-key="${escapeHtml(entry.key)}" ${isPicked ? 'checked' : ''} class="merged-pick-cb w-5 h-5 rounded-lg border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500 shrink-0">
-                                <div class="min-w-0">
-                                    <div class="text-xs sm:text-sm font-bold ${isPicked && !flag ? 'line-through text-slate-500' : 'text-white'} truncate">${escapeHtml(entry.name)}</div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs sm:text-sm font-bold leading-snug break-words ${isPicked && !flag ? 'line-through text-slate-500' : 'text-white'}">
+                                        ${entry.urgent ? `<span class="inline-block px-1.5 py-0.2 mr-1.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider align-middle">URGENT</span>` : ''}
+                                        ${escapeHtml(entry.name)}
+                                    </div>
                                     ${subDetails ? `<div class="text-[10px] font-semibold text-slate-400 mt-0.5">${escapeHtml(subDetails)}</div>` : ''}
                                     ${flagBadge ? `<div class="mt-1">${flagBadge}</div>` : ''}
                                     ${noteHtml}
@@ -2154,7 +2056,7 @@
                 // Apply search query filter
                 if (query.length > 0) {
                     secItems = secItems.filter(item => {
-                        const haystack = `${item.name} ${item.group || ''} ${sec.label}`.toLowerCase();
+                        const haystack = `${item.name} ${item.sku || ''} ${item.group || ''} ${sec.label}`.toLowerCase();
                         return haystack.includes(query);
                     });
                 }
@@ -2231,10 +2133,15 @@
 
                                     rowsHtml += `
                                         <div class="p-3 rounded-xl border transition-all ${totalGarmentQty > 0 ? 'bg-slate-900 border-purple-500/50' : 'bg-slate-900/60 border-slate-800/80'} space-y-2.5">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <div class="flex items-center gap-1.5 min-w-0">
-                                                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(displayItemName)}</span>
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="flex items-start gap-1.5 min-w-0 flex-1">
+                                                    <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(displayItemName)}</span>
                                                     ${sizeBadgeLabel ? `<span class="px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-700/60 text-purple-300 text-[10px] font-bold shrink-0">${sizeBadgeLabel}</span>` : ''}
+                                                    <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
+                                                        item.urgent
+                                                            ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                                                            : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
+                                                    }">Urgent</button>
                                                     <button type="button" data-edit-id="${item.id}" title="Rename / Change Sizes" class="open-edit-btn p-1 rounded-md text-slate-400 hover:text-amber-300 hover:bg-slate-800 shrink-0">
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                                     </button>
@@ -2259,10 +2166,10 @@
                                                     ? 'bg-slate-900/40 border-slate-800/60 opacity-60'
                                                     : 'bg-slate-900 border-slate-800 hover:border-slate-700'
                                             }">
-                                                <div class="flex items-center gap-3 min-w-0">
+                                                <div class="flex items-center gap-3 min-w-0 flex-1">
                                                     <input type="checkbox" data-cloth-pick="${item.id}" data-size="${sz}" ${isPicked ? 'checked' : ''} class="cloth-pick-cb w-5 h-5 rounded-lg border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500 shrink-0">
-                                                    <div class="min-w-0">
-                                                        <div class="text-xs sm:text-sm font-bold ${isPicked ? 'line-through text-slate-500' : 'text-white'} truncate">
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="text-xs sm:text-sm font-bold leading-snug break-words ${isPicked ? 'line-through text-slate-500' : 'text-white'}">
                                                             <span class="uppercase text-purple-300 mr-1">${labels[sz]}</span> ${escapeHtml(displayItemName)}
                                                         </div>
                                                     </div>
@@ -2296,8 +2203,13 @@
                                             qty > 0 ? 'bg-slate-900 border-amber-500/50' : 'bg-slate-900/60 border-slate-800/80'
                                         }">
                                             <div class="min-w-0 flex-1">
-                                                <div class="flex items-center gap-1.5 min-w-0">
-                                                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(displayItemName)}</span>
+                                                <div class="flex items-start gap-1.5 min-w-0">
+                                                    <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(displayItemName)}</span>
+                                                    <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
+                                                        item.urgent
+                                                            ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                                                            : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
+                                                    }">Urgent</button>
                                                     <button type="button" data-edit-id="${item.id}" title="Rename item" class="open-edit-btn p-1 rounded-md text-slate-400 hover:text-amber-300 hover:bg-slate-800 shrink-0">
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                                     </button>
@@ -2330,10 +2242,10 @@
                                                 ? 'bg-slate-900/40 border-slate-800/60 opacity-60'
                                                 : 'bg-slate-900 border-slate-800 hover:border-slate-700'
                                         }">
-                                            <div class="flex items-center gap-3 min-w-0">
+                                            <div class="flex items-center gap-3 min-w-0 flex-1">
                                                 <input type="checkbox" data-pick-id="${item.id}" ${isPicked ? 'checked' : ''} class="pick-item-cb w-5 h-5 rounded-lg border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500 shrink-0">
-                                                <div class="min-w-0">
-                                                    <div class="text-xs sm:text-sm font-bold ${isPicked ? 'line-through text-slate-500' : 'text-white'} truncate">${escapeHtml(displayItemName)}</div>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="text-xs sm:text-sm font-bold leading-snug break-words ${isPicked ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(displayItemName)}</div>
                                                     ${formatted.secondary ? `<div class="text-[10px] font-semibold text-slate-400 mt-0.5">${escapeHtml(formatted.secondary)}</div>` : ''}
                                                 </div>
                                             </div>
@@ -2484,17 +2396,14 @@
                 });
             });
 
-            // Hard Lines quantity steppers & inputs
-            container.querySelectorAll('.dec-qty-btn').forEach(btn => {
+            container.querySelectorAll('.toggle-urgent-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const item = catalog.find(i => i.id === btn.dataset.decId);
+                    const item = catalog.find(i => i.id === btn.dataset.urgentId);
                     if (!item) return;
-                    item.qty = Math.max(0, (Number(item.qty) || 0) - 1);
-                    if (item.qty === 0) item.picked = false;
+                    item.urgent = !item.urgent;
                     saveState();
-                    renderTabs();
-                    updateHeaderAndBars();
                     renderMain();
+                    showToast(item.urgent ? `Marked "${item.name}" URGENT!` : `Removed URGENT tag from "${item.name}"`);
                 });
             });
 
@@ -2510,46 +2419,11 @@
                 });
             });
 
-            container.querySelectorAll('.quick-step-btn').forEach(btn => {
+            container.querySelectorAll('.dec-qty-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const item = catalog.find(i => i.id === btn.dataset.addStepId);
-                    const step = parseInt(btn.dataset.addStep, 10) || 0;
-                    if (!item || step <= 0) return;
-                    item.qty = (Number(item.qty) || 0) + step;
-                    saveState();
-                    renderTabs();
-                    updateHeaderAndBars();
-                    renderMain();
-                });
-            });
-
-            container.querySelectorAll('.open-shortage-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const mKey = btn.dataset.shortageKey;
-                    const sz = btn.dataset.shortageSize || '';
-                    const entry = getMergedPicklistEntries().find(en => en.key === mKey);
-                    if (!entry) return;
-                    const requested = sz ? Number((entry.sizes && entry.sizes[sz]) || 0) : entry.totalQty;
-                    const labelSuffix = sz ? ` (${sz.toUpperCase()})` : '';
-                    const flagKey = sz ? `${mKey}::${sz}` : mKey;
-                    const existingFlag = shortageFlags[flagKey];
-
-                    document.getElementById('shortage-merged-key').value = mKey;
-                    document.getElementById('shortage-size-key').value = sz;
-                    document.getElementById('shortage-modal-title').textContent = `${entry.name}${labelSuffix}`;
-                    document.getElementById('shortage-requested-label').textContent = `Requested by shop floor: x${requested}`;
-                    document.getElementById('shortage-found-input').value = existingFlag ? existingFlag.found : 0;
-                    document.getElementById('shortage-modal').classList.remove('hidden');
-                });
-            });
-
-            container.querySelectorAll('.qty-number-input').forEach(inp => {
-                inp.addEventListener('change', () => {
-                    const item = catalog.find(i => i.id === inp.dataset.qtyInput);
+                    const item = catalog.find(i => i.id === btn.dataset.decId);
                     if (!item) return;
-                    item.qty = Math.max(0, parseInt(inp.value, 10) || 0);
+                    item.qty = Math.max(0, (Number(item.qty) || 0) - 1);
                     if (item.qty === 0) item.picked = false;
                     saveState();
                     renderTabs();
@@ -2670,7 +2544,7 @@
                     document.getElementById('edit-item-name-input').value = item.name;
                     document.getElementById('edit-item-group-input').value = item.group || 'General';
                     document.getElementById('edit-item-aisle-input').value = item.aisle || '';
-
+                    document.getElementById('edit-item-sku-input').value = item.sku || '';
                     const aisleDatalist = document.getElementById('warehouse-aisles-datalist');
                     if (aisleDatalist) {
                         const knownAisles = [...new Set([...warehouseAisles, ...catalog.map(i => i.aisle).filter(Boolean)])];
@@ -2856,6 +2730,9 @@
 
                 // 2. Check for Subsection header (e.g. "MUGS:", "Ornaments:", "Hedwig trolley:", or "_Gryffindor_")
                 if (!hasQtyOnLine && (endsWithColon || (isHeaderLike && noColonText.length <= 28))) {
+                    if (/^combined\s+multi-?zone$/i.test(noColonText)) {
+                        return;
+                    }
                     let matchedHouse = null;
                     for (const hm of houseMatchers) {
                         if (hm.regex.test(noColonText)) {
@@ -2867,48 +2744,96 @@
                     return;
                 }
 
-                // 3. Extract inline parenthetical notes e.g. "(if not fill it with 9 interactive owls)" or "(we need 1 whole basket)"
+                // 3. Extract inline parenthetical notes e.g. "(if not fill it with 9 interactive owls)" or strip multi-zone split summaries "(2 Qudditch + 1 Robes)"
                 const extractedNotes = [];
                 let explicitTotalItemsFromParen = 0;
+                const zoneLabelNames = STORE_SECTIONS.map(s => s.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+                const zoneSplitRx = new RegExp(`^\\d+\\s+(?:${zoneLabelNames})(?:\\s*\\+\\s*\\d+\\s+(?:${zoneLabelNames}))+$`, 'i');
+
                 const lineWithoutNotes = stripped.replace(/\(([^)]+)\)/g, (_, noteContent) => {
                     const cleanNote = noteContent.trim();
                     const itemsTotalMatch = cleanNote.match(/^(\d+)\s+items?\s*(?:total)?$/i);
                     if (itemsTotalMatch) {
                         explicitTotalItemsFromParen = parseInt(itemsTotalMatch[1], 10) || 0;
-                    } else {
+                    } else if (!zoneSplitRx.test(cleanNote)) {
                         extractedNotes.push(cleanNote);
                     }
                     return ' ';
                 }).replace(/\s+/g, ' ').trim();
                 const inlineNote = extractedNotes.join('; ');
 
-                // 4. Check for Clothing sizes on line (e.g. "x2 M, x1 L Sherpa" — ignoring "S/M" or "M/L" socks!)
+                // 4. Check for Clothing sizes on line (e.g. "x2 M, x1 L Sherpa" or "x1 3-4Y Kids T-Shirt" — ignoring "S/M" or "M/L" socks!)
                 const isSockLine = /\bsocks?\b/i.test(lineWithoutNotes);
-                const sizeRegex = /(?:x\s*)?(\d+)\s*(xxxxs|xxxs|xxs|xs|s|m|l|xl|xxl)(?!\s*\/)\b/gi;
+                const sizeTokenPattern = '(?:xxxxs|xxxs|xxs|xs|s|m|l|xl|xxl|3-4y|5-6y|7-8y|9-10y|11-12y|13-14y|0-3m|3-6m|6-12m|12-18m|18-24m)';
+                const sizeRegex = new RegExp(`(?:x\\s*)?(\\d+)\\s*(${sizeTokenPattern})(?!\\s*\\/)\\b`, 'gi');
                 const sizeMatches = isSockLine ? [] : [...lineWithoutNotes.matchAll(sizeRegex)];
                 if (sizeMatches.length > 0) {
+                    const stripSizeRx = new RegExp(`(?:x\\s*)?\\d+\\s*${sizeTokenPattern}(?!\\s*\\/)\\b`, 'gi');
                     const itemNamePart = lineWithoutNotes
-                        .replace(/(?:x\s*)?\d+\s*(?:xxxxs|xxxs|xxs|xs|s|m|l|xl|xxl)\b/gi, ' ')
-                        .replace(/[,/]+/g, ' ')
+                        .replace(stripSizeRx, ' ')
+                        .replace(/\((?:adult|robes?|kids?|baby)\)/gi, ' ')
+                        .replace(/[,]+/g, ' ')
                         .replace(/\s+/g, ' ')
                         .trim();
 
                     if (itemNamePart) {
                         const inferredType = inferSizeTypeFromText(`${itemNamePart} ${lineWithoutNotes}`);
+                        const normClothingTarget = normalizeAmpersand(itemNamePart);
+                        const stripPlural = (s) => s.replace(/s\b/g, '').trim();
+
+                        const exactMatchClothing = (catItem) => {
+                            const candidates = [
+                                normalizeAmpersand(catItem.name),
+                                normalizeAmpersand(getWarehouseDisplayName(catItem))
+                            ];
+                            return candidates.some(cand => cand === normClothingTarget || stripPlural(cand) === stripPlural(normClothingTarget));
+                        };
+
+                        const fuzzyMatchClothing = (catItem) => {
+                            const candidates = [
+                                normalizeAmpersand(catItem.name),
+                                normalizeAmpersand(getWarehouseDisplayName(catItem))
+                            ];
+                            for (const cand of candidates) {
+                                if (cand === normClothingTarget) return true;
+                                if (stripPlural(cand) === stripPlural(normClothingTarget)) return true;
+                                if (cand.includes(normClothingTarget) || normClothingTarget.includes(cand)) return true;
+                                if (stripPlural(cand).includes(stripPlural(normClothingTarget)) || stripPlural(normClothingTarget).includes(stripPlural(cand))) return true;
+                            }
+                            return false;
+                        };
+
                         let target = catalog.find(i =>
                             i.department === 'clothing' &&
                             i.sectionId === currentSecId &&
                             (i.group || 'General').toLowerCase() === currentGroup.toLowerCase() &&
-                            i.name.toLowerCase().includes(itemNamePart.toLowerCase())
+                            exactMatchClothing(i)
+                        ) || catalog.find(i =>
+                            i.department === 'clothing' &&
+                            exactMatchClothing(i)
+                        ) || catalog.find(i =>
+                            i.department === 'clothing' &&
+                            i.sectionId === currentSecId &&
+                            (i.group || 'General').toLowerCase() === currentGroup.toLowerCase() &&
+                            fuzzyMatchClothing(i)
+                        ) || catalog.find(i =>
+                            i.department === 'clothing' &&
+                            i.sectionId === currentSecId &&
+                            fuzzyMatchClothing(i)
+                        ) || catalog.find(i =>
+                            i.department === 'clothing' &&
+                            fuzzyMatchClothing(i)
                         );
+
                         if (!target) {
+                            const cleanNewClothingName = cleanRedundantHouseName(itemNamePart, currentGroup);
                             target = {
                                 id: `cloth-wa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                                 department: 'clothing',
                                 sizeType: inferredType,
                                 sectionId: currentSecId,
                                 group: currentGroup,
-                                name: itemNamePart,
+                                name: cleanNewClothingName,
                                 sizes: createEmptySizesMap(inferredType),
                                 pickedSizes: createEmptyPickedSizesMap(inferredType)
                             };
@@ -3046,6 +2971,13 @@
             });
 
             saveState();
+            const hasHardLinesActive = catalog.some(i => (i.department || 'hardlines') === 'hardlines' && getItemTotalQty(i) > 0);
+            const hasClothingActive = catalog.some(i => i.department === 'clothing' && getItemTotalQty(i) > 0);
+            if (hasClothingActive && !hasHardLinesActive) {
+                activeDepartment = 'clothing';
+            } else if (hasHardLinesActive && !hasClothingActive) {
+                activeDepartment = 'hardlines';
+            }
             appMode = 'picklist';
             activeFloor = 'all';
             activeSection = 'all';
@@ -3113,7 +3045,23 @@
                 renderMain();
             });
 
-            // Primary Bottom Action Button & Direct Share to Teams Button
+            // Primary Bottom Action Button, Print Button & Direct Share to Teams Button
+            document.getElementById('print-picklist-btn').addEventListener('click', () => {
+                const titleEl = document.getElementById('print-sheet-title');
+                const timeEl = document.getElementById('print-sheet-timestamp');
+                const metaEl = document.getElementById('print-sheet-meta');
+                const deptName = activeDepartment === 'clothing' ? 'Clothing' : 'Hard Lines';
+                const floorName = activeFloor === 'all' ? 'All Floors' : activeFloor;
+                const activeShortages = Object.values(shortageFlags).filter(s => s && s.dept === activeDepartment).length;
+
+                if (titleEl) titleEl.textContent = `Store Stock Picklist — ${deptName} (${floorName})`;
+                if (timeEl) timeEl.textContent = new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+                if (metaEl) {
+                    metaEl.textContent = `Grouped by ${picklistViewMode === 'aisle' ? 'Warehouse Aisle' : 'Shop Floor Zone'}${activeShortages > 0 ? ` · ${activeShortages} Short/OOS logged` : ''}`;
+                }
+                window.print();
+            });
+
             document.getElementById('copy-shortages-btn').addEventListener('click', () => {
                 copyShortagesReport();
             });
@@ -3164,6 +3112,7 @@
                         item.picked = false;
                         item.note = '';
                     }
+                    item.urgent = false;
                 });
                 shortageFlags = {};
                 saveState();
@@ -3384,6 +3333,7 @@
                 const newName = document.getElementById('edit-item-name-input').value.trim();
                 const newGroup = document.getElementById('edit-item-group-input').value.trim() || 'General';
                 const newAisle = document.getElementById('edit-item-aisle-input').value.trim();
+                const newSku = document.getElementById('edit-item-sku-input').value.trim();
                 const newSizeType = document.getElementById('edit-size-type-select').value || 'adult';
                 const splitSocks = newDept === 'hardlines' && document.getElementById('edit-sock-sizes-cb').checked;
                 const renameAll = document.getElementById('edit-rename-matching').checked;
@@ -3409,7 +3359,7 @@
                         item.name = cleanRedundantHouseName(cleanedNewName, item.group || newGroup);
                         item.department = newDept;
                         item.aisle = newAisle;
-
+                        item.sku = newSku;
                         if (newDept === 'clothing') {
                             if (prevDept !== 'clothing' || item.sizeType !== newSizeType) {
                                 item.sizeType = newSizeType;
@@ -3885,6 +3835,121 @@
                 renderMain();
                 document.getElementById('shelf-order-modal').classList.add('hidden');
                 showToast('Saved shop-floor shelf-walk order!');
+            });
+
+            // Barcode / SKU Quick-Scanner Logic
+            const scannerModal = document.getElementById('scanner-modal');
+            const scannerVideo = document.getElementById('scanner-video');
+            const scannerStatus = document.getElementById('scanner-status-banner');
+            const manualSkuInput = document.getElementById('manual-sku-input');
+            let scannerStream = null;
+            let scannerLoopId = null;
+
+            const stopCameraScanner = () => {
+                if (scannerLoopId) {
+                    cancelAnimationFrame(scannerLoopId);
+                    scannerLoopId = null;
+                }
+                if (scannerStream) {
+                    scannerStream.getTracks().forEach(t => t.stop());
+                    scannerStream = null;
+                }
+                if (scannerVideo) scannerVideo.srcObject = null;
+            };
+
+            const handleScannedCode = (rawCode) => {
+                const code = String(rawCode || '').trim();
+                if (!code) return;
+                const codeLower = code.toLowerCase();
+
+                let match = catalog.find(i => i.sku && String(i.sku).trim().toLowerCase() === codeLower);
+                if (!match) {
+                    match = catalog.find(i => i.name.toLowerCase().includes(codeLower));
+                }
+
+                stopCameraScanner();
+                scannerModal.classList.add('hidden');
+
+                if (!match) {
+                    searchQuery = code;
+                    document.getElementById('search-input').value = code;
+                    renderMain();
+                    showToast(`No SKU "${code}" found — filtered search`);
+                    return;
+                }
+
+                activeDepartment = match.department === 'clothing' ? 'clothing' : 'hardlines';
+                activeFloor = 'all';
+                activeSection = match.sectionId;
+                appMode = 'setup';
+                expandedSections[match.sectionId] = true;
+                expandedGroups[`${activeDepartment}::${match.sectionId}::${match.group || 'General'}`] = true;
+
+                if (match.department === 'clothing') {
+                    const { keys } = getItemSizeConfig(match);
+                    const defaultSz = keys.includes('m') ? 'm' : keys[0];
+                    match.sizes[defaultSz] = (Number(match.sizes[defaultSz]) || 0) + 1;
+                } else {
+                    match.qty = (Number(match.qty) || 0) + 1;
+                }
+
+                saveState();
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                showToast(`Scanned: +1 ${getWarehouseDisplayName(match)}`);
+            };
+
+            document.getElementById('open-scanner-btn').addEventListener('click', async () => {
+                manualSkuInput.value = '';
+                scannerModal.classList.remove('hidden');
+                setTimeout(() => manualSkuInput.focus(), 50);
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    scannerStatus.textContent = 'Camera unavailable — scan with USB barcode reader or type SKU below';
+                    return;
+                }
+
+                try {
+                    scannerStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' } },
+                        audio: false
+                    });
+                    scannerVideo.srcObject = scannerStream;
+
+                    if ('BarcodeDetector' in window) {
+                        const detector = new window.BarcodeDetector({
+                            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
+                        });
+                        scannerStatus.textContent = 'Camera ready — hold barcode in front of lens';
+                        const scanFrame = async () => {
+                            if (!scannerStream) return;
+                            try {
+                                const barcodes = await detector.detect(scannerVideo);
+                                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                                    handleScannedCode(barcodes[0].rawValue);
+                                    return;
+                                }
+                            } catch (e) {}
+                            scannerLoopId = requestAnimationFrame(scanFrame);
+                        };
+                        scannerLoopId = requestAnimationFrame(scanFrame);
+                    } else {
+                        scannerStatus.textContent = 'Live camera active — type or scan SKU below to match';
+                    }
+                } catch (err) {
+                    scannerStatus.textContent = 'Camera permission denied — type or scan SKU below';
+                }
+            });
+
+            document.getElementById('close-scanner-modal-btn').addEventListener('click', () => {
+                stopCameraScanner();
+                scannerModal.classList.add('hidden');
+            });
+
+            document.getElementById('manual-sku-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleScannedCode(manualSkuInput.value);
             });
         });
     </script>
