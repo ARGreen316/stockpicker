@@ -935,6 +935,7 @@
                                     <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                         ${item.innerQty > 0 ? `<button type="button" data-step-id="${item.id}" data-step="${item.innerQty}" class="quick-step-btn px-2 py-0.5 rounded-md bg-sky-950/80 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold">+${singular} (${item.innerQty})</button>` : ''}
                                         ${item.boxQty > 0 ? `<button type="button" data-step-id="${item.id}" data-step="${item.boxQty}" class="quick-step-btn px-2 py-0.5 rounded-md bg-indigo-950/80 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+Box (${item.boxQty})</button>` : ''}
+                                        ${[5, 10, 20].map(step => `<button type="button" data-step-id="${item.id}" data-step="${step}" class="quick-step-btn px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700/80 hover:border-sky-500/50 text-slate-300 hover:text-sky-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`).join('')}
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">

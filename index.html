@@ -2197,6 +2197,9 @@
                                     const quickBoxBtn = item.boxQty > 0
                                         ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+Box (${item.boxQty})</button>`
                                         : '';
+                                    const quickBulkBtns = [5, 10, 20].map(step =>
+                                        `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700/80 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`
+                                    ).join('');
 
                                     rowsHtml += `
                                         <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border transition-all ${
@@ -2224,6 +2227,7 @@
                                                     </button>
                                                     ${quickInnerBtn}
                                                     ${quickBoxBtn}
+                                                    ${quickBulkBtns}
                                                 </div>
                                             </div>
                                             <div class="flex items-center gap-1.5 shrink-0">
@@ -2429,6 +2433,53 @@
                     renderTabs();
                     updateHeaderAndBars();
                     renderMain();
+                });
+            });
+
+            container.querySelectorAll('.quick-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = catalog.find(i => i.id === btn.dataset.addStepId);
+                    const step = parseInt(btn.dataset.addStep, 10) || 0;
+                    if (!item || step <= 0) return;
+                    item.qty = (Number(item.qty) || 0) + step;
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
+                });
+            });
+
+            container.querySelectorAll('.qty-number-input').forEach(inp => {
+                inp.addEventListener('change', () => {
+                    const item = catalog.find(i => i.id === inp.dataset.qtyInput);
+                    if (!item) return;
+                    item.qty = Math.max(0, parseInt(inp.value, 10) || 0);
+                    if (item.qty === 0) item.picked = false;
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
+                });
+            });
+
+            container.querySelectorAll('.open-shortage-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const mKey = btn.dataset.shortageKey;
+                    const sz = btn.dataset.shortageSize || '';
+                    const entry = getMergedPicklistEntries().find(en => en.key === mKey);
+                    if (!entry) return;
+                    const requested = sz ? Number((entry.sizes && entry.sizes[sz]) || 0) : entry.totalQty;
+                    const flagKey = sz ? `${mKey}::${sz}` : mKey;
+                    const existingFlag = shortageFlags[flagKey];
+                    const displayName = sz ? `${sz.toUpperCase()} ${entry.name}` : entry.name;
+
+                    document.getElementById('shortage-merged-key').value = mKey;
+                    document.getElementById('shortage-size-key').value = sz;
+                    document.getElementById('shortage-modal-title').textContent = displayName;
+                    document.getElementById('shortage-requested-label').textContent = `Requested: x${requested}`;
+                    document.getElementById('shortage-found-input').value = existingFlag ? existingFlag.found : 0;
+                    document.getElementById('shortage-modal').classList.remove('hidden');
                 });
             });
 
