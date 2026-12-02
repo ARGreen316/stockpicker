@@ -127,6 +127,9 @@
                 </span>
                 <span class="text-slate-700">|</span>
                 <span class="text-emerald-400"><span id="completed-lines-count" class="tabular-nums">0</span> cleared this session</span>
+                <button id="reset-session-count-btn" type="button" title="Reset session cleared count to 0" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700/70 text-[11px] font-bold text-slate-300 hover:text-rose-300 transition-colors">
+                    Reset Count
+                </button>
             </div>
             <div class="text-xs font-bold text-slate-400">
                 Numpad: <span class="text-slate-200">1–9</span> Clear slot · <span class="text-slate-200">0 / - / Backspace</span> Undo
@@ -161,16 +164,21 @@
     <!-- Slide-Over Drawer: Recently Cleared Log (for selective Undo) -->
     <div id="cleared-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs"></div>
     <aside id="cleared-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
-        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
             <div>
                 <h2 class="text-base font-black text-white">Recently Cleared Items</h2>
                 <p class="text-xs text-slate-400">Tap any item to restore it back into the active queue</p>
             </div>
-            <button id="close-history-btn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
+            <div class="flex items-center gap-1.5">
+                <button id="drawer-reset-session-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/70 text-[11px] font-extrabold text-rose-300 transition-colors">
+                    Reset Count
+                </button>
+                <button id="close-history-btn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
         <div id="cleared-history-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
             <!-- Populated dynamically -->
@@ -245,12 +253,81 @@
                 if (!parsed) return;
                 if (parsed.roomCode) roomCode = parsed.roomCode;
                 if (parsed.numpadMode === 'enter' || parsed.numpadMode === 'instant1') numpadMode = parsed.numpadMode;
-                if (Array.isArray(parsed.activeItems)) activeItems = parsed.activeItems;
+                if (Array.isArray(parsed.activeItems)) activeItems = consolidateClothingItems(parsed.activeItems);
                 if (Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
                 if (Array.isArray(parsed.dismissedUids)) dismissedUids = new Set(parsed.dismissedUids);
             } catch (e) {
                 console.error('Failed to load warehouse board state:', e);
             }
+        }
+
+        // Merge any separate size lines of the same clothing item into a single board slot card
+        function consolidateClothingItems(itemsList) {
+            const result = [];
+            const clothingMap = new Map();
+            const sizePrefixRx = /^(XXXXS|XXXS|XXS|XS|S|M|L|XL|XXL|3-4Y|5-6Y|7-8Y|9-10Y|11-12Y|13-14Y|0-3M|3-6M|6-12M|12-18M|18-24M)\s+(.+)$/i;
+
+            (itemsList || []).forEach(item => {
+                if (!item || item.dept !== 'clothing') {
+                    result.push(item);
+                    return;
+                }
+
+                let baseName = String(item.name || 'Unnamed Garment').trim();
+                let incomingSizes = Array.isArray(item.sizesBreakdown) && item.sizesBreakdown.length > 0
+                    ? item.sizesBreakdown.map(s => ({ size: String(s.size).toUpperCase(), qty: Number(s.qty) || 0 }))
+                    : null;
+
+                // Fallback: if an older payload sent "XL Sherpa Hoodie" with qtyLabel "x2", parse size out cleanly
+                if (!incomingSizes) {
+                    const m = baseName.match(sizePrefixRx);
+                    const qtyMatch = String(item.qtyLabel || '').match(/x\s*(\d+)/i);
+                    const parsedQty = qtyMatch ? (parseInt(qtyMatch[1], 10) || 1) : 1;
+                    if (m) {
+                        baseName = m[2].trim();
+                        incomingSizes = [{ size: m[1].toUpperCase(), qty: parsedQty }];
+                    } else {
+                        incomingSizes = [{ size: String(item.qtyLabel || 'x1').replace(/^x/i, ''), qty: parsedQty }];
+                    }
+                }
+
+                const mergeKey = `${baseName.toLowerCase()}::${String(item.floor || '').toLowerCase()}`;
+                if (!clothingMap.has(mergeKey)) {
+                    const groupedCard = {
+                        ...item,
+                        name: baseName,
+                        sizesBreakdown: [],
+                        note: item.note || ''
+                    };
+                    clothingMap.set(mergeKey, groupedCard);
+                    result.push(groupedCard);
+                }
+
+                const target = clothingMap.get(mergeKey);
+                if (item.urgent) target.urgent = true;
+                if (item.note && !target.note.includes(item.note)) {
+                    target.note = target.note ? `${target.note}; ${item.note}` : item.note;
+                }
+                if (item.zoneLabel && !target.zoneLabel.toLowerCase().includes(item.zoneLabel.toLowerCase())) {
+                    target.zoneLabel = `${target.zoneLabel} + ${item.zoneLabel}`;
+                }
+
+                incomingSizes.forEach(sb => {
+                    if (sb.qty <= 0) return;
+                    const existingSz = target.sizesBreakdown.find(x => x.size.toUpperCase() === sb.size.toUpperCase());
+                    if (existingSz) {
+                        existingSz.qty += sb.qty;
+                    } else {
+                        target.sizesBreakdown.push({ size: sb.size.toUpperCase(), qty: sb.qty });
+                    }
+                });
+
+                const totalGarments = target.sizesBreakdown.reduce((sum, s) => sum + s.qty, 0);
+                target.qtyLabel = target.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
+                target.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
+            });
+
+            return result;
         }
 
         function getHousePillClass(label) {
@@ -309,6 +386,7 @@
                     variantLabel: raw.variantLabel || '',
                     zoneLabel: zoneLabel || raw.aisle || 'Shop Floor',
                     floor: raw.floor || '',
+                    sizesBreakdown: Array.isArray(raw.sizesBreakdown) ? raw.sizesBreakdown : null,
                     qtyLabel: String(raw.qtyLabel || 'x1'),
                     secondaryQty,
                     dept: raw.dept === 'clothing' ? 'clothing' : 'hardlines',
@@ -320,6 +398,7 @@
             });
 
             if (added > 0 || payload.replaceBoard) {
+                activeItems = consolidateClothingItems(activeItems);
                 activeItems.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
                 saveBoardState();
                 renderBoard();
@@ -374,11 +453,11 @@
             const demoItems = [
                 { uid: `${demoId}-1`, name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: '2 Boxes', secondaryQty: '48 units total', dept: 'hardlines', urgent: true },
                 { uid: `${demoId}-2`, name: 'Diagon Alley Christmas Snow Globe', zoneLabel: 'Diagon Alley', floor: 'RG', qtyLabel: '1 Box + x4', secondaryQty: '16 units total', dept: 'hardlines', note: 'Fill front display table' },
-                { uid: `${demoId}-3`, name: 'M Sherpa Hoodie', variantLabel: 'Slytherin', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: 'x6', dept: 'clothing' },
+                { uid: `${demoId}-3`, name: 'Slytherin Sherpa Hoodie', variantLabel: 'Slytherin', zoneLabel: 'Qudditch', floor: 'RG', sizesBreakdown: [{ size: 'S', qty: 2 }, { size: 'M', qty: 4 }, { size: 'L', qty: 3 }], qtyLabel: 'x2 S, x4 M, x3 L', secondaryQty: '9 garments total', dept: 'clothing' },
                 { uid: `${demoId}-4`, name: 'Chocolate Frog', zoneLabel: 'Honeydukes', floor: 'RG', qtyLabel: '3 Boxes', secondaryQty: '72 units total', dept: 'hardlines' },
                 { uid: `${demoId}-5`, name: 'Hedwig Glass Ornament', zoneLabel: 'Diagon Alley', floor: 'RG', qtyLabel: '2 Packs + x3', secondaryQty: '15 units total', dept: 'hardlines' },
                 { uid: `${demoId}-6`, name: 'Dobby the Free Elf LEGO®', zoneLabel: 'Toys', floor: 'First Floor', qtyLabel: 'x4', dept: 'hardlines' },
-                { uid: `${demoId}-7`, name: 'L Knitted School Cardigan', variantLabel: 'Ravenclaw', zoneLabel: 'Robes', floor: 'First Floor', qtyLabel: 'x5', dept: 'clothing' },
+                { uid: `${demoId}-7`, name: 'Ravenclaw Knitted School Cardigan', variantLabel: 'Ravenclaw', zoneLabel: 'Robes', floor: 'First Floor', sizesBreakdown: [{ size: 'M', qty: 2 }, { size: 'XL', qty: 3 }], qtyLabel: 'x2 M, x3 XL', secondaryQty: '5 garments total', dept: 'clothing' },
                 { uid: `${demoId}-8`, name: 'Elder Wand Interactive', zoneLabel: 'Ollivanders', floor: 'RG', qtyLabel: 'x8', dept: 'hardlines' },
                 { uid: `${demoId}-9`, name: 'Gringotts Coin Bank', zoneLabel: 'Gringotts', floor: 'RG', qtyLabel: '1 Box', secondaryQty: '12 units total', dept: 'hardlines' },
                 { uid: `${demoId}-10`, name: 'Hufflepuff Auth Scarf', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: 'x10', dept: 'hardlines' },
@@ -451,23 +530,33 @@
                                 ${escapeHtml(item.zoneLabel)}
                             </span>
                             ${houseHint ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${getHousePillClass(houseHint)}">${escapeHtml(houseHint)}</span>` : ''}
-                            <span class="text-[11px] font-bold text-slate-500 tabular-nums">${escapeHtml(item.arrivedAt || '')}</span>
                         </div>
-                        <h2 class="text-base sm:text-lg xl:text-xl font-black text-white leading-snug break-words">
+
+                        <div class="text-lg sm:text-xl font-black text-white leading-snug break-words">
                             ${escapeHtml(item.name)}
-                        </h2>
-                        ${item.note ? `<div class="inline-block px-2 py-0.5 rounded-md bg-amber-950/80 border border-amber-700/70 text-amber-300 text-[11px] font-bold">Note: ${escapeHtml(item.note)}</div>` : ''}
+                        </div>
+
+                        ${item.note ? `<div class="inline-block px-2 py-0.5 rounded-md bg-amber-950/70 border border-amber-700/60 text-amber-300 text-xs font-bold">Note: ${escapeHtml(item.note)}</div>` : ''}
                     </div>
 
-                    <!-- Right: Bold Quantity Pill -->
-                    <div class="flex flex-col items-end gap-1 shrink-0">
-                        <span class="px-3.5 py-2 rounded-xl text-lg sm:text-xl font-black tabular-nums ${
-                            isClothing
-                                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                                : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                        }">
-                            ${escapeHtml(item.qtyLabel)}
-                        </span>
+                    <!-- Right: Bold Quantity Pill (or Multi-Size Pills for Clothing) -->
+                    <div class="flex flex-col items-end gap-1.5 shrink-0 max-w-[44%]">
+                        ${Array.isArray(item.sizesBreakdown) && item.sizesBreakdown.length > 0
+                            ? `<div class="flex flex-wrap justify-end gap-1.5">
+                                ${item.sizesBreakdown.map(sb => `
+                                    <span class="px-2.5 py-1 rounded-xl text-sm sm:text-base font-black tabular-nums bg-purple-500/20 text-purple-200 border border-purple-500/45">
+                                        x${escapeHtml(sb.qty)} <span class="text-purple-300">${escapeHtml(sb.size)}</span>
+                                    </span>
+                                `).join('')}
+                               </div>`
+                            : `<span class="px-3.5 py-2 rounded-xl text-lg sm:text-xl font-black tabular-nums ${
+                                isClothing
+                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                                    : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                            }">
+                                ${escapeHtml(item.qtyLabel)}
+                            </span>`
+                        }
                         ${item.secondaryQty ? `<span class="text-xs font-bold text-slate-400 tabular-nums">${escapeHtml(item.secondaryQty)}</span>` : ''}
                     </div>
                 </article>
@@ -544,6 +633,17 @@
             saveBoardState();
             renderBoard();
             showToast(`Restored: ${restored.name}`);
+        }
+
+        function resetSessionCount() {
+            if (clearedHistory.length === 0) {
+                showToast('Session count is already 0', true);
+                return;
+            }
+            clearedHistory = [];
+            saveBoardState();
+            renderBoard();
+            showToast('Session cleared count reset to 0');
         }
 
         function updateNumpadHud() {
@@ -671,6 +771,8 @@
             });
 
             document.getElementById('undo-clear-btn').addEventListener('click', undoLastClear);
+            document.getElementById('reset-session-count-btn').addEventListener('click', resetSessionCount);
+            document.getElementById('drawer-reset-session-btn').addEventListener('click', resetSessionCount);
             document.getElementById('open-history-btn').addEventListener('click', openClearedDrawer);
             document.getElementById('close-history-btn').addEventListener('click', closeClearedDrawer);
             document.getElementById('cleared-drawer-backdrop').addEventListener('click', closeClearedDrawer);

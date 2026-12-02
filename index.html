@@ -2195,8 +2195,8 @@
                                         ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.innerQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold tabular-nums">+${escapeHtml(singular)} (${item.innerQty})</button>`
                                         : '';
                                     const quickBoxBtn = item.boxQty > 0
-                                        ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+Box (${item.boxQty})</button>`
-                                        : '';
+                                        ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box (${item.boxQty})</button>`
+                                        : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+1 Box</button>`;
                                     const quickBulkBtns = [5, 10, 20].map(step =>
                                         `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700/80 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`
                                     ).join('');
@@ -2446,6 +2446,26 @@
                     renderTabs();
                     updateHeaderAndBars();
                     renderMain();
+                });
+            });
+
+            container.querySelectorAll('.quick-one-box-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = catalog.find(i => i.id === btn.dataset.addOneBoxId);
+                    if (!item) return;
+                    item.qty = (Number(item.qty) || 0) + 1;
+                    const boxMatch = String(item.note || '').match(/\b(\d+)\s+Box(?:es)?\b/i);
+                    if (boxMatch) {
+                        const nextBoxes = (parseInt(boxMatch[1], 10) || 0) + 1;
+                        item.note = item.note.replace(/\b\d+\s+Box(?:es)?\b/i, `${nextBoxes} ${nextBoxes === 1 ? 'Box' : 'Boxes'}`);
+                    } else {
+                        item.note = item.note ? `${item.note} · 1 Box` : '1 Box';
+                    }
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
+                    showToast(`Added +1 Box to "${item.name}"`);
                 });
             });
 
