@@ -60,7 +60,7 @@
                         <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">WAREHOUSE PICK MONITOR</h1>
                         <span id="live-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-600/60 text-emerald-300 text-xs font-extrabold">
                             <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="live-status-text">LIVE · 5M AUTO</span>
+                            <span id="live-status-text">LIVE · 1M AUTO</span>
                         </span>
                     </div>
 
@@ -70,7 +70,7 @@
                             <input id="room-code-input" type="text" value="HP-STUDIO-01" aria-label="Shared Room Code" class="w-28 bg-transparent text-amber-300 font-black uppercase tracking-wider text-xs focus:outline-none">
                         </label>
                         <span>·</span>
-                        <span>Next refresh <strong id="countdown-display" class="text-sky-300 tabular-nums font-extrabold">05:00</strong></span>
+                        <span>Next refresh <strong id="countdown-display" class="text-sky-300 tabular-nums font-extrabold">01:00</strong></span>
                         <span>·</span>
                         <span id="last-sync-display">Waiting for first poll...</span>
                     </div>
@@ -192,7 +192,7 @@
 
     <script>
         const BOARD_STORAGE_KEY = 'hp_warehouse_fifo_board_v4';
-        const REFRESH_INTERVAL_SECONDS = 300; // 5 minutes
+        const REFRESH_INTERVAL_SECONDS = 60; // 1 minute
         const NTFY_BASE_URL = 'https://ntfy.sh';
         const MAX_VISIBLE_SLOTS = 9; // Single-digit numpad keys 1–9
 
@@ -434,7 +434,7 @@
                 const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 if (lastSyncEl) lastSyncEl.textContent = `Last checked ${nowStr}`;
                 if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                if (statusText) statusText.textContent = 'LIVE · 5M AUTO';
+                if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
 
                 if (manualTrigger) {
                     showToast(totalNew > 0 ? `Pulled ${totalNew} new item${totalNew === 1 ? '' : 's'}!` : 'Board is up to date');
