@@ -314,6 +314,10 @@
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subsection / House (Optional)</label>
                     <input id="add-group-input" type="text" placeholder="e.g. Gryffindor, Lego, General" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none p-2 mt-2 rounded-xl bg-purple-950/30 border border-purple-700/50">
+                        <input type="checkbox" id="add-all-houses-cb" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-purple-500 focus:ring-purple-500">
+                        <span class="text-xs font-bold text-purple-300">Create for all 4 Houses (Gryffindor, Slytherin, Ravenclaw &amp; Hufflepuff)</span>
+                    </label>
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product Name(s) — one per line</label>
@@ -2687,6 +2691,7 @@
             document.getElementById('add-size-type-wrap').classList.toggle('hidden', !isClothing);
             document.getElementById('add-sock-sizes-wrap').classList.toggle('hidden', isClothing);
             document.getElementById('add-sock-sizes-cb').checked = false;
+            document.getElementById('add-all-houses-cb').checked = false;
             document.getElementById('add-size-type-select').value = 'adult';
             document.getElementById('add-group-input').value = '';
             document.getElementById('add-names-input').value = '';
@@ -3274,8 +3279,10 @@
                     return;
                 }
                 const createSockPairs = dept === 'hardlines' && document.getElementById('add-sock-sizes-cb').checked;
+                const createAllHouses = document.getElementById('add-all-houses-cb').checked;
                 const sizeType = document.getElementById('add-size-type-select').value || 'adult';
                 const grp = document.getElementById('add-group-input').value.trim() || 'General';
+                const targetGroups = createAllHouses ? ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'] : [grp];
                 const rawNames = document.getElementById('add-names-input').value
                     .split(/\r?\n/)
                     .map(s => s.trim())
@@ -3294,36 +3301,38 @@
 
                 let addedCount = 0;
                 selectedZones.forEach(secId => {
-                    expandedNames.forEach((rawName, idx) => {
-                        const name = cleanRedundantHouseName(rawName, grp);
-                        if (dept === 'clothing') {
-                            catalog.push({
-                                id: `cloth-${Date.now()}-${secId}-${idx}`,
-                                department: 'clothing',
-                                sizeType,
-                                sectionId: secId,
-                                group: grp,
-                                name,
-                                sizes: createEmptySizesMap(sizeType),
-                                pickedSizes: createEmptyPickedSizesMap(sizeType)
-                            });
-                        } else {
-                            catalog.push({
-                                id: `item-${Date.now()}-${secId}-${idx}`,
-                                department: 'hardlines',
-                                sectionId: secId,
-                                group: grp,
-                                name,
-                                qty: 0,
-                                picked: false,
-                                note: '',
-                                innerQty,
-                                boxQty
-                            });
-                        }
-                        expandedSections[secId] = true;
-                        expandedGroups[`${dept}::${secId}::${grp}`] = true;
-                        addedCount++;
+                    targetGroups.forEach(targetGrp => {
+                        expandedNames.forEach((rawName, idx) => {
+                            const name = cleanRedundantHouseName(rawName, targetGrp);
+                            if (dept === 'clothing') {
+                                catalog.push({
+                                    id: `cloth-${Date.now()}-${secId}-${targetGrp}-${idx}`,
+                                    department: 'clothing',
+                                    sizeType,
+                                    sectionId: secId,
+                                    group: targetGrp,
+                                    name,
+                                    sizes: createEmptySizesMap(sizeType),
+                                    pickedSizes: createEmptyPickedSizesMap(sizeType)
+                                });
+                            } else {
+                                catalog.push({
+                                    id: `item-${Date.now()}-${secId}-${targetGrp}-${idx}`,
+                                    department: 'hardlines',
+                                    sectionId: secId,
+                                    group: targetGrp,
+                                    name,
+                                    qty: 0,
+                                    picked: false,
+                                    note: '',
+                                    innerQty,
+                                    boxQty
+                                });
+                            }
+                            expandedSections[secId] = true;
+                            expandedGroups[`${dept}::${secId}::${targetGrp}`] = true;
+                            addedCount++;
+                        });
                     });
                 });
 
@@ -3333,7 +3342,7 @@
                 updateHeaderAndBars();
                 renderMain();
                 document.getElementById('add-item-modal').classList.add('hidden');
-                showToast(`Added ${addedCount} zone entr${addedCount === 1 ? 'y' : 'ies'}!`);
+                showToast(`Added ${addedCount} ${createAllHouses ? '4-house ' : ''}entr${addedCount === 1 ? 'y' : 'ies'}!`);
             });
 
             // Packaging Setup Modal

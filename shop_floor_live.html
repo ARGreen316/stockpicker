@@ -98,8 +98,8 @@
                         <span>Paste List</span>
                     </button>
 
-                    <button id="open-temp-json-btn" type="button" title="Temporarily Load or Paste catalog.json" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-xs font-bold text-amber-300 transition-colors flex items-center gap-1">
-                        <span>+ JSON</span>
+                    <button id="recall-last-wave-btn" type="button" title="Restore last sent picklist if connection dropped" class="hidden px-3 py-2 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-600/70 text-xs font-extrabold text-amber-300 transition-colors flex items-center gap-1">
+                        <span>Recall Last</span>
                     </button>
 
                     <!-- Overflow Menu -->
@@ -110,17 +110,31 @@
                             </svg>
                         </button>
                         <div id="more-menu-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl py-1.5 z-50">
+                            <button id="menu-add-product-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center gap-2.5">
+                                <span>+ Add Product to Master</span>
+                            </button>
+                            <button id="menu-delete-product-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-rose-300 hover:bg-slate-800 flex items-center gap-2.5">
+                                <span>Delete Product from Master</span>
+                            </button>
+                            <div class="my-1 border-t border-slate-800"></div>
+                            <button id="menu-recall-wave-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-2.5">
+                                <span>Recall Last Sent Wave</span>
+                            </button>
                             <button id="menu-live-room-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-sky-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Warehouse Screen Room</span>
                             </button>
                             <a href="./warehouse_board.html" target="_blank" class="w-full px-4 py-2.5 text-left text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Open Warehouse Monitor ↗</span>
                             </a>
+                            <div class="my-1 border-t border-slate-800"></div>
                             <button id="menu-pull-git-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Refresh catalog.json</span>
                             </button>
                             <button id="menu-temp-json-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Load / Paste JSON</span>
+                            </button>
+                            <button id="menu-export-json-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-sky-300 hover:bg-slate-800 flex items-center gap-2.5">
+                                <span>Download Master catalog.json</span>
                             </button>
                         </div>
                     </div>
@@ -231,7 +245,7 @@
                     <p class="text-[11px] text-slate-400 mt-1">Matches the Room Code on <code class="text-sky-300">warehouse_board.html</code>.</p>
                 </div>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input type="checkbox" id="live-room-replace-cb" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-sky-500">
+                    <input id="live-room-replace-cb" type="checkbox" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-sky-500">
                     <span class="text-xs text-slate-300">Replace existing queue on warehouse screen when sending</span>
                 </label>
                 <div class="flex justify-end gap-2">
@@ -307,6 +321,88 @@
         </div>
     </div>
 
+    <!-- Modal: Add Product to Master Catalog -->
+    <div id="master-add-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h2 class="text-base font-extrabold text-emerald-300">Add Product to Master List</h2>
+                <button id="close-master-add-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <form id="master-add-form" class="p-5 space-y-3.5 overflow-y-auto">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Department</label>
+                        <select id="master-add-dept" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+                            <option value="hardlines">Hard Lines</option>
+                            <option value="clothing">Clothing</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subsection / House</label>
+                        <input id="master-add-group" type="text" placeholder="General, Gryffindor..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2.5 cursor-pointer select-none p-2 rounded-xl bg-purple-950/30 border border-purple-700/50">
+                    <input type="checkbox" id="master-add-all-houses" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-purple-500 focus:ring-purple-500">
+                    <span class="text-xs font-bold text-purple-300">Create for all 4 Houses (Gryffindor, Slytherin, Ravenclaw &amp; Hufflepuff)</span>
+                </label>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Store Zone(s)</label>
+                    <div id="master-add-zones" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 max-h-36 overflow-y-auto"></div>
+                </div>
+                <div id="master-add-sizetype-wrap" class="hidden">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Clothing Size Range</label>
+                    <select id="master-add-sizetype" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-purple-300 focus:outline-none focus:border-purple-500">
+                        <option value="adult">Adult (XS – XXL)</option>
+                        <option value="robes">Robes (XXXXS – XXL)</option>
+                        <option value="kids">Kids (3-4Y – 13-14Y)</option>
+                        <option value="baby">Baby (0-3M – 18-24M)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product Name(s) — one per line</label>
+                    <textarea id="master-add-names" rows="3" required placeholder="e.g. Chocolate Frog" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">SKU / Barcode</label>
+                        <input id="master-add-sku" type="text" placeholder="Optional" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600">
+                    </div>
+                    <div id="master-add-inner-wrap">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Inner / Pack</label>
+                        <input id="master-add-inner" type="number" min="0" placeholder="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600">
+                    </div>
+                    <div id="master-add-box-wrap">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Box Qty</label>
+                        <input id="master-add-box" type="number" min="0" placeholder="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600">
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" id="cancel-master-add-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Save to Master List</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Delete Product from Master Catalog -->
+    <div id="master-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h2 class="text-base font-extrabold text-rose-300">Delete Product from Master List</h2>
+                <button id="close-master-delete-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div class="p-4 border-b border-slate-800 shrink-0">
+                <input id="master-delete-search" type="search" placeholder="Search item to remove from master list..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
+            </div>
+            <div id="master-delete-list" class="flex-1 overflow-y-auto p-4 space-y-1.5"></div>
+            <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between shrink-0">
+                <span class="text-[11px] text-slate-400">Saves automatically to browser &amp; JSON export</span>
+                <button type="button" id="done-master-delete-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Done</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl border border-emerald-400/30">
         Sent!
@@ -314,7 +410,9 @@
 
     <script>
         const STORAGE_KEY = 'hp_shop_floor_live_poc_v1';
+        const MASTER_SHARED_STORAGE_KEY = 'stock_picker_beta_catalog_v3';
         const LIVE_ROOM_STORAGE_KEY = 'hp_warehouse_live_room_v1';
+        const LAST_WAVE_STORAGE_KEY = 'hp_shop_floor_last_wave_v1';
 
         const SIZE_SETS = {
             adult: { keys: ['xs', 's', 'm', 'l', 'xl', 'xxl'], labels: { xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: 'XXL' } },
@@ -339,23 +437,22 @@
         ];
 
         const SEED_CATALOG = [
-            { id: "item-1", department: "hardlines", sectionId: "qudditch", group: "Gryffindor", aisle: "Drinkware", name: "PS Mug", innerQty: 6, boxQty: 24 },
-            { id: "item-2", department: "hardlines", sectionId: "qudditch", group: "Slytherin", aisle: "Drinkware", name: "PS Mug", innerQty: 6, boxQty: 24 },
-            { id: "item-3", department: "hardlines", sectionId: "qudditch", group: "Ravenclaw", aisle: "Drinkware", name: "PS Mug", innerQty: 6, boxQty: 24 },
-            { id: "item-4", department: "hardlines", sectionId: "qudditch", group: "Hufflepuff", aisle: "Drinkware", name: "PS Mug", innerQty: 6, boxQty: 24 },
-            { id: "item-5", department: "hardlines", sectionId: "diagon-alley", group: "Ornaments", aisle: "Ornaments", name: "Diagon Alley Christmas Snow Globe", innerQty: 0, boxQty: 12 },
-            { id: "item-6", department: "hardlines", sectionId: "diagon-alley", group: "Ornaments", aisle: "Ornaments", name: "Hedwig Glass Ornament", innerQty: 6, boxQty: 24 },
-            { id: "item-7", department: "hardlines", sectionId: "honeydukes", group: "General", aisle: "Confectionary", name: "Chocolate Frog", innerQty: 12, boxQty: 24 },
-            { id: "item-8", department: "hardlines", sectionId: "ollivanders", group: "Wands", aisle: "Wands", name: "Elder Wand Interactive", innerQty: 0, boxQty: 0 },
-            { id: "item-9", department: "hardlines", sectionId: "toys", group: "Lego", aisle: "Toys", name: "Dobby the Free Elf LEGO®", innerQty: 0, boxQty: 0 },
-            { id: "cloth-1", department: "clothing", sizeType: "adult", sectionId: "qudditch", group: "Gryffindor", aisle: "", name: "Sherpa Hoodie" },
-            { id: "cloth-2", department: "clothing", sizeType: "adult", sectionId: "robes", group: "Ravenclaw", aisle: "", name: "Knitted School Cardigan" }
+            { id: "cloth-1", department: "clothing", sizeType: "adult", sectionId: "diagon-alley", group: "General", aisle: "", name: "Diagon Alley Christmas Hoodie" },
+            { id: "cloth-2", department: "clothing", sizeType: "adult", sectionId: "diagon-alley", group: "General", aisle: "", name: "Diagon Alley Christmas Knitted Jumper" },
+            { id: "cloth-8", department: "clothing", sizeType: "adult", sectionId: "qudditch", group: "Gryffindor", aisle: "", name: "Embroidery Print T-Shirt" },
+            { id: "cloth-9", department: "clothing", sizeType: "adult", sectionId: "qudditch", group: "Gryffindor", aisle: "", name: "Sherpa Hoodie" },
+            { id: "cloth-11", department: "clothing", sizeType: "adult", sectionId: "robes", group: "Gryffindor", aisle: "", name: "Knitted School Cardigan" },
+            { id: "item-133", department: "hardlines", sectionId: "diagon-alley", group: "Ornaments", aisle: "Ornaments", name: "Diagon Alley Christmas Snow Globe", innerQty: 0, boxQty: 12 },
+            { id: "item-136", department: "hardlines", sectionId: "toys", group: "Lego", aisle: "Toys", name: "Diagon Alley Wizarding Shops LEGO®", innerQty: 0, boxQty: 0 },
+            { id: "item-142", department: "hardlines", sectionId: "toys", group: "Lego", aisle: "Toys", name: "Dobby the Free Elf LEGO®", innerQty: 0, boxQty: 0 },
+            { id: "item-ps-mug", department: "hardlines", sectionId: "qudditch", group: "Slytherin", aisle: "Drinkware", name: "PS Mug", innerQty: 6, boxQty: 24 },
+            { id: "item-elder-wand", department: "hardlines", sectionId: "ollivanders", group: "General", aisle: "Wands", name: "Elder Wand Interactive", innerQty: 0, boxQty: 0 }
         ];
 
         let catalog = [];
         let sectionFloors = {};
         let liveRoomCode = 'HP-STUDIO-01';
-        let liveReplaceBoardOnSend = false;
+        let liveReplaceMode = false;
         let activeDepartment = 'hardlines';
         let activeFloor = 'all';
         let activeSection = 'all';
@@ -402,8 +499,8 @@
         function inferSizeTypeFromText(text) {
             const t = String(text || '').toLowerCase();
             if (/\b(robes?|xxxxs|xxxs|xxs)\b/.test(t)) return 'robes';
-            if (/\b(baby|infant|0-3|3-6|6-12|12-18|18-24)\b/.test(t)) return 'baby';
-            if (/\b(kids?|child|youth|3-4|5-6|7-8|9-10|11-12|13-14)\b/.test(t)) return 'kids';
+            if (/\b(baby|infant|newborn|bodysuit|romper|sleepsuit|0-3|3-6|6-12|12-18|18-24)\b/.test(t)) return 'baby';
+            if (/\b(kids?|child|children|youth|junior|3-4|5-6|7-8|9-10|11-12|13-14)\b/.test(t)) return 'kids';
             return 'adult';
         }
 
@@ -422,7 +519,8 @@
         function getItemTotalQty(item) {
             if (item.department === 'clothing') {
                 const s = item.sizes || {};
-                return getItemSizeConfig(item).keys.reduce((sum, sz) => sum + (Number(s[sz]) || 0), 0);
+                const { keys } = getItemSizeConfig(item);
+                return keys.reduce((sum, sz) => sum + (Number(s[sz]) || 0), 0);
             }
             return Number(item.qty) || 0;
         }
@@ -430,109 +528,10 @@
         function getItemActiveLinesCount(item) {
             if (item.department === 'clothing') {
                 const s = item.sizes || {};
-                return getItemSizeConfig(item).keys.filter(sz => (Number(s[sz]) || 0) > 0).length;
+                const { keys } = getItemSizeConfig(item);
+                return keys.filter(sz => (Number(s[sz]) || 0) > 0).length;
             }
             return (Number(item.qty) || 0) > 0 ? 1 : 0;
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ catalog, sectionFloors }));
-            } catch (e) {}
-        }
-
-        function applyImportedCatalog(data) {
-            if (data && data.sectionFloors && typeof data.sectionFloors === 'object') {
-                sectionFloors = { ...sectionFloors, ...data.sectionFloors };
-            }
-            const incoming = Array.isArray(data) ? data : (data && Array.isArray(data.catalog) ? data.catalog : null);
-            if (!incoming || incoming.length === 0) return;
-
-            catalog = incoming.map((raw, i) => {
-                const dept = raw.department === 'clothing' ? 'clothing' : 'hardlines';
-                const secId = raw.sectionId === 'quidditch' ? 'qudditch' : (raw.sectionId || 'qudditch');
-                if (dept === 'clothing') {
-                    const sizeType = (raw.sizeType && SIZE_SETS[raw.sizeType]) ? raw.sizeType : inferSizeTypeFromText(raw.name);
-                    return {
-                        id: raw.id || `cloth-${i}`,
-                        department: 'clothing',
-                        sizeType,
-                        sectionId: secId,
-                        group: raw.group || 'General',
-                        aisle: raw.aisle || '',
-                        sku: raw.sku || '',
-                        urgent: !!raw.urgent,
-                        sortOrder: raw.sortOrder,
-                        name: String(raw.name || 'Unnamed Garment'),
-                        sizes: { ...createEmptySizesMap(sizeType), ...(raw.sizes || {}) }
-                    };
-                }
-                return {
-                    id: raw.id || `item-${i}`,
-                    department: 'hardlines',
-                    sectionId: secId,
-                    group: raw.group || 'General',
-                    aisle: raw.aisle || '',
-                    sku: raw.sku || '',
-                    urgent: !!raw.urgent,
-                    sortOrder: raw.sortOrder,
-                    name: String(raw.name || 'Unnamed Item'),
-                    qty: Number(raw.qty) || 0,
-                    note: raw.note || '',
-                    innerQty: Number(raw.innerQty) || 0,
-                    boxQty: Number(raw.boxQty) || 0
-                };
-            });
-            saveState();
-            renderTabs();
-            updateHeaderAndBars();
-            renderMain();
-        }
-
-        function loadState() {
-            try {
-                const savedRoom = JSON.parse(localStorage.getItem(LIVE_ROOM_STORAGE_KEY) || 'null');
-                if (savedRoom && savedRoom.roomCode) liveRoomCode = savedRoom.roomCode;
-                if (savedRoom && typeof savedRoom.replaceBoard === 'boolean') liveReplaceBoardOnSend = savedRoom.replaceBoard;
-            } catch (e) {}
-
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.catalog) && parsed.catalog.length > 0) {
-                        applyImportedCatalog(parsed);
-                        return true;
-                    }
-                }
-            } catch (e) {}
-            applyImportedCatalog({ catalog: SEED_CATALOG });
-            return false;
-        }
-
-        async function fetchGitCatalogIfAvailable(manualTrigger = false) {
-            try {
-                const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) {
-                    if (manualTrigger) showToast('No catalog.json in repo');
-                    return;
-                }
-                const data = await res.json();
-                applyImportedCatalog(data);
-                if (manualTrigger) showToast('Refreshed catalog.json!');
-            } catch (e) {
-                if (manualTrigger) showToast('Could not fetch catalog.json');
-            }
-        }
-
-        function getWarehouseDisplayName(item) {
-            const grp = String(item.group || '').trim();
-            const name = String(item.name || '').trim();
-            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp)) {
-                if (!name.toLowerCase().includes(grp.toLowerCase())) return `${grp} ${name}`;
-            }
-            if (grp.toLowerCase() === 'lego' && !/\blego\b/i.test(name)) return `${name} LEGO`;
-            return name;
         }
 
         function getSubUnitTerms(itemName) {
@@ -563,16 +562,320 @@
             if (remaining > 0) parts.push(`x${remaining}`);
             return {
                 primary: parts.length > 0 ? parts.join(' + ') : `x${qty}`,
-                secondary: hasBreakdown ? `${qty} units total` : '',
-                hasBreakdown
+                secondary: hasBreakdown ? `${qty} units total` : ''
             };
         }
 
-        function getMergedQueueEntries() {
-            const secLabelMap = new Map(STORE_SECTIONS.map(s => [s.id, s.label]));
-            const activeItems = catalog.filter(i => getItemTotalQty(i) > 0);
-            const mergedMap = new Map();
+        function getWarehouseDisplayName(item) {
+            const grp = String(item.group || '').trim();
+            const name = String(item.name || '').trim();
+            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp) && !name.toLowerCase().includes(grp.toLowerCase())) {
+                return `${grp} ${name}`;
+            }
+            return name;
+        }
 
+        function cleanRedundantHouseName(name, group) {
+            const grp = String(group || '').trim();
+            const rawName = String(name || '').trim();
+            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp)) {
+                const regex = new RegExp(`\\b${grp}\\b\\s*[-:]?\\s*`, 'gi');
+                return rawName.replace(regex, '').replace(/\s+/g, ' ').trim() || rawName;
+            }
+            return rawName;
+        }
+
+        function getGroupBadgeStyle(groupName) {
+            const g = String(groupName || '').toLowerCase();
+            if (g.includes('gryffindor')) return 'bg-red-950/70 text-red-300 border-red-800/70';
+            if (g.includes('slytherin')) return 'bg-emerald-950/70 text-emerald-300 border-emerald-800/70';
+            if (g.includes('ravenclaw')) return 'bg-sky-950/70 text-sky-300 border-sky-800/70';
+            if (g.includes('hufflepuff')) return 'bg-amber-950/70 text-amber-300 border-amber-800/70';
+            return 'bg-slate-800 text-slate-300 border-slate-700';
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ catalog, sectionFloors }));
+            } catch (e) {}
+            syncToSharedMasterCatalog();
+        }
+
+        function syncToSharedMasterCatalog() {
+            try {
+                const rawMaster = localStorage.getItem(MASTER_SHARED_STORAGE_KEY);
+                const parsedMaster = rawMaster ? JSON.parse(rawMaster) : { shelfPhotos: {}, sectionFloors: {}, warehouseAisles: [], shortageFlags: {}, catalog: [] };
+                const prevByKey = new Map();
+                (parsedMaster.catalog || []).forEach(it => {
+                    const k = `${it.department || 'hardlines'}::${it.sectionId}::${String(it.group || 'General').toLowerCase()}::${String(it.name || '').trim().toLowerCase()}`;
+                    prevByKey.set(k, it);
+                });
+
+                parsedMaster.sectionFloors = { ...(parsedMaster.sectionFloors || {}), ...sectionFloors };
+                parsedMaster.catalog = catalog.map(it => {
+                    const k = `${it.department || 'hardlines'}::${it.sectionId}::${String(it.group || 'General').toLowerCase()}::${String(it.name || '').trim().toLowerCase()}`;
+                    const prev = prevByKey.get(k);
+                    if (it.department === 'clothing') {
+                        return {
+                            ...(prev || {}),
+                            id: it.id,
+                            department: 'clothing',
+                            sizeType: getItemSizeConfig(it).sizeType,
+                            sectionId: it.sectionId,
+                            group: it.group || 'General',
+                            aisle: it.aisle || (prev && prev.aisle) || '',
+                            sku: it.sku || (prev && prev.sku) || '',
+                            sortOrder: it.sortOrder !== undefined ? it.sortOrder : (prev && prev.sortOrder),
+                            name: it.name
+                        };
+                    }
+                    return {
+                        ...(prev || {}),
+                        id: it.id,
+                        department: 'hardlines',
+                        sectionId: it.sectionId,
+                        group: it.group || 'General',
+                        aisle: it.aisle || (prev && prev.aisle) || '',
+                        sku: it.sku || (prev && prev.sku) || '',
+                        sortOrder: it.sortOrder !== undefined ? it.sortOrder : (prev && prev.sortOrder),
+                        name: it.name,
+                        innerQty: Number(it.innerQty) || 0,
+                        boxQty: Number(it.boxQty) || 0
+                    };
+                });
+                localStorage.setItem(MASTER_SHARED_STORAGE_KEY, JSON.stringify(parsedMaster));
+            } catch (e) {}
+        }
+
+        function exportMasterCatalogJSON() {
+            const payload = {
+                version: 3,
+                updatedAt: new Date().toISOString(),
+                sectionFloors,
+                catalog: catalog.map(it => {
+                    if (it.department === 'clothing') {
+                        return {
+                            id: it.id,
+                            department: 'clothing',
+                            sizeType: getItemSizeConfig(it).sizeType,
+                            sectionId: it.sectionId,
+                            group: it.group || 'General',
+                            aisle: it.aisle || '',
+                            sku: it.sku || undefined,
+                            sortOrder: it.sortOrder !== undefined ? Number(it.sortOrder) : undefined,
+                            name: it.name
+                        };
+                    }
+                    return {
+                        id: it.id,
+                        department: 'hardlines',
+                        sectionId: it.sectionId,
+                        group: it.group || 'General',
+                        aisle: it.aisle || '',
+                        sku: it.sku || undefined,
+                        sortOrder: it.sortOrder !== undefined ? Number(it.sortOrder) : undefined,
+                        name: it.name,
+                        innerQty: Number(it.innerQty) || 0,
+                        boxQty: Number(it.boxQty) || 0
+                    };
+                })
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'catalog.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded updated master catalog.json!');
+        }
+
+        function loadLiveRoomPrefs() {
+            try {
+                const raw = localStorage.getItem(LIVE_ROOM_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.roomCode) liveRoomCode = parsed.roomCode;
+                if (parsed && typeof parsed.replaceMode === 'boolean') liveReplaceMode = parsed.replaceMode;
+            } catch (e) {}
+        }
+
+        function saveLiveRoomPrefs() {
+            try {
+                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({ roomCode: liveRoomCode, replaceMode: liveReplaceMode }));
+            } catch (e) {}
+        }
+
+        function updateRecallButtonsVisibility() {
+            let hasSnapshot = false;
+            try {
+                hasSnapshot = !!localStorage.getItem(LAST_WAVE_STORAGE_KEY);
+            } catch (e) {}
+            const topRecallBtn = document.getElementById('recall-last-wave-btn');
+            if (topRecallBtn) topRecallBtn.classList.toggle('hidden', !hasSnapshot);
+        }
+
+        function recallLastSentWave() {
+            try {
+                const raw = localStorage.getItem(LAST_WAVE_STORAGE_KEY);
+                if (!raw) {
+                    showToast('No previous picklist saved to recall');
+                    return;
+                }
+                const snap = JSON.parse(raw);
+                if (!snap || !Array.isArray(snap.entries) || snap.entries.length === 0) {
+                    showToast('Saved wave was empty');
+                    return;
+                }
+
+                // Clear current draft first, then restore snapshotted items
+                catalog.forEach(item => {
+                    if (item.department === 'clothing') {
+                        item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
+                    } else {
+                        item.qty = 0;
+                        item.note = '';
+                    }
+                    item.urgent = false;
+                });
+
+                let restoredLines = 0;
+                snap.entries.forEach(saved => {
+                    const target = catalog.find(i =>
+                        (i.department || 'hardlines') === saved.department &&
+                        i.sectionId === saved.sectionId &&
+                        String(i.group || 'General').toLowerCase() === String(saved.group || 'General').toLowerCase() &&
+                        i.name.trim().toLowerCase() === String(saved.name || '').trim().toLowerCase()
+                    ) || catalog.find(i =>
+                        (i.department || 'hardlines') === saved.department &&
+                        i.name.trim().toLowerCase() === String(saved.name || '').trim().toLowerCase()
+                    );
+
+                    if (target) {
+                        target.urgent = !!saved.urgent;
+                        if (saved.department === 'clothing' && saved.sizes) {
+                            const st = getItemSizeConfig(target).sizeType;
+                            target.sizes = { ...createEmptySizesMap(st), ...saved.sizes };
+                        } else {
+                            target.qty = Number(saved.qty) || 0;
+                            target.note = saved.note || '';
+                        }
+                        restoredLines++;
+                    }
+                });
+
+                saveState();
+                appMode = 'picklist';
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                showToast(`Recalled ${restoredLines} line${restoredLines === 1 ? '' : 's'} from ${snap.sentAt || 'last wave'}!`);
+            } catch (e) {
+                showToast('Could not restore last wave');
+            }
+        }
+
+        function applyImportedCatalog(data) {
+            if (data && data.sectionFloors && typeof data.sectionFloors === 'object') {
+                sectionFloors = { ...sectionFloors, ...data.sectionFloors };
+            }
+            const incoming = Array.isArray(data) ? data : (data && Array.isArray(data.catalog) ? data.catalog : null);
+            if (!incoming || incoming.length === 0) return;
+
+            const existingByKey = new Map();
+            catalog.forEach(item => {
+                const key = `${item.department || 'hardlines'}::${item.sectionId}::${(item.group || 'General').toLowerCase()}::${item.name.trim().toLowerCase()}`;
+                existingByKey.set(key, item);
+            });
+
+            catalog = incoming.map((raw, i) => {
+                const dept = raw.department === 'clothing' ? 'clothing' : 'hardlines';
+                const grp = raw.group || 'General';
+                const secId = raw.sectionId === 'quidditch' ? 'qudditch' : (raw.sectionId || 'qudditch');
+                const key = `${dept}::${secId}::${grp.toLowerCase()}::${String(raw.name || '').trim().toLowerCase()}`;
+                const prev = existingByKey.get(key);
+
+                if (dept === 'clothing') {
+                    const sizeType = (raw.sizeType && SIZE_SETS[raw.sizeType]) ? raw.sizeType : inferSizeTypeFromText(raw.name);
+                    return {
+                        id: raw.id || (prev && prev.id) || `cloth-${Date.now()}-${i}`,
+                        department: 'clothing',
+                        sizeType,
+                        sectionId: secId,
+                        group: grp,
+                        aisle: raw.aisle || (prev && prev.aisle) || '',
+                        sku: raw.sku || (prev && prev.sku) || '',
+                        urgent: prev ? !!prev.urgent : false,
+                        sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder),
+                        name: String(raw.name || 'Unnamed Garment'),
+                        sizes: prev && prev.sizes ? { ...createEmptySizesMap(sizeType), ...prev.sizes } : createEmptySizesMap(sizeType)
+                    };
+                }
+                return {
+                    id: raw.id || (prev && prev.id) || `item-${Date.now()}-${i}`,
+                    department: 'hardlines',
+                    sectionId: secId,
+                    group: grp,
+                    aisle: raw.aisle || (prev && prev.aisle) || '',
+                    sku: raw.sku || (prev && prev.sku) || '',
+                    urgent: prev ? !!prev.urgent : false,
+                    sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder),
+                    name: String(raw.name || 'Unnamed Item'),
+                    qty: prev ? (Number(prev.qty) || 0) : 0,
+                    note: prev ? (prev.note || '') : '',
+                    innerQty: Number(raw.innerQty) || 0,
+                    boxQty: Number(raw.boxQty) || 0
+                };
+            });
+
+            saveState();
+            renderTabs();
+            updateHeaderAndBars();
+            renderMain();
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(MASTER_SHARED_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.catalog) && parsed.catalog.length > 0) {
+                        applyImportedCatalog(parsed);
+                        return true;
+                    }
+                }
+            } catch (e) {}
+            applyImportedCatalog({ catalog: SEED_CATALOG });
+            return false;
+        }
+
+        async function fetchGitCatalogIfAvailable(manualTrigger = false) {
+            try {
+                const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) {
+                    if (manualTrigger) showToast('No catalog.json found');
+                    return;
+                }
+                const data = await res.json();
+                applyImportedCatalog(data);
+                if (manualTrigger) showToast('Synced latest catalog.json!');
+            } catch (e) {
+                if (manualTrigger) showToast('Could not fetch catalog.json');
+            }
+        }
+
+        function getMergedQueueEntries() {
+            const visibleSecIds = new Set(getVisibleStoreSections().map(s => s.id));
+            const secLabelMap = new Map(STORE_SECTIONS.map(s => [s.id, s.label]));
+            const activeItems = catalog.filter(i =>
+                visibleSecIds.has(i.sectionId) &&
+                (activeSection === 'all' || i.sectionId === activeSection) &&
+                getItemTotalQty(i) > 0
+            );
+
+            const mergedMap = new Map();
             activeItems.forEach(item => {
                 const displayName = getWarehouseDisplayName(item);
                 const mergeKey = `${item.department || 'hardlines'}::${displayName.trim().toLowerCase()}`;
@@ -590,7 +893,6 @@
                         totalQty: 0,
                         innerQty: Number(item.innerQty) || 0,
                         boxQty: Number(item.boxQty) || 0,
-                        sourceItems: [],
                         zoneParts: [],
                         notes: [],
                         sizes: sizeType ? createEmptySizesMap(sizeType) : undefined
@@ -598,8 +900,10 @@
                 }
 
                 const entry = mergedMap.get(mergeKey);
-                entry.sourceItems.push(item);
                 if (item.urgent) entry.urgent = true;
+                if (!entry.aisle && item.aisle) entry.aisle = item.aisle;
+                if (!entry.innerQty && item.innerQty) entry.innerQty = Number(item.innerQty) || 0;
+                if (!entry.boxQty && item.boxQty) entry.boxQty = Number(item.boxQty) || 0;
                 if (item.note && !entry.notes.includes(item.note)) entry.notes.push(item.note);
 
                 if (item.department === 'clothing') {
@@ -624,48 +928,52 @@
             return Array.from(mergedMap.values()).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
         }
 
+        function getTopicFromRoom(code) {
+            const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+            return `hp-stock-picker-${clean || 'hp-studio-01'}`;
+        }
+
+        // Push ALL queued Hard Lines & Clothing items straight to the Live Warehouse Screen
         async function sendPicklistToLiveScreen() {
             const entries = getMergedQueueEntries();
             if (entries.length === 0) {
-                showToast('Add quantities first before sending to screen!');
+                showToast('Add at least 1 item before sending!');
                 return;
             }
 
-            const waveId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-            const sentAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const itemsPayload = [];
+            const waveId = `wave-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const itemsToSend = [];
+            let idx = 0;
 
             entries.forEach(entry => {
                 const uniqueZones = [...new Set(entry.zoneParts.map(p => p.zone))];
-                const zoneStr = uniqueZones.length > 1
-                    ? entry.zoneParts.map(p => `${p.qty} ${p.zone}`).join(' + ')
-                    : (uniqueZones[0] || 'Shop Floor');
-                const firstSecId = (entry.sourceItems[0] && entry.sourceItems[0].sectionId) || 'diagon-alley';
-                const floorStr = getSectionFloor(firstSecId);
+                const zoneLabel = uniqueZones.length === 1
+                    ? uniqueZones[0]
+                    : entry.zoneParts.map(p => `${p.qty} ${p.zone}`).join(' + ');
+                const noteStr = entry.notes.join('; ');
 
                 if (entry.department === 'clothing') {
                     const { keys, labels } = SIZE_SETS[entry.sizeType] || SIZE_SETS.adult;
                     const sizesBreakdown = [];
-                    let totalGarments = 0;
                     keys.forEach(sz => {
                         const q = Number(entry.sizes[sz] || 0);
                         if (q > 0) {
                             sizesBreakdown.push({ size: labels[sz] || sz.toUpperCase(), qty: q });
-                            totalGarments += q;
                         }
                     });
                     if (sizesBreakdown.length > 0) {
-                        itemsPayload.push({
-                            uid: `${waveId}::${entry.key}`,
-                            floor: floorStr,
-                            zoneLabel: zoneStr,
+                        const totalGarments = sizesBreakdown.reduce((s, x) => s + x.qty, 0);
+                        idx++;
+                        itemsToSend.push({
+                            uid: `${waveId}-${idx}`,
+                            zoneLabel,
                             name: entry.name,
                             sizesBreakdown,
                             qtyLabel: sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', '),
                             secondaryQty: `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`,
                             dept: 'clothing',
                             urgent: !!entry.urgent,
-                            note: entry.notes.join('; ')
+                            note: noteStr
                         });
                     }
                 } else {
@@ -675,34 +983,62 @@
                         innerQty: entry.innerQty,
                         boxQty: entry.boxQty
                     });
-                    itemsPayload.push({
-                        uid: `${waveId}::${entry.key}`,
-                        floor: floorStr,
-                        zoneLabel: zoneStr,
+                    idx++;
+                    itemsToSend.push({
+                        uid: `${waveId}-${idx}`,
+                        zoneLabel,
                         name: entry.name,
                         qtyLabel: formatted.primary,
                         secondaryQty: formatted.secondary,
                         dept: 'hardlines',
                         urgent: !!entry.urgent,
-                        note: entry.notes.join('; ')
+                        note: noteStr
                     });
                 }
             });
 
-            const topic = `hp-stock-picker-${String(liveRoomCode || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-')}`;
+            const btn = document.getElementById('send-live-screen-btn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
             try {
+                const topic = getTopicFromRoom(liveRoomCode);
+                const payload = {
+                    waveId,
+                    sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    replaceBoard: liveReplaceMode,
+                    items: itemsToSend
+                };
+
                 const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
                     method: 'POST',
-                    body: JSON.stringify({
-                        waveId,
-                        sentAt,
-                        replaceBoard: liveReplaceBoardOnSend,
-                        items: itemsPayload
-                    })
+                    headers: { 'Title': `Stock Wave (${itemsToSend.length} items)` },
+                    body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-                // Auto-clear shop-floor quantities once successfully pushed so the next wave starts fresh
+                // Save snapshot of sent wave so Recall Last can restore if connection drops
+                try {
+                    const snapshotEntries = catalog
+                        .filter(i => getItemTotalQty(i) > 0)
+                        .map(i => ({
+                            department: i.department || 'hardlines',
+                            sectionId: i.sectionId,
+                            group: i.group || 'General',
+                            name: i.name,
+                            urgent: !!i.urgent,
+                            qty: i.department === 'clothing' ? 0 : (Number(i.qty) || 0),
+                            note: i.note || '',
+                            sizes: i.department === 'clothing' ? { ...(i.sizes || {}) } : undefined
+                        }));
+                    localStorage.setItem(LAST_WAVE_STORAGE_KEY, JSON.stringify({
+                        sentAt: payload.sentAt,
+                        entries: snapshotEntries
+                    }));
+                } catch (snapErr) {}
+
+                // Auto-clear shop-floor quantities after sending so phone is ready for next wave
                 catalog.forEach(item => {
                     if (item.department === 'clothing') {
                         item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
@@ -712,15 +1048,17 @@
                     }
                     item.urgent = false;
                 });
-                appMode = 'setup';
                 saveState();
+                appMode = 'setup';
                 renderTabs();
                 updateHeaderAndBars();
                 renderMain();
-
-                showToast(`Sent ${itemsPayload.length} line${itemsPayload.length === 1 ? '' : 's'} to ${liveRoomCode} & cleared phone queue!`);
+                showToast(`Sent ${itemsToSend.length} line${itemsToSend.length === 1 ? '' : 's'} to ${liveRoomCode} & cleared list!`);
             } catch (err) {
-                showToast('Could not reach warehouse screen — check connection');
+                showToast('Could not send to screen — check internet connection');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
             }
         }
 
@@ -736,7 +1074,7 @@
 
             let html = `
                 <button type="button" data-sec-tab="all" class="zone-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border shrink-0 flex items-center gap-1.5 ${
-                    activeSection === 'all' ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+                    activeSection === 'all' ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
                 }">
                     <span>${activeFloor === 'all' ? 'All Zones' : `All ${activeFloor}`}</span>
                     ${totalActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black bg-slate-950/20">${totalActive}</span>` : ''}
@@ -748,10 +1086,10 @@
                 const isActive = activeSection === sec.id;
                 html += `
                     <button type="button" data-sec-tab="${sec.id}" class="zone-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 flex items-center gap-1.5 ${
-                        isActive ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+                        isActive ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
                     }">
                         <span>${escapeHtml(sec.label)}</span>
-                        ${secActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-sky-300'}">${secActive}</span>` : ''}
+                        ${secActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-amber-300'}">${secActive}</span>` : ''}
                     </button>
                 `;
             });
@@ -769,15 +1107,34 @@
 
         function updateHeaderAndBars() {
             document.getElementById('header-room-badge').textContent = liveRoomCode;
-            const totalLinesAllDepts = catalog.reduce((s, i) => s + getItemActiveLinesCount(i), 0);
-            const totalUnitsAllDepts = catalog.reduce((s, i) => s + getItemTotalQty(i), 0);
-            document.getElementById('picklist-mode-badge').textContent = totalLinesAllDepts;
+            updateRecallButtonsVisibility();
+            const setupBtn = document.getElementById('mode-setup-btn');
+            const picklistBtn = document.getElementById('mode-picklist-btn');
+            const picklistBadge = document.getElementById('picklist-mode-badge');
+            const secFilterLabel = document.getElementById('secondary-filter-label');
+            const summaryText = document.getElementById('status-summary-text');
+            const percentText = document.getElementById('status-percent-text');
+            const progressBar = document.getElementById('progress-bar');
+            const bottomInfo = document.getElementById('bottom-bar-info');
+            const primaryBtn = document.getElementById('primary-action-btn');
+            const primaryText = document.getElementById('primary-action-text');
 
             document.querySelectorAll('.floor-filter-btn').forEach(btn => {
                 btn.className = btn.dataset.floorFilter === activeFloor
                     ? 'floor-filter-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-indigo-500 text-white shadow-sm'
                     : 'floor-filter-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white';
             });
+
+            const visibleSecIds = new Set(getVisibleStoreSections().map(s => s.id));
+            const hlLines = catalog.filter(i => (i.department || 'hardlines') === 'hardlines' && visibleSecIds.has(i.sectionId)).reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+            const clLines = catalog.filter(i => i.department === 'clothing' && visibleSecIds.has(i.sectionId)).reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+
+            const hlBadge = document.getElementById('dept-hardlines-badge');
+            const clBadge = document.getElementById('dept-clothing-badge');
+            hlBadge.textContent = hlLines;
+            hlBadge.classList.toggle('hidden', hlLines === 0);
+            clBadge.textContent = clLines;
+            clBadge.classList.toggle('hidden', clLines === 0);
 
             const hlBtn = document.getElementById('dept-hardlines-btn');
             const clBtn = document.getElementById('dept-clothing-btn');
@@ -789,34 +1146,29 @@
                 clBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-purple-500 text-white shadow-sm flex items-center gap-1';
             }
 
-            const setupBtn = document.getElementById('mode-setup-btn');
-            const pickBtn = document.getElementById('mode-picklist-btn');
-            const primaryText = document.getElementById('primary-action-text');
+            const totalAllLines = hlLines + clLines;
+            const totalUnits = catalog.filter(i => visibleSecIds.has(i.sectionId)).reduce((s, i) => s + getItemTotalQty(i), 0);
+            picklistBadge.textContent = totalAllLines;
+
+            summaryText.textContent = `${totalAllLines} combined line${totalAllLines === 1 ? '' : 's'} ready (${totalUnits} units)`;
+            percentText.textContent = `Target: ${liveRoomCode}`;
+            progressBar.style.width = totalAllLines > 0 ? '100%' : '0%';
+            bottomInfo.innerHTML = totalAllLines > 0
+                ? `<span class="text-sky-300 font-black">${totalAllLines}</span> line${totalAllLines === 1 ? '' : 's'} ready to push to <span class="text-white font-bold">${escapeHtml(liveRoomCode)}</span>`
+                : `Add quantities or paste a list, then tap <span class="text-sky-300 font-bold">Send to Screen</span>`;
+
             if (appMode === 'setup') {
                 setupBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm';
-                pickBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+                picklistBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+                secFilterLabel.textContent = 'Selected Only';
+                primaryBtn.classList.remove('hidden');
                 primaryText.textContent = 'Review Queue';
             } else {
                 setupBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
-                pickBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm flex items-center gap-1.5';
-                primaryText.textContent = 'Back to Edit';
+                picklistBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5';
+                secFilterLabel.textContent = 'All Items';
+                primaryBtn.classList.add('hidden');
             }
-
-            document.getElementById('status-summary-text').textContent = `${totalLinesAllDepts} line${totalLinesAllDepts === 1 ? '' : 's'} (${totalUnitsAllDepts} units) ready to push`;
-            document.getElementById('status-percent-text').textContent = `Room: ${liveRoomCode}`;
-            document.getElementById('progress-bar').style.width = totalLinesAllDepts > 0 ? '100%' : '0%';
-            document.getElementById('bottom-bar-info').innerHTML = totalLinesAllDepts > 0
-                ? `<span class="text-sky-300 font-extrabold">${totalLinesAllDepts}</span> line${totalLinesAllDepts === 1 ? '' : 's'} queued for <span class="text-white font-bold">${escapeHtml(liveRoomCode)}</span>`
-                : `Add quantities or paste a list, then tap <span class="text-sky-300 font-bold">Send to Screen</span>`;
-        }
-
-        function getGroupBadgeStyle(groupName) {
-            const g = String(groupName || '').toLowerCase();
-            if (g.includes('gryffindor')) return 'bg-red-950/70 text-red-300 border-red-800/70';
-            if (g.includes('slytherin')) return 'bg-emerald-950/70 text-emerald-300 border-emerald-800/70';
-            if (g.includes('ravenclaw')) return 'bg-sky-950/70 text-sky-300 border-sky-800/70';
-            if (g.includes('hufflepuff')) return 'bg-amber-950/70 text-amber-300 border-amber-800/70';
-            return 'bg-slate-800 text-slate-300 border-slate-700';
         }
 
         function renderMain() {
@@ -824,61 +1176,77 @@
             const emptyState = document.getElementById('empty-state');
             const query = searchQuery.trim().toLowerCase();
 
+            // Review Queue View (shows exact cards that will appear on the Warehouse Screen)
             if (appMode === 'picklist') {
-                const entries = getMergedQueueEntries();
+                let entries = getMergedQueueEntries();
+                if (query) {
+                    entries = entries.filter(e => `${e.name} ${e.zoneParts.map(p => p.zone).join(' ')} ${e.notes.join(' ')}`.toLowerCase().includes(query));
+                }
                 if (entries.length === 0) {
                     container.innerHTML = '';
                     emptyState.classList.remove('hidden');
                     return;
                 }
                 emptyState.classList.add('hidden');
+
                 container.innerHTML = `
-                    <section class="rounded-2xl bg-slate-900/90 border border-sky-500/40 overflow-hidden shadow-lg">
-                        <div class="px-4 py-3 bg-sky-500/10 border-b border-slate-800 flex items-center justify-between">
-                            <h2 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Ready to Push to ${escapeHtml(liveRoomCode)}</h2>
-                            <span class="text-xs font-bold text-slate-300">${entries.length} combined item${entries.length === 1 ? '' : 's'}</span>
+                    <div class="rounded-2xl bg-slate-900/90 border border-sky-800/50 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Ready to Push to Warehouse Screen (${escapeHtml(liveRoomCode)})</h2>
+                            <span class="text-xs font-bold text-slate-400">${entries.length} item${entries.length === 1 ? '' : 's'}</span>
                         </div>
-                        <div class="p-3 space-y-2">
-                            ${entries.map(e => {
-                                const zonesText = e.zoneParts.map(p => `${p.qty} ${p.zone}`).join(' · ');
-                                const qtyBadge = e.department === 'clothing'
-                                    ? Object.entries(e.sizes || {}).filter(([, v]) => v > 0).map(([k, v]) => `x${v} ${k.toUpperCase()}`).join(', ')
-                                    : formatAutomaticContainerQty({ name: e.name, qty: e.totalQty, innerQty: e.innerQty, boxQty: e.boxQty }).primary;
-                                return `
-                                    <div class="p-3 rounded-xl bg-slate-950 border ${e.urgent ? 'border-rose-500/70' : 'border-slate-800'} flex items-center justify-between gap-3">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="text-xs sm:text-sm font-bold text-white leading-snug break-words">
-                                                ${e.urgent ? `<span class="inline-block px-1.5 py-0.2 mr-1.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider align-middle">URGENT</span>` : ''}
-                                                ${escapeHtml(e.name)}
-                                            </div>
-                                            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(zonesText)}</div>
+                        ${entries.map(entry => {
+                            const zonesText = entry.zoneParts.map(p => `${p.zone} (${p.qty})`).join(' · ');
+                            const qtyDisplay = entry.department === 'clothing'
+                                ? (() => {
+                                    const { keys, labels } = SIZE_SETS[entry.sizeType] || SIZE_SETS.adult;
+                                    return keys.filter(k => (entry.sizes[k] || 0) > 0).map(k => `x${entry.sizes[k]} ${labels[k]}`).join(', ');
+                                })()
+                                : formatAutomaticContainerQty({ name: entry.name, qty: entry.totalQty, innerQty: entry.innerQty, boxQty: entry.boxQty }).primary;
+
+                            return `
+                                <div class="p-3 rounded-xl bg-slate-950 border ${entry.urgent ? 'border-rose-600/70' : 'border-slate-800'} flex items-center justify-between gap-3">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-sm font-extrabold text-white leading-snug break-words">
+                                            ${entry.urgent ? `<span class="inline-block px-1.5 py-0.2 mr-1.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider align-middle">URGENT</span>` : ''}
+                                            ${escapeHtml(entry.name)}
                                         </div>
-                                        <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-black shrink-0">${escapeHtml(qtyBadge)}</span>
+                                        <div class="text-[11px] font-semibold text-amber-300/90 mt-0.5">${escapeHtml(zonesText)}</div>
+                                        ${entry.notes.length > 0 ? `<div class="text-[11px] text-slate-400 mt-0.5">Note: ${escapeHtml(entry.notes.join('; '))}</div>` : ''}
                                     </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </section>
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-black tabular-nums shrink-0 ${
+                                        entry.department === 'clothing'
+                                            ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                                            : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                                    }">${escapeHtml(qtyDisplay)}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
                 `;
                 return;
             }
 
+            // Step 1: Set Qty View
             const visibleSecs = getVisibleStoreSections();
             const deptCatalog = catalog.filter(i => (i.department || 'hardlines') === activeDepartment);
             let html = '';
-            let visibleCount = 0;
+            let visibleSectionsCount = 0;
 
             visibleSecs.forEach(sec => {
                 if (activeSection !== 'all' && activeSection !== sec.id) return;
                 let secItems = deptCatalog.filter(item => item.sectionId === sec.id);
-                if (secondaryFilterActive) secItems = secItems.filter(item => getItemTotalQty(item) > 0);
-                if (query.length > 0) {
+
+                if (secondaryFilterActive) {
+                    secItems = secItems.filter(item => getItemTotalQty(item) > 0);
+                }
+                if (query) {
                     secItems = secItems.filter(item => `${item.name} ${item.sku || ''} ${item.group || ''} ${sec.label}`.toLowerCase().includes(query));
                 }
-                if (secItems.length === 0 && (query.length > 0 || secondaryFilterActive)) return;
+                if (secItems.length === 0 && (query || secondaryFilterActive)) return;
 
-                visibleCount++;
-                secItems.sort((a, b) => (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999));
+                visibleSectionsCount++;
+                secItems.sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER));
 
                 const groupsMap = new Map();
                 secItems.forEach(item => {
@@ -891,115 +1259,143 @@
                 const hasMultipleGroups = groupsMap.size > 1;
                 groupsMap.forEach((items, groupName) => {
                     const groupKey = `${activeDepartment}::${sec.id}::${groupName}`;
-                    const isExpanded = query.length > 0 || !hasMultipleGroups || !!expandedGroups[groupKey];
-                    const rowsHtml = items.map(item => {
+                    const isGroupExpanded = query.length > 0 || !hasMultipleGroups || !!expandedGroups[groupKey];
+                    const groupActiveLines = items.reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+
+                    let rowsHtml = '';
+                    items.forEach(item => {
+                        const displayItemName = cleanRedundantHouseName(item.name, groupName);
                         if (item.department === 'clothing') {
-                            const { keys, labels } = getItemSizeConfig(item);
                             const totalGarmentQty = getItemTotalQty(item);
-                            return `
-                                <div class="p-3 rounded-xl border ${totalGarmentQty > 0 ? 'bg-slate-900 border-purple-500/50' : 'bg-slate-900/60 border-slate-800/80'} space-y-2">
+                            const { keys, labels } = getItemSizeConfig(item);
+                            const sizeSteppersHtml = keys.map(sz => {
+                                const val = Number((item.sizes && item.sizes[sz]) || 0);
+                                return `
+                                    <div class="flex flex-col items-center p-1.5 rounded-xl border ${val > 0 ? 'bg-purple-950/40 border-purple-500/60' : 'bg-slate-950/80 border-slate-800/80'}">
+                                        <span class="text-[10px] font-black uppercase ${val > 0 ? 'text-purple-300' : 'text-slate-400'}">${labels[sz]}</span>
+                                        <div class="flex items-center gap-1 mt-1">
+                                            <button type="button" data-cloth-dec="${item.id}" data-size="${sz}" class="cloth-dec-btn w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">-</button>
+                                            <input type="number" min="0" data-cloth-input="${item.id}" data-size="${sz}" value="${val}" class="cloth-qty-input w-7 text-center bg-transparent text-xs font-extrabold ${val > 0 ? 'text-white' : 'text-slate-500'} focus:outline-none">
+                                            <button type="button" data-cloth-inc="${item.id}" data-size="${sz}" class="cloth-inc-btn w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">+</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+
+                            rowsHtml += `
+                                <div class="p-3 rounded-xl border transition-all ${totalGarmentQty > 0 ? 'bg-slate-900 border-purple-500/50' : 'bg-slate-900/60 border-slate-800/80'} space-y-2.5">
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="flex items-start gap-1.5 min-w-0 flex-1">
-                                            <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(item.name)}</span>
+                                            <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(displayItemName)}</span>
                                             <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
                                                 item.urgent
                                                     ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
                                                     : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
                                             }">Urgent</button>
                                         </div>
-                                        ${totalGarmentQty > 0 ? `<span class="text-xs font-extrabold text-purple-300 shrink-0">${totalGarmentQty} total</span>` : ''}
+                                        ${totalGarmentQty > 0 ? `<span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[11px] font-extrabold tabular-nums shrink-0">${totalGarmentQty} total</span>` : ''}
                                     </div>
-                                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                                        ${keys.map(sz => {
-                                            const val = Number((item.sizes && item.sizes[sz]) || 0);
-                                            return `
-                                                <div class="flex flex-col items-center p-1.5 rounded-xl border ${val > 0 ? 'bg-purple-950/40 border-purple-500/60' : 'bg-slate-950/80 border-slate-800/80'}">
-                                                    <span class="text-[10px] font-black uppercase text-slate-400">${labels[sz]}</span>
-                                                    <div class="flex items-center gap-1 mt-1">
-                                                        <button type="button" data-cloth-dec="${item.id}" data-size="${sz}" class="cloth-dec-btn w-6 h-6 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">-</button>
-                                                        <span class="w-6 text-center text-xs font-extrabold ${val > 0 ? 'text-white' : 'text-slate-500'}">${val}</span>
-                                                        <button type="button" data-cloth-inc="${item.id}" data-size="${sz}" class="cloth-inc-btn w-6 h-6 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">+</button>
-                                                    </div>
-                                                </div>
-                                            `;
-                                        }).join('')}
+                                    <div class="grid ${keys.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6'} gap-1.5">
+                                        ${sizeSteppersHtml}
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            const qty = Number(item.qty) || 0;
+                            const { singular } = getSubUnitTerms(item.name);
+                            const quickInnerBtn = item.innerQty > 0
+                                ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.innerQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold tabular-nums">+${escapeHtml(singular)} (${item.innerQty})</button>`
+                                : '';
+                            const quickBoxBtn = item.boxQty > 0
+                                ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box (${item.boxQty})</button>`
+                                : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+1 Box</button>`;
+                            const quickBulkBtns = [5, 10, 20].map(step =>
+                                `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700/80 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`
+                            ).join('');
+
+                            rowsHtml += `
+                                <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border transition-all ${
+                                    qty > 0 ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80'
+                                }">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-start gap-1.5 min-w-0">
+                                            <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(displayItemName)}</span>
+                                            <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
+                                                item.urgent
+                                                    ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                                                    : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
+                                            }">Urgent</button>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                            ${quickInnerBtn}
+                                            ${quickBoxBtn}
+                                            ${quickBulkBtns}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" data-dec-id="${item.id}" class="dec-qty-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center">-</button>
+                                        <input type="number" min="0" data-qty-input="${item.id}" value="${qty}" class="qty-number-input w-11 h-8 text-center rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-extrabold ${qty > 0 ? 'text-sky-300 border-sky-500/40' : 'text-slate-400'} focus:outline-none">
+                                        <button type="button" data-inc-id="${item.id}" class="inc-qty-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center">+</button>
                                     </div>
                                 </div>
                             `;
                         }
-                        const qty = Number(item.qty) || 0;
-                        const { singular } = getSubUnitTerms(item.name);
-                        return `
-                            <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border ${qty > 0 ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80'}">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-start gap-1.5 min-w-0">
-                                        <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(item.name)}</span>
-                                        <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
-                                            item.urgent
-                                                ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
-                                                : 'bg-slate-950/80 text-slate-400 hover:text-rose-300 border-slate-800'
-                                        }">Urgent</button>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                                        ${item.innerQty > 0 ? `<button type="button" data-step-id="${item.id}" data-step="${item.innerQty}" class="quick-step-btn px-2 py-0.5 rounded-md bg-sky-950/80 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold">+${singular} (${item.innerQty})</button>` : ''}
-                                        ${item.boxQty > 0
-                                            ? `<button type="button" data-step-id="${item.id}" data-step="${item.boxQty}" class="quick-step-btn px-2 py-0.5 rounded-md bg-indigo-950/80 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+1 Box (${item.boxQty})</button>`
-                                            : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-0.5 rounded-md bg-indigo-950/80 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+1 Box</button>`}
-                                        ${[5, 10, 20].map(step => `<button type="button" data-step-id="${item.id}" data-step="${step}" class="quick-step-btn px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700/80 hover:border-sky-500/50 text-slate-300 hover:text-sky-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`).join('')}
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" data-dec-id="${item.id}" class="dec-qty-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm">-</button>
-                                    <input type="number" min="0" data-qty-input="${item.id}" value="${qty}" class="qty-number-input w-11 h-8 text-center rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-extrabold ${qty > 0 ? 'text-sky-300 border-sky-500/40' : 'text-slate-400'}">
-                                    <button type="button" data-inc-id="${item.id}" class="inc-qty-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm">+</button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
+                    });
 
                     groupsHtml += `
                         <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 overflow-hidden">
-                            <button type="button" data-toggle-group="${escapeHtml(groupKey)}" class="grp-toggle w-full px-3.5 py-2.5 bg-slate-900/70 flex items-center justify-between text-left">
-                                <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${getGroupBadgeStyle(groupName)}">${escapeHtml(groupName)}</span>
-                                <span class="text-[11px] font-semibold text-slate-400">${items.length} items</span>
-                            </button>
-                            ${isExpanded ? `<div class="p-2.5 space-y-2">${rowsHtml}</div>` : ''}
+                            <div class="px-3.5 py-2.5 bg-slate-900/70 flex items-center justify-between gap-2">
+                                <button type="button" data-toggle-group="${escapeHtml(groupKey)}" class="grp-toggle flex items-center gap-2 text-left flex-1 min-w-0">
+                                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold tracking-wide ${getGroupBadgeStyle(groupName)}">${escapeHtml(groupName)}</span>
+                                    <span class="text-[11px] font-semibold text-slate-400 tabular-nums">${groupActiveLines > 0 ? `${groupActiveLines} selected` : `${items.length} items`}</span>
+                                </button>
+                            </div>
+                            ${!isGroupExpanded ? '' : `<div class="p-2.5 space-y-2">${rowsHtml}</div>`}
                         </div>
                     `;
                 });
 
+                const sectionSelectedLines = secItems.reduce((s, i) => s + getItemActiveLinesCount(i), 0);
                 const isSectionExpanded = !!expandedSections[sec.id] || query.length > 0 || activeSection !== 'all';
                 const currentFloor = getSectionFloor(sec.id);
-                const selectedLines = secItems.reduce((s, i) => s + getItemActiveLinesCount(i), 0);
 
                 html += `
                     <section class="rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden shadow-sm">
-                        <div class="flex items-center justify-between gap-2 px-4 py-3.5 hover:bg-slate-800/40">
+                        <div class="flex items-center justify-between gap-2 px-4 py-3.5 hover:bg-slate-800/40 transition-colors">
                             <button type="button" data-toggle-sec="${sec.id}" class="sec-toggle flex items-center gap-2.5 min-w-0 flex-1 text-left">
                                 <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white truncate">${escapeHtml(sec.label)}</h2>
                             </button>
                             <div class="flex items-center gap-2 shrink-0">
-                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border ${currentFloor === 'RG' ? 'bg-indigo-950/80 text-indigo-300 border-indigo-700/70' : 'bg-teal-950/80 text-teal-300 border-teal-700/70'}">${escapeHtml(currentFloor)}</span>
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${selectedLines > 0 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-950 text-slate-400 border border-slate-800'}">${selectedLines > 0 ? `${selectedLines} selected` : `${secItems.length} items`}</span>
+                                <span class="px-2 py-1 rounded-lg text-[10px] font-extrabold uppercase border ${
+                                    currentFloor === 'RG' ? 'bg-indigo-950/80 text-indigo-300 border-indigo-700/70' : 'bg-teal-950/80 text-teal-300 border-teal-700/70'
+                                }">${escapeHtml(currentFloor)}</span>
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${
+                                    sectionSelectedLines > 0 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-950 text-slate-400 border border-slate-800'
+                                }">${sectionSelectedLines > 0 ? `${sectionSelectedLines} selected` : `${secItems.length} items`}</span>
                             </div>
                         </div>
-                        ${isSectionExpanded ? `<div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-800/70">${groupsHtml}</div>` : ''}
+                        ${isSectionExpanded ? `<div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-800/70">${groupsHtml || '<p class="text-xs text-slate-500 text-center py-4">No items in this zone yet</p>'}</div>` : ''}
                     </section>
                 `;
             });
 
             container.innerHTML = html;
-            emptyState.classList.toggle('hidden', visibleCount > 0);
+            emptyState.classList.toggle('hidden', visibleSectionsCount > 0);
+            bindDynamicEvents(container);
+        }
 
+        function bindDynamicEvents(container) {
             container.querySelectorAll('.sec-toggle').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    expandedSections[btn.dataset.toggleSec] = !expandedSections[btn.dataset.toggleSec];
+                    const sid = btn.dataset.toggleSec;
+                    expandedSections[sid] = !expandedSections[sid];
                     renderMain();
                 });
             });
             container.querySelectorAll('.grp-toggle').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    expandedGroups[btn.dataset.toggleGroup] = !expandedGroups[btn.dataset.toggleGroup];
+                    const gkey = btn.dataset.toggleGroup;
+                    expandedGroups[gkey] = !expandedGroups[gkey];
                     renderMain();
                 });
             });
@@ -1010,15 +1406,7 @@
                     item.urgent = !item.urgent;
                     saveState();
                     renderMain();
-                    showToast(item.urgent ? `Marked "${item.name}" URGENT!` : `Removed URGENT tag`);
-                });
-            });
-            container.querySelectorAll('.dec-qty-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const item = catalog.find(i => i.id === btn.dataset.decId);
-                    if (!item) return;
-                    item.qty = Math.max(0, (Number(item.qty) || 0) - 1);
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    showToast(item.urgent ? `Marked "${item.name}" URGENT!` : `Removed URGENT tag from "${item.name}"`);
                 });
             });
             container.querySelectorAll('.inc-qty-btn').forEach(btn => {
@@ -1026,15 +1414,33 @@
                     const item = catalog.find(i => i.id === btn.dataset.incId);
                     if (!item) return;
                     item.qty = (Number(item.qty) || 0) + 1;
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
+                });
+            });
+            container.querySelectorAll('.dec-qty-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = catalog.find(i => i.id === btn.dataset.decId);
+                    if (!item) return;
+                    item.qty = Math.max(0, (Number(item.qty) || 0) - 1);
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
             container.querySelectorAll('.quick-step-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const item = catalog.find(i => i.id === btn.dataset.stepId);
-                    if (!item) return;
-                    item.qty = (Number(item.qty) || 0) + (parseInt(btn.dataset.step, 10) || 0);
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    const item = catalog.find(i => i.id === btn.dataset.addStepId);
+                    const step = parseInt(btn.dataset.addStep, 10) || 0;
+                    if (!item || step <= 0) return;
+                    item.qty = (Number(item.qty) || 0) + step;
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
             container.querySelectorAll('.quick-one-box-btn').forEach(btn => {
@@ -1049,7 +1455,10 @@
                     } else {
                         item.note = item.note ? `${item.note} · 1 Box` : '1 Box';
                     }
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                     showToast(`Added +1 Box to "${item.name}"`);
                 });
             });
@@ -1058,128 +1467,523 @@
                     const item = catalog.find(i => i.id === inp.dataset.qtyInput);
                     if (!item) return;
                     item.qty = Math.max(0, parseInt(inp.value, 10) || 0);
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
             container.querySelectorAll('.cloth-dec-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const item = catalog.find(i => i.id === btn.dataset.clothDec);
+                    const sz = btn.dataset.size;
                     if (!item || !item.sizes) return;
-                    item.sizes[btn.dataset.size] = Math.max(0, (Number(item.sizes[btn.dataset.size]) || 0) - 1);
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    item.sizes[sz] = Math.max(0, (Number(item.sizes[sz]) || 0) - 1);
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
             container.querySelectorAll('.cloth-inc-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const item = catalog.find(i => i.id === btn.dataset.clothInc);
+                    const sz = btn.dataset.size;
                     if (!item || !item.sizes) return;
-                    item.sizes[btn.dataset.size] = (Number(item.sizes[btn.dataset.size]) || 0) + 1;
-                    saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
+                    item.sizes[sz] = (Number(item.sizes[sz]) || 0) + 1;
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
+                });
+            });
+            container.querySelectorAll('.cloth-qty-input').forEach(inp => {
+                inp.addEventListener('change', () => {
+                    const item = catalog.find(i => i.id === inp.dataset.clothInput);
+                    const sz = inp.dataset.size;
+                    if (!item || !item.sizes) return;
+                    item.sizes[sz] = Math.max(0, parseInt(inp.value, 10) || 0);
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
         }
 
-        function parseTeamList(rawText, clearExisting) {
+        // Smart Paste List Parser
+        function parseWhatsAppMessage(rawText, clearExisting) {
             if (clearExisting) {
                 catalog.forEach(item => {
                     if (item.department === 'clothing') item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
                     else { item.qty = 0; item.note = ''; }
                 });
             }
+
             let currentSecId = 'qudditch';
-            let matched = 0;
-            const zoneMatchers = [
+            let currentGroup = 'General';
+            let matchedCount = 0;
+
+            const sectionMatchers = [
                 { regex: /quidditch|qudditch/i, id: 'qudditch' },
                 { regex: /diagon\s*alley/i, id: 'diagon-alley' },
-                { regex: /gringotts/i, id: 'gringotts' },
+                { regex: /gringotts|b\s*&\s*g/i, id: 'gringotts' },
                 { regex: /ollivanders/i, id: 'ollivanders' },
                 { regex: /honeydukes/i, id: 'honeydukes' },
                 { regex: /minalima/i, id: 'minalima' },
                 { regex: /robes/i, id: 'robes' },
-                { regex: /toys/i, id: 'toys' }
+                { regex: /toys/i, id: 'toys' },
+                { regex: /scrib/i, id: 'scrib' },
+                { regex: /knight\s*bus/i, id: 'knight-bus' },
+                { regex: /queue\s*line/i, id: 'queue-line' },
+                { regex: /bear\s*bunker/i, id: 'bear-bunker' }
             ];
 
-            rawText.split(/\r?\n/).forEach(line => {
-                const clean = line.trim();
-                if (!clean) return;
-                const noColon = clean.replace(/:\s*$/, '').trim();
-                const zMatch = zoneMatchers.find(z => z.regex.test(noColon) && noColon.length < 24);
-                if (zMatch) { currentSecId = zMatch.id; return; }
+            rawText.split(/\r?\n/).forEach(rawLine => {
+                const line = rawLine.trim();
+                if (!line || line.startsWith('===')) return;
+                const noColon = line.replace(/[*_~:]/g, '').trim();
 
-                const m = clean.match(/^x\s*(\d+)\s+(.+)$/i) || clean.match(/^(.+?)\s+x\s*(\d+)$/i);
-                if (!m) return;
-                const count = parseInt(isNaN(m[1]) ? m[2] : m[1], 10) || 0;
-                const name = (isNaN(m[1]) ? m[1] : m[2]).trim();
-                if (!count || !name) return;
-
-                let target = catalog.find(i => (i.department || 'hardlines') === 'hardlines' && i.name.toLowerCase().includes(name.toLowerCase()));
-                if (!target) {
-                    target = { id: `live-${Date.now()}-${matched}`, department: 'hardlines', sectionId: currentSecId, group: 'General', name, qty: 0, innerQty: 0, boxQty: 0 };
-                    catalog.push(target);
+                if (!/(?:^|\s)x\s*\d+\b/i.test(noColon) && !/^\d+\s+/.test(noColon)) {
+                    const sec = sectionMatchers.find(sm => sm.regex.test(noColon) && noColon.length < 24);
+                    if (sec) {
+                        currentSecId = sec.id;
+                        currentGroup = 'General';
+                        return;
+                    }
+                    if (/:\s*$/.test(line)) {
+                        currentGroup = noColon;
+                        return;
+                    }
                 }
-                target.qty = (Number(target.qty) || 0) + count;
-                matched++;
+
+                const extractedNotes = [];
+                const lineWithoutNotes = line.replace(/\(([^)]+)\)/g, (_, n) => { extractedNotes.push(n.trim()); return ' '; }).replace(/\s+/g, ' ').trim();
+                const inlineNote = extractedNotes.join('; ');
+
+                // Check clothing sizes
+                const sizeTokenPattern = '(?:xxxxs|xxxs|xxs|xs|s|m|l|xl|xxl|3-4y|5-6y|7-8y|9-10y|11-12y|13-14y|0-3m|3-6m|6-12m|12-18m|18-24m)';
+                const sizeRegex = new RegExp(`(?:x\\s*)?(\\d+)\\s*(${sizeTokenPattern})(?!\\s*\\/)\\b`, 'gi');
+                const sizeMatches = /\bsocks?\b/i.test(lineWithoutNotes) ? [] : [...lineWithoutNotes.matchAll(sizeRegex)];
+                if (sizeMatches.length > 0) {
+                    const stripRx = new RegExp(`(?:x\\s*)?\\d+\\s*${sizeTokenPattern}(?!\\s*\\/)\\b`, 'gi');
+                    const namePart = lineWithoutNotes.replace(stripRx, ' ').replace(/[,]+/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (namePart) {
+                        let target = catalog.find(i => i.department === 'clothing' && getWarehouseDisplayName(i).toLowerCase().includes(namePart.toLowerCase()));
+                        if (!target) {
+                            const st = inferSizeTypeFromText(namePart);
+                            target = {
+                                id: `cloth-wa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                                department: 'clothing',
+                                sizeType: st,
+                                sectionId: currentSecId,
+                                group: currentGroup,
+                                name: namePart,
+                                sizes: createEmptySizesMap(st)
+                            };
+                            catalog.push(target);
+                        }
+                        sizeMatches.forEach(m => {
+                            const c = parseInt(m[1], 10) || 0;
+                            const sz = m[2].toLowerCase();
+                            target.sizes[sz] = (Number(target.sizes[sz]) || 0) + c;
+                        });
+                        matchedCount++;
+                        return;
+                    }
+                }
+
+                // Hard lines
+                const leading = lineWithoutNotes.match(/^x\s*(\d+)\s+(.+)$/i) || lineWithoutNotes.match(/^(\d+)\s+(.+)$/i);
+                const trailing = lineWithoutNotes.match(/^(.+?)\s+x\s*(\d+)\s*$/i);
+                let itemName = '';
+                let count = 0;
+                if (trailing) { itemName = trailing[1].trim(); count = parseInt(trailing[2], 10) || 0; }
+                else if (leading) { count = parseInt(leading[1], 10) || 0; itemName = leading[2].trim(); }
+
+                if (count > 0 && itemName) {
+                    let target = catalog.find(i => (i.department || 'hardlines') === 'hardlines' && getWarehouseDisplayName(i).toLowerCase().includes(itemName.toLowerCase()));
+                    if (!target) {
+                        target = {
+                            id: `item-wa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                            department: 'hardlines',
+                            sectionId: currentSecId,
+                            group: currentGroup,
+                            name: itemName,
+                            qty: 0,
+                            note: '',
+                            innerQty: 0,
+                            boxQty: 0
+                        };
+                        catalog.push(target);
+                    }
+                    target.qty = (Number(target.qty) || 0) + count;
+                    if (inlineNote) target.note = target.note ? `${target.note}; ${inlineNote}` : inlineNote;
+                    matchedCount++;
+                }
             });
 
             saveState();
             appMode = 'picklist';
-            renderTabs(); updateHeaderAndBars(); renderMain();
-            showToast(`Loaded ${matched} line${matched === 1 ? '' : 's'} into queue!`);
+            renderTabs();
+            updateHeaderAndBars();
+            renderMain();
+            showToast(`Loaded ${matchedCount} line${matchedCount === 1 ? '' : 's'} into queue!`);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const hadSaved = loadState();
-            renderTabs(); updateHeaderAndBars(); renderMain();
-            if (!hadSaved) fetchGitCatalogIfAvailable(false);
+            loadLiveRoomPrefs();
+            const hasLocal = loadState();
+            renderTabs();
+            updateHeaderAndBars();
+            renderMain();
+            if (!hasLocal) fetchGitCatalogIfAvailable(false);
 
+            // Floor & Dept Filters
             document.querySelectorAll('.floor-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeFloor = btn.dataset.floorFilter;
                     activeSection = 'all';
-                    renderTabs(); updateHeaderAndBars(); renderMain();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
             document.getElementById('dept-hardlines-btn').addEventListener('click', () => {
-                activeDepartment = 'hardlines'; activeSection = 'all';
-                renderTabs(); updateHeaderAndBars(); renderMain();
+                activeDepartment = 'hardlines';
+                activeSection = 'all';
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
             });
             document.getElementById('dept-clothing-btn').addEventListener('click', () => {
-                activeDepartment = 'clothing'; activeSection = 'all';
-                renderTabs(); updateHeaderAndBars(); renderMain();
-            });
-            document.getElementById('mode-setup-btn').addEventListener('click', () => {
-                appMode = 'setup'; renderTabs(); updateHeaderAndBars(); renderMain();
-            });
-            document.getElementById('mode-picklist-btn').addEventListener('click', () => {
-                appMode = 'picklist'; renderTabs(); updateHeaderAndBars(); renderMain();
-            });
-            document.getElementById('primary-action-btn').addEventListener('click', () => {
-                appMode = appMode === 'setup' ? 'picklist' : 'setup';
-                renderTabs(); updateHeaderAndBars(); renderMain();
-            });
-            document.getElementById('send-live-screen-btn').addEventListener('click', sendPicklistToLiveScreen);
-            document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; renderMain(); });
-            document.getElementById('toggle-secondary-filter').addEventListener('click', () => {
-                secondaryFilterActive = !secondaryFilterActive;
-                document.getElementById('secondary-filter-label').textContent = secondaryFilterActive ? 'Showing Selected' : 'Selected Only';
+                activeDepartment = 'clothing';
+                activeSection = 'all';
+                renderTabs();
+                updateHeaderAndBars();
                 renderMain();
             });
 
-            // Reset modal
-            document.getElementById('clear-all-btn').addEventListener('click', () => document.getElementById('confirm-modal').classList.remove('hidden'));
-            document.getElementById('confirm-cancel-btn').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
-            document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-                catalog.forEach(i => {
-                    if (i.department === 'clothing') i.sizes = createEmptySizesMap(getItemSizeConfig(i).sizeType);
-                    else { i.qty = 0; i.note = ''; }
-                    i.urgent = false;
-                });
-                saveState(); renderTabs(); updateHeaderAndBars(); renderMain();
-                document.getElementById('confirm-modal').classList.add('hidden');
-                showToast('Quantities cleared');
+            // Mode Switcher
+            document.getElementById('mode-setup-btn').addEventListener('click', () => {
+                appMode = 'setup';
+                secondaryFilterActive = false;
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+            });
+            document.getElementById('mode-picklist-btn').addEventListener('click', () => {
+                appMode = 'picklist';
+                secondaryFilterActive = false;
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
             });
 
-            // Barcode / SKU Quick-Scanner
+            // Primary & Send to Live Screen Buttons
+            document.getElementById('primary-action-btn').addEventListener('click', () => {
+                appMode = 'picklist';
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+            });
+            document.getElementById('send-live-screen-btn').addEventListener('click', sendPicklistToLiveScreen);
+
+            // Recall Last Sent Wave (top bar button + submenu item)
+            document.getElementById('recall-last-wave-btn').addEventListener('click', recallLastSentWave);
+
+            // Search, Filter & Reset
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderMain();
+            });
+            document.getElementById('toggle-secondary-filter').addEventListener('click', () => {
+                if (appMode === 'picklist') {
+                    appMode = 'setup';
+                    secondaryFilterActive = false;
+                } else {
+                    secondaryFilterActive = !secondaryFilterActive;
+                }
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+            });
+            document.getElementById('clear-all-btn').addEventListener('click', () => {
+                document.getElementById('confirm-modal').classList.remove('hidden');
+            });
+            document.getElementById('confirm-cancel-btn').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
+            document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+                catalog.forEach(item => {
+                    if (item.department === 'clothing') item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
+                    else { item.qty = 0; item.note = ''; }
+                    item.urgent = false;
+                });
+                saveState();
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                document.getElementById('confirm-modal').classList.add('hidden');
+                showToast('All quantities cleared');
+            });
+
+            // Overflow Menu & Room Setup
+            const moreMenuBtn = document.getElementById('open-more-menu-btn');
+            const moreMenu = document.getElementById('more-menu-dropdown');
+            moreMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                moreMenu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => moreMenu.classList.add('hidden'));
+
+            const openRoomModal = () => {
+                moreMenu.classList.add('hidden');
+                document.getElementById('live-room-code-input').value = liveRoomCode;
+                document.getElementById('live-room-replace-cb').checked = liveReplaceMode;
+                document.getElementById('live-room-modal').classList.remove('hidden');
+            };
+            document.getElementById('open-live-room-pill').addEventListener('click', openRoomModal);
+            document.getElementById('menu-live-room-btn').addEventListener('click', openRoomModal);
+            document.getElementById('close-live-room-btn').addEventListener('click', () => document.getElementById('live-room-modal').classList.add('hidden'));
+            document.getElementById('cancel-live-room-btn').addEventListener('click', () => document.getElementById('live-room-modal').classList.add('hidden'));
+            document.getElementById('live-room-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                liveRoomCode = document.getElementById('live-room-code-input').value.trim().toUpperCase() || 'HP-STUDIO-01';
+                liveReplaceMode = document.getElementById('live-room-replace-cb').checked;
+                saveLiveRoomPrefs();
+                updateHeaderAndBars();
+                document.getElementById('live-room-modal').classList.add('hidden');
+                showToast(`Target screen room set to ${liveRoomCode}`);
+            });
+
+            document.getElementById('menu-recall-wave-btn').addEventListener('click', () => {
+                moreMenu.classList.add('hidden');
+                recallLastSentWave();
+            });
+
+            document.getElementById('menu-pull-git-btn').addEventListener('click', () => {
+                moreMenu.classList.add('hidden');
+                fetchGitCatalogIfAvailable(true);
+            });
+
+            // Temp Load / Paste Catalog JSON Modal (inside submenu)
+            const openTempJsonModal = () => {
+                moreMenu.classList.add('hidden');
+                document.getElementById('temp-json-textarea').value = '';
+                document.getElementById('temp-json-modal').classList.remove('hidden');
+            };
+            document.getElementById('menu-temp-json-btn').addEventListener('click', openTempJsonModal);
+            document.getElementById('menu-export-json-btn').addEventListener('click', () => {
+                moreMenu.classList.add('hidden');
+                exportMasterCatalogJSON();
+            });
+            document.getElementById('close-temp-json-btn').addEventListener('click', () => document.getElementById('temp-json-modal').classList.add('hidden'));
+            document.getElementById('cancel-temp-json-btn').addEventListener('click', () => document.getElementById('temp-json-modal').classList.add('hidden'));
+
+            // Add Product to Master List (inside submenu)
+            const masterAddModal = document.getElementById('master-add-modal');
+            const masterAddDeptSel = document.getElementById('master-add-dept');
+            document.getElementById('menu-add-product-btn').addEventListener('click', () => {
+                moreMenu.classList.add('hidden');
+                masterAddDeptSel.value = activeDepartment;
+                const isCloth = activeDepartment === 'clothing';
+                document.getElementById('master-add-sizetype-wrap').classList.toggle('hidden', !isCloth);
+                document.getElementById('master-add-inner-wrap').classList.toggle('hidden', isCloth);
+                document.getElementById('master-add-box-wrap').classList.toggle('hidden', isCloth);
+                document.getElementById('master-add-all-houses').checked = false;
+                document.getElementById('master-add-group').value = '';
+                document.getElementById('master-add-names').value = '';
+                document.getElementById('master-add-sku').value = '';
+                document.getElementById('master-add-inner').value = '';
+                document.getElementById('master-add-box').value = '';
+                const defaultSec = activeSection !== 'all' ? activeSection : 'qudditch';
+                document.getElementById('master-add-zones').innerHTML = STORE_SECTIONS.map(sec => `
+                    <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 cursor-pointer select-none px-1.5 py-1 rounded hover:bg-slate-900">
+                        <input type="checkbox" value="${sec.id}" ${sec.id === defaultSec ? 'checked' : ''} class="master-zone-cb w-3.5 h-3.5 rounded border-slate-700 bg-slate-950 text-emerald-500">
+                        <span class="truncate">${escapeHtml(sec.label)}</span>
+                    </label>
+                `).join('');
+                masterAddModal.classList.remove('hidden');
+            });
+            masterAddDeptSel.addEventListener('change', () => {
+                const isCloth = masterAddDeptSel.value === 'clothing';
+                document.getElementById('master-add-sizetype-wrap').classList.toggle('hidden', !isCloth);
+                document.getElementById('master-add-inner-wrap').classList.toggle('hidden', isCloth);
+                document.getElementById('master-add-box-wrap').classList.toggle('hidden', isCloth);
+            });
+            document.getElementById('close-master-add-btn').addEventListener('click', () => masterAddModal.classList.add('hidden'));
+            document.getElementById('cancel-master-add-btn').addEventListener('click', () => masterAddModal.classList.add('hidden'));
+            document.getElementById('master-add-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dept = masterAddDeptSel.value === 'clothing' ? 'clothing' : 'hardlines';
+                const checkedZones = Array.from(document.querySelectorAll('.master-zone-cb:checked')).map(cb => cb.value);
+                if (checkedZones.length === 0) {
+                    showToast('Select at least 1 Store Zone');
+                    return;
+                }
+                const grp = document.getElementById('master-add-group').value.trim() || 'General';
+                const createAllHouses = document.getElementById('master-add-all-houses').checked;
+                const targetGroups = createAllHouses ? ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'] : [grp];
+                const sizeType = document.getElementById('master-add-sizetype').value || 'adult';
+                const sku = document.getElementById('master-add-sku').value.trim();
+                const innerQty = Math.max(0, parseInt(document.getElementById('master-add-inner').value, 10) || 0);
+                const boxQty = Math.max(0, parseInt(document.getElementById('master-add-box').value, 10) || 0);
+                const rawNames = document.getElementById('master-add-names').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                if (rawNames.length === 0) return;
+
+                let addedCount = 0;
+                checkedZones.forEach(secId => {
+                    targetGroups.forEach(targetGrp => {
+                        rawNames.forEach((rawName, idx) => {
+                            const cleanName = cleanRedundantHouseName(rawName, targetGrp);
+                            if (dept === 'clothing') {
+                                catalog.push({
+                                    id: `cloth-${Date.now()}-${secId}-${targetGrp}-${idx}`,
+                                    department: 'clothing',
+                                    sizeType,
+                                    sectionId: secId,
+                                    group: targetGrp,
+                                    aisle: '',
+                                    sku,
+                                    name: cleanName,
+                                    sizes: createEmptySizesMap(sizeType)
+                                });
+                            } else {
+                                catalog.push({
+                                    id: `item-${Date.now()}-${secId}-${targetGrp}-${idx}`,
+                                    department: 'hardlines',
+                                    sectionId: secId,
+                                    group: targetGrp,
+                                    aisle: '',
+                                    sku,
+                                    name: cleanName,
+                                    qty: 0,
+                                    note: '',
+                                    innerQty,
+                                    boxQty
+                                });
+                            }
+                            expandedSections[secId] = true;
+                            expandedGroups[`${dept}::${secId}::${targetGrp}`] = true;
+                            addedCount++;
+                        });
+                    });
+                });
+
+                activeDepartment = dept;
+                saveState();
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                masterAddModal.classList.add('hidden');
+                showToast(`Added ${addedCount} ${createAllHouses ? '4-house ' : ''}product${addedCount === 1 ? '' : 's'} to master list!`);
+            });
+
+            // Delete Product from Master List (inside submenu)
+            const masterDeleteModal = document.getElementById('master-delete-modal');
+            const masterDeleteSearch = document.getElementById('master-delete-search');
+            const masterDeleteList = document.getElementById('master-delete-list');
+
+            const renderMasterDeleteList = () => {
+                const q = masterDeleteSearch.value.trim().toLowerCase();
+                const zoneLabelMap = new Map(STORE_SECTIONS.map(z => [z.id, z.label]));
+                const matches = catalog.filter(it => {
+                    if (!q) return true;
+                    const zName = zoneLabelMap.get(it.sectionId) || it.sectionId;
+                    return `${it.name} ${it.group || ''} ${zName} ${it.sku || ''}`.toLowerCase().includes(q);
+                });
+
+                if (matches.length === 0) {
+                    masterDeleteList.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No matching items in master list.</p>`;
+                    return;
+                }
+
+                masterDeleteList.innerHTML = matches.map(it => {
+                    const zName = zoneLabelMap.get(it.sectionId) || it.sectionId;
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-white leading-snug break-words">${escapeHtml(it.name)}</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(zName)} · ${escapeHtml(it.group || 'General')} · ${it.department === 'clothing' ? 'Clothing' : 'Hard Lines'}</div>
+                            </div>
+                            <button type="button" data-del-master-id="${escapeHtml(it.id)}" class="del-master-item-btn px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-600 border border-rose-800/70 text-rose-200 hover:text-white text-[11px] font-extrabold shrink-0 transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                masterDeleteList.querySelectorAll('.del-master-item-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.delMasterId;
+                        const found = catalog.find(i => i.id === id);
+                        catalog = catalog.filter(i => i.id !== id);
+                        saveState();
+                        renderTabs();
+                        updateHeaderAndBars();
+                        renderMain();
+                        renderMasterDeleteList();
+                        showToast(`Removed "${found ? found.name : 'item'}" from master list`);
+                    });
+                });
+            };
+
+            document.getElementById('menu-delete-product-btn').addEventListener('click', () => {
+                moreMenu.classList.add('hidden');
+                masterDeleteSearch.value = '';
+                renderMasterDeleteList();
+                masterDeleteModal.classList.remove('hidden');
+                setTimeout(() => masterDeleteSearch.focus(), 40);
+            });
+            masterDeleteSearch.addEventListener('input', renderMasterDeleteList);
+            document.getElementById('close-master-delete-btn').addEventListener('click', () => masterDeleteModal.classList.add('hidden'));
+            document.getElementById('done-master-delete-btn').addEventListener('click', () => masterDeleteModal.classList.add('hidden'));
+            document.getElementById('temp-json-file-input').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        applyImportedCatalog(parsed);
+                        document.getElementById('temp-json-modal').classList.add('hidden');
+                        showToast(`Loaded ${catalog.length} items from ${file.name}!`);
+                    } catch (err) {
+                        showToast('Invalid JSON file');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+            document.getElementById('apply-temp-json-btn').addEventListener('click', () => {
+                const raw = document.getElementById('temp-json-textarea').value.trim();
+                if (!raw) return;
+                try {
+                    const parsed = JSON.parse(raw);
+                    applyImportedCatalog(parsed);
+                    document.getElementById('temp-json-modal').classList.add('hidden');
+                    showToast(`Applied ${catalog.length} items from pasted JSON!`);
+                } catch (err) {
+                    showToast('Invalid JSON format');
+                }
+            });
+
+            // Paste List Modal
+            document.getElementById('open-whatsapp-modal-btn').addEventListener('click', () => {
+                document.getElementById('whatsapp-paste-input').value = '';
+                document.getElementById('whatsapp-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-whatsapp-modal-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.add('hidden'));
+            document.getElementById('cancel-whatsapp-modal-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.add('hidden'));
+            document.getElementById('whatsapp-parse-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                parseWhatsAppMessage(
+                    document.getElementById('whatsapp-paste-input').value,
+                    document.getElementById('whatsapp-clear-existing').checked
+                );
+                document.getElementById('whatsapp-modal').classList.add('hidden');
+            });
+
+            // Barcode / SKU Quick-Scanner Logic
             const scannerModal = document.getElementById('scanner-modal');
             const scannerVideo = document.getElementById('scanner-video');
             const scannerStatus = document.getElementById('scanner-status-banner');
@@ -1188,8 +1992,14 @@
             let scannerLoopId = null;
 
             const stopCameraScanner = () => {
-                if (scannerLoopId) { cancelAnimationFrame(scannerLoopId); scannerLoopId = null; }
-                if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+                if (scannerLoopId) {
+                    cancelAnimationFrame(scannerLoopId);
+                    scannerLoopId = null;
+                }
+                if (scannerStream) {
+                    scannerStream.getTracks().forEach(t => t.stop());
+                    scannerStream = null;
+                }
                 if (scannerVideo) scannerVideo.srcObject = null;
             };
 
@@ -1197,8 +2007,11 @@
                 const code = String(rawCode || '').trim();
                 if (!code) return;
                 const codeLower = code.toLowerCase();
+
                 let match = catalog.find(i => i.sku && String(i.sku).trim().toLowerCase() === codeLower);
-                if (!match) match = catalog.find(i => i.name.toLowerCase().includes(codeLower));
+                if (!match) {
+                    match = catalog.find(i => i.name.toLowerCase().includes(codeLower));
+                }
 
                 stopCameraScanner();
                 scannerModal.classList.add('hidden');
@@ -1242,9 +2055,14 @@
                     scannerStatus.textContent = 'Camera unavailable — scan with USB barcode reader or type SKU below';
                     return;
                 }
+
                 try {
-                    scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+                    scannerStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' } },
+                        audio: false
+                    });
                     scannerVideo.srcObject = scannerStream;
+
                     if ('BarcodeDetector' in window) {
                         const detector = new window.BarcodeDetector({
                             formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
@@ -1269,95 +2087,15 @@
                     scannerStatus.textContent = 'Camera permission denied — type or scan SKU below';
                 }
             });
+
             document.getElementById('close-scanner-modal-btn').addEventListener('click', () => {
                 stopCameraScanner();
                 scannerModal.classList.add('hidden');
             });
+
             document.getElementById('manual-sku-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 handleScannedCode(manualSkuInput.value);
-            });
-
-            // Paste modal
-            document.getElementById('open-whatsapp-modal-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.remove('hidden'));
-            document.getElementById('close-whatsapp-modal-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.add('hidden'));
-            document.getElementById('cancel-whatsapp-modal-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.add('hidden'));
-            document.getElementById('whatsapp-parse-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                parseTeamList(document.getElementById('whatsapp-paste-input').value, document.getElementById('whatsapp-clear-existing').checked);
-                document.getElementById('whatsapp-modal').classList.add('hidden');
-            });
-
-            // More menu & Room settings
-            const moreBtn = document.getElementById('open-more-menu-btn');
-            const moreMenu = document.getElementById('more-menu-dropdown');
-            const roomModal = document.getElementById('live-room-modal');
-            const openRoomModal = () => {
-                moreMenu.classList.add('hidden');
-                document.getElementById('live-room-code-input').value = liveRoomCode;
-                document.getElementById('live-room-replace-cb').checked = liveReplaceBoardOnSend;
-                roomModal.classList.remove('hidden');
-            };
-            moreBtn.addEventListener('click', (e) => { e.stopPropagation(); moreMenu.classList.toggle('hidden'); });
-            document.addEventListener('click', () => moreMenu.classList.add('hidden'));
-            document.getElementById('open-live-room-pill').addEventListener('click', openRoomModal);
-            document.getElementById('menu-live-room-btn').addEventListener('click', openRoomModal);
-            document.getElementById('menu-pull-git-btn').addEventListener('click', () => { moreMenu.classList.add('hidden'); fetchGitCatalogIfAvailable(true); });
-
-            // Temp Load / Paste JSON modal
-            const tempJsonModal = document.getElementById('temp-json-modal');
-            const openTempJsonModal = () => {
-                moreMenu.classList.add('hidden');
-                document.getElementById('temp-json-textarea').value = '';
-                tempJsonModal.classList.remove('hidden');
-            };
-            document.getElementById('open-temp-json-btn').addEventListener('click', openTempJsonModal);
-            document.getElementById('menu-temp-json-btn').addEventListener('click', openTempJsonModal);
-            document.getElementById('close-temp-json-btn').addEventListener('click', () => tempJsonModal.classList.add('hidden'));
-            document.getElementById('cancel-temp-json-btn').addEventListener('click', () => tempJsonModal.classList.add('hidden'));
-            document.getElementById('temp-json-file-input').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    try {
-                        const parsed = JSON.parse(ev.target.result);
-                        applyImportedCatalog(parsed);
-                        tempJsonModal.classList.add('hidden');
-                        showToast(`Loaded ${catalog.length} items from JSON!`);
-                    } catch (err) {
-                        showToast('Invalid JSON file');
-                    }
-                };
-                reader.readAsText(file);
-                e.target.value = '';
-            });
-            document.getElementById('apply-temp-json-btn').addEventListener('click', () => {
-                const raw = document.getElementById('temp-json-textarea').value.trim();
-                if (!raw) return;
-                try {
-                    const parsed = JSON.parse(raw);
-                    applyImportedCatalog(parsed);
-                    tempJsonModal.classList.add('hidden');
-                    showToast(`Loaded ${catalog.length} items from JSON!`);
-                } catch (err) {
-                    showToast('Invalid JSON format');
-                }
-            });
-
-            document.getElementById('close-live-room-btn').addEventListener('click', () => roomModal.classList.add('hidden'));
-            document.getElementById('cancel-live-room-btn').addEventListener('click', () => roomModal.classList.add('hidden'));
-            document.getElementById('live-room-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const code = document.getElementById('live-room-code-input').value.trim().toUpperCase();
-                if (code) liveRoomCode = code;
-                liveReplaceBoardOnSend = document.getElementById('live-room-replace-cb').checked;
-                try {
-                    localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({ roomCode: liveRoomCode, replaceBoard: liveReplaceBoardOnSend }));
-                } catch (err) {}
-                updateHeaderAndBars();
-                roomModal.classList.add('hidden');
-                showToast(`Room set to ${liveRoomCode}`);
             });
         });
     </script>

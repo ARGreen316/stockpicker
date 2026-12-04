@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Warehouse Live Numpad Screen (FIFO Arrival Grid)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -20,106 +21,111 @@
             height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #0f172a;
+            background: rgba(15, 23, 42, 0.5);
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: rgba(51, 65, 85, 0.9);
             border-radius: 9999px;
         }
         @keyframes clearPulse {
-            0% {
-                transform: scale(1);
-                background-color: rgba(16, 185, 129, 0.35);
-                border-color: #10b981;
-            }
-            100% {
-                transform: scale(0.96);
-                opacity: 0;
-            }
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.97); opacity: 0.7; background-color: rgba(16, 185, 129, 0.25); }
+            100% { transform: scale(0.92); opacity: 0; }
         }
         .clearing-card {
             animation: clearPulse 0.22s ease-out forwards;
         }
+        @keyframes pickingGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 12px 30px -8px rgba(14, 165, 233, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.8), 0 16px 36px -6px rgba(14, 165, 233, 0.55);
+            }
+        }
+        .in-progress-card {
+            animation: pickingGlow 1.8s ease-in-out infinite;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
+<body class="min-h-screen lg:h-screen flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden lg:overflow-hidden">
 
     <!-- Top Monitor Header & Live Numpad HUD -->
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-5 py-3.5 shadow-2xl">
-        <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-4">
+    <header class="shrink-0 sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-3 shadow-2xl">
+        <div class="w-full flex flex-wrap items-center justify-between gap-4">
 
             <!-- Left: Title, Live Sync Status & Editable Room Code -->
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">Warehouse Pick Monitor</h1>
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span id="live-status-pill" class="inline-flex items-center gap-1.5 text-emerald-400 font-bold">
+                                <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span id="live-status-text">LIVE · 1M AUTO</span>
+                            </span>
+                            <span>·</span>
+                            <span id="next-sync-countdown" class="font-bold text-slate-300 tabular-nums">Next check: 01:00</span>
+                            <span>·</span>
+                            <span id="last-wave-label">Waiting for shop floor...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editable Room Code -->
+                <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Room:</span>
+                    <input id="room-code-input" type="text" value="HP-STUDIO-01" class="w-32 bg-transparent text-xs font-black uppercase tracking-wider text-amber-300 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Center: Single-Digit Numpad Readout & Undo -->
+            <div class="flex items-center gap-2.5">
+                <div id="numpad-hud" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Key:</span>
+                    <span id="numpad-buffer-display" class="min-w-[2.5rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
+                    <span class="text-[11px] text-slate-400 hidden xl:inline">1st = Picking · 2nd = Clear</span>
+                </div>
+
+                <button id="undo-clear-btn" type="button" disabled title="Undo last cleared item (or press 0 / - / Backspace)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-extrabold text-slate-200 transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
                     </svg>
-                </div>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">WAREHOUSE PICK MONITOR</h1>
-                        <span id="live-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-600/60 text-emerald-300 text-xs font-extrabold">
-                            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="live-status-text">LIVE · 1M AUTO</span>
-                        </span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-400 mt-1">
-                        <label class="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2 py-0.5">
-                            <span class="text-slate-500 font-bold uppercase text-[10px]">Room</span>
-                            <input id="room-code-input" type="text" value="HP-STUDIO-01" aria-label="Shared Room Code" class="w-28 bg-transparent text-amber-300 font-black uppercase tracking-wider text-xs focus:outline-none">
-                        </label>
-                        <span>·</span>
-                        <span>Next refresh <strong id="countdown-display" class="text-sky-300 tabular-nums font-extrabold">01:00</strong></span>
-                        <span>·</span>
-                        <span id="last-sync-display">Waiting for first poll...</span>
-                    </div>
-                </div>
+                    <span>Undo (<span id="cleared-count-badge">0</span>)</span>
+                </button>
             </div>
 
-            <!-- Center: Live Numpad Input HUD & Mode Toggle -->
-            <div class="flex flex-wrap items-center gap-3 bg-slate-950 border-2 border-slate-800 px-4 py-2 rounded-2xl shadow-inner">
-                <div class="text-right">
-                    <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Numpad (1–9)</div>
-                    <button id="toggle-numpad-mode-btn" type="button" title="Click to switch between Instant Single-Key Clear (1–9) and Enter-to-Clear" class="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline decoration-dotted">
-                        Instant Single-Key (1–9)
-                    </button>
-                </div>
-
-                <div id="numpad-buffer-box" class="min-w-[74px] h-12 px-3.5 rounded-xl bg-slate-900 border-2 border-amber-500/50 flex items-center justify-center text-3xl font-black tracking-widest text-amber-300 tabular-nums shadow">
-                    -
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                    <button id="undo-clear-btn" type="button" title="Undo most recently cleared item (Press 0, - or Backspace)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-xs font-extrabold text-slate-200 transition-colors">
-                        Undo (<span id="cleared-count-badge">0</span>)
-                    </button>
-                    <button id="open-history-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition-colors">
-                        Cleared Log
-                    </button>
-                </div>
-            </div>
-
-            <!-- Right: Demo & Manual Sync Actions -->
+            <!-- Right: QR Code, Demo & Manual Sync Actions -->
             <div class="flex items-center gap-2">
+                <button id="open-qr-modal-btn" type="button" title="Show Shop Floor QR Code" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-amber-300 transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h6v6H3V4zm12 0h6v6h-6V4zM3 14h6v6H3v-6zm12 2h2m4 0h-2m-2 4h4v-4"></path>
+                    </svg>
+                    <span>Shop Floor QR</span>
+                </button>
                 <button id="load-demo-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-700/70 text-xs font-extrabold text-indigo-300 transition-colors">
                     Load Demo Wave
                 </button>
-                <button id="manual-refresh-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition-colors flex items-center gap-1.5 shadow-lg shadow-sky-500/20">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    <span>Refresh Now</span>
+                <button id="refresh-cloud-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition-colors">
+                    Sync Now
+                </button>
+                <button id="clear-board-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-800/70 text-xs font-extrabold text-rose-300 transition-colors">
+                    Clear All
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Single-Digit Arrival-Order Grid (Slots 1–9) -->
-    <main class="flex-1 max-w-[1720px] w-full mx-auto px-5 py-5">
+    <main class="flex-1 w-full flex flex-col min-h-0 px-4 sm:px-6 py-3.5">
 
         <!-- Active Summary & Shortcut Strip -->
-        <div id="board-summary-bar" class="hidden mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+        <div id="board-summary-bar" class="hidden shrink-0 mb-3 flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-slate-900/80 border border-slate-800">
             <div class="flex flex-wrap items-center gap-4 text-sm font-extrabold">
                 <span class="text-white"><span id="remaining-lines-count" class="text-amber-300 text-xl tabular-nums">0</span> active on screen (1–9)</span>
                 <span id="queued-lines-pill" class="hidden px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black">
@@ -132,80 +138,109 @@
                 </button>
             </div>
             <div class="text-xs font-bold text-slate-400">
-                Numpad: <span class="text-slate-200">1–9</span> Clear slot · <span class="text-slate-200">0 / - / Backspace</span> Undo
+                Numpad <span class="text-sky-300">1–9</span>: <span class="text-slate-200">1st press = Picking</span> · <span class="text-emerald-300">2nd press = Clear</span> · <span class="text-slate-200">0 / - / Backspace</span> Undo
             </div>
         </div>
 
-        <!-- Unified 3x3 Single-Digit Grid (Slots 1–9 in Arrival Order) -->
-        <div id="fifo-arrival-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Unified 3x3 Single-Digit Grid (Slots 1–9 filling full screen height & ultrawide width) -->
+        <div id="fifo-arrival-grid" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-3.5 sm:gap-4">
             <!-- Populated dynamically via JS -->
         </div>
 
         <!-- Queued Overflow Preview Strip -->
-        <div id="queued-overflow-bar" class="hidden mt-4 px-4 py-3 rounded-2xl bg-slate-900/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300">
+        <div id="queued-overflow-bar" class="hidden shrink-0 mt-3 px-4 py-2.5 rounded-2xl bg-slate-900/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300">
             <span id="queued-overflow-text" class="truncate"></span>
             <span class="text-slate-500 shrink-0">Slides forward automatically as 1–9 are cleared</span>
         </div>
 
-        <!-- Empty / All Picked State -->
-        <div id="empty-board-state" class="py-20 px-6 text-center rounded-3xl bg-slate-900/40 border-2 border-dashed border-slate-800 mt-4">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                </svg>
+        <!-- Empty / All Picked State with Instant Shop Floor QR Code -->
+        <div id="empty-board-state" class="flex-1 flex flex-col items-center justify-center py-10 px-6 text-center rounded-3xl bg-slate-900/40 border-2 border-dashed border-slate-800">
+            <div class="max-w-3xl w-full flex flex-col md:flex-row items-center justify-center gap-8">
+                <div class="bg-white p-3.5 rounded-2xl shadow-2xl border-4 border-amber-400/80 shrink-0">
+                    <div id="empty-state-qr-box" class="w-40 h-40 flex items-center justify-center"></div>
+                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-900 mt-2">Scan for Shop Floor App</div>
+                </div>
+                <div class="text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Queue Clear — Ready for Incoming Picklists</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white">Scan QR on Phone to Send Picklists</h2>
+                    <p class="text-sm sm:text-base text-slate-400 mt-2 leading-relaxed">
+                        Items sent from shop-floor phones to Room <strong id="empty-room-label" class="text-amber-300">HP-STUDIO-01</strong> appear here in arrival order as slots <strong class="text-white">1–9</strong>. Press a number once to mark <strong class="text-sky-300">Picking</strong>, and a second time to <strong class="text-emerald-300">Clear</strong>.
+                    </p>
+                </div>
             </div>
-            <h2 class="text-2xl font-black text-white">Queue Clear — Ready for Incoming Picklists</h2>
-            <p class="text-sm text-slate-400 mt-2 max-w-xl mx-auto leading-relaxed">
-                Items sent from shop-floor phones to Room <strong id="empty-room-label" class="text-amber-300">HP-STUDIO-01</strong> appear here in exact arrival order as single-digit slots <strong class="text-white">1–9</strong>. Click <strong class="text-indigo-300">Load Demo Wave</strong> above to test immediately.
-            </p>
         </div>
     </main>
 
-    <!-- Slide-Over Drawer: Recently Cleared Log (for selective Undo) -->
-    <div id="cleared-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs"></div>
-    <aside id="cleared-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
-        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
-            <div>
-                <h2 class="text-base font-black text-white">Recently Cleared Items</h2>
-                <p class="text-xs text-slate-400">Tap any item to restore it back into the active queue</p>
+    <!-- Modal: Shop Floor Live App QR Code -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h2 class="text-base font-black text-amber-300">Shop Floor Live App QR Code</h2>
+                <button id="close-qr-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button id="drawer-reset-session-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/70 text-[11px] font-extrabold text-rose-300 transition-colors">
-                    Reset Count
-                </button>
-                <button id="close-history-btn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
+            <div class="p-6 flex flex-col items-center text-center space-y-4">
+                <div class="bg-white p-4 rounded-2xl shadow-xl border-4 border-amber-400">
+                    <div id="modal-qr-box" class="w-56 h-56 flex items-center justify-center"></div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Point any phone camera at this code to open <strong class="text-white">Shop Floor Live</strong> and push stock lists straight to Room <strong id="qr-modal-room-label" class="text-amber-300">HP-STUDIO-01</strong>.
+                </p>
+                <div class="w-full text-left space-y-1">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Shop Floor Link (auto-detected)</label>
+                    <input id="qr-target-url-input" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-sky-300 focus:outline-none focus:border-amber-500">
+                </div>
             </div>
         </div>
-        <div id="cleared-history-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
-            <!-- Populated dynamically -->
-        </div>
-    </aside>
+    </div>
 
-    <!-- Bottom Floating Toast -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-6 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-black shadow-2xl border border-emerald-400/40">
+    <!-- Slide-Over Drawer: Recently Cleared Log (for selective Undo) -->
+    <div id="cleared-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Cleared This Session</h2>
+                    <p class="text-xs text-slate-400">Restore any item mistakenly cleared off the board</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="drawer-reset-count-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-800/70 text-[11px] font-extrabold text-rose-300">Reset Count</button>
+                    <button id="close-cleared-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+                </div>
+            </div>
+            <div id="cleared-history-list" class="flex-1 overflow-y-auto p-4 space-y-2">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-4 border-t border-slate-800">
+                <button id="drawer-undo-latest-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">
+                    Restore Most Recent Cleared Item
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-5 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-black shadow-2xl border border-emerald-400/40">
         Cleared!
     </div>
 
     <script>
-        const BOARD_STORAGE_KEY = 'hp_warehouse_fifo_board_v4';
-        const REFRESH_INTERVAL_SECONDS = 60; // 1 minute
-        const NTFY_BASE_URL = 'https://ntfy.sh';
-        const MAX_VISIBLE_SLOTS = 9; // Single-digit numpad keys 1–9
+        const BOARD_STORAGE_KEY = 'hp_warehouse_monitor_fifo_v2';
+        const REFRESH_INTERVAL_SECONDS = 60;
+        const MAX_VISIBLE_SLOTS = 9;
 
-        const FIRST_FLOOR_ZONES = new Set(['minalima', 'scrib', 'robes', 'bear-bunker', 'qudditch', 'toys']);
+        const FIRST_FLOOR_ZONES = ['minalima', 'scrib', 'robes', 'bear bunker', 'qudditch', 'quidditch', 'toys'];
 
         let roomCode = 'HP-STUDIO-01';
-        let numpadMode = 'instant1'; // 'instant1' | 'enter'
-        let activeItems = []; // Strict FIFO array: [{ uid, name, variantLabel, zoneLabel, floor, qtyLabel, secondaryQty, dept, note, arrivedAt }]
-        let clearedHistory = []; // Stack of cleared items for Undo
-        let dismissedUids = new Set(); // Ensures 5-min auto-refresh never brings back already-cleared lines
-        let secondsUntilRefresh = REFRESH_INTERVAL_SECONDS;
+        let activeItems = [];
+        let clearedHistory = [];
+        let dismissedUids = new Set();
+        let processedWaveIds = new Set();
         let pendingSlotDigit = '';
-        let bufferResetTimer = null;
+        let digitPreviewTimer = null;
+        let secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
+        let countdownInterval = null;
 
         function escapeHtml(str) {
             return String(str ?? '')
@@ -221,9 +256,13 @@
             const toast = document.getElementById('toast');
             if (!toast) return;
             toast.textContent = msg;
-            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-200 px-6 py-3 rounded-2xl text-white text-sm font-black shadow-2xl border opacity-100 ${
-                isWarning ? 'bg-amber-600 border-amber-400/40' : 'bg-emerald-600 border-emerald-400/40'
+            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-200 px-5 py-3 rounded-2xl text-sm font-black shadow-2xl border ${
+                isWarning
+                    ? 'bg-amber-500 text-slate-950 border-amber-300'
+                    : 'bg-emerald-600 text-white border-emerald-400/40'
             }`;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.remove('opacity-100');
@@ -231,18 +270,92 @@
             }, 2200);
         }
 
+        function resolveItemFloor(item) {
+            if (item && (item.floor === 'RG' || item.floor === 'First Floor')) return item.floor;
+            const zLower = String((item && item.zoneLabel) || '').toLowerCase();
+            if (FIRST_FLOOR_ZONES.some(z => zLower.includes(z))) return 'First Floor';
+            return 'RG';
+        }
+
+        function getHousePillClass(variant) {
+            const v = String(variant || '').toLowerCase();
+            if (v.includes('gryffindor')) return 'bg-red-950/90 text-red-300 border-red-700/70';
+            if (v.includes('slytherin')) return 'bg-emerald-950/90 text-emerald-300 border-emerald-700/70';
+            if (v.includes('ravenclaw')) return 'bg-sky-950/90 text-sky-300 border-sky-700/70';
+            if (v.includes('hufflepuff')) return 'bg-amber-950/90 text-amber-300 border-amber-700/70';
+            return 'bg-slate-800 text-slate-300 border-slate-700';
+        }
+
+        function getTopicFromRoom(code) {
+            const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+            return `hp-stock-picker-${clean || 'hp-studio-01'}`;
+        }
+
+        // Group any multi-size clothing lines for the same item into a single slot card
+        function consolidateClothingItems(itemsList) {
+            const result = [];
+            const clothingMap = new Map();
+
+            (itemsList || []).forEach(rawItem => {
+                if (!rawItem || rawItem.dept !== 'clothing') {
+                    result.push(rawItem);
+                    return;
+                }
+
+                const key = `${String(rawItem.name || '').trim().toLowerCase()}::${String(rawItem.zoneLabel || '').trim().toLowerCase()}`;
+                let parsedSizes = Array.isArray(rawItem.sizesBreakdown)
+                    ? rawItem.sizesBreakdown.map(s => ({ size: String(s.size).toUpperCase(), qty: Number(s.qty) || 0 }))
+                    : [];
+
+                if (parsedSizes.length === 0 && rawItem.qtyLabel) {
+                    const rx = /x\s*(\d+)\s*([a-z0-9-]+)/gi;
+                    let m;
+                    while ((m = rx.exec(String(rawItem.qtyLabel))) !== null) {
+                        parsedSizes.push({ size: m[2].toUpperCase(), qty: parseInt(m[1], 10) || 0 });
+                    }
+                }
+
+                if (!clothingMap.has(key)) {
+                    const groupedEntry = {
+                        ...rawItem,
+                        sizesBreakdown: parsedSizes.length > 0 ? parsedSizes : undefined
+                    };
+                    clothingMap.set(key, groupedEntry);
+                    result.push(groupedEntry);
+                } else {
+                    const existing = clothingMap.get(key);
+                    if (rawItem.urgent) existing.urgent = true;
+                    if (rawItem.inProgress) existing.inProgress = true;
+                    if (rawItem.note && !String(existing.note || '').includes(rawItem.note)) {
+                        existing.note = existing.note ? `${existing.note}; ${rawItem.note}` : rawItem.note;
+                    }
+                    if (!existing.sizesBreakdown) existing.sizesBreakdown = [];
+                    parsedSizes.forEach(ps => {
+                        const found = existing.sizesBreakdown.find(x => x.size === ps.size);
+                        if (found) found.qty += ps.qty;
+                        else existing.sizesBreakdown.push({ ...ps });
+                    });
+                    if (existing.sizesBreakdown.length > 0) {
+                        const totalGarments = existing.sizesBreakdown.reduce((s, x) => s + x.qty, 0);
+                        existing.qtyLabel = existing.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
+                        existing.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
+                    }
+                }
+            });
+
+            return result;
+        }
+
         function saveBoardState() {
             try {
                 localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify({
                     roomCode,
-                    numpadMode,
                     activeItems,
-                    clearedHistory: clearedHistory.slice(-100),
-                    dismissedUids: Array.from(dismissedUids).slice(-500)
+                    clearedHistory,
+                    dismissedUids: Array.from(dismissedUids).slice(-400),
+                    processedWaveIds: Array.from(processedWaveIds).slice(-100)
                 }));
-            } catch (e) {
-                console.error('Failed to save warehouse board state:', e);
-            }
+            } catch (e) {}
         }
 
         function loadBoardState() {
@@ -250,224 +363,145 @@
                 const raw = localStorage.getItem(BOARD_STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (!parsed) return;
-                if (parsed.roomCode) roomCode = parsed.roomCode;
-                if (parsed.numpadMode === 'enter' || parsed.numpadMode === 'instant1') numpadMode = parsed.numpadMode;
-                if (Array.isArray(parsed.activeItems)) activeItems = consolidateClothingItems(parsed.activeItems);
-                if (Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
-                if (Array.isArray(parsed.dismissedUids)) dismissedUids = new Set(parsed.dismissedUids);
-            } catch (e) {
-                console.error('Failed to load warehouse board state:', e);
-            }
+                if (parsed) {
+                    if (parsed.roomCode) roomCode = parsed.roomCode;
+                    if (Array.isArray(parsed.activeItems)) activeItems = consolidateClothingItems(parsed.activeItems);
+                    if (Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
+                    if (Array.isArray(parsed.dismissedUids)) dismissedUids = new Set(parsed.dismissedUids);
+                    if (Array.isArray(parsed.processedWaveIds)) processedWaveIds = new Set(parsed.processedWaveIds);
+                }
+            } catch (e) {}
         }
 
-        // Merge any separate size lines of the same clothing item into a single board slot card
-        function consolidateClothingItems(itemsList) {
-            const result = [];
-            const clothingMap = new Map();
-            const sizePrefixRx = /^(XXXXS|XXXS|XXS|XS|S|M|L|XL|XXL|3-4Y|5-6Y|7-8Y|9-10Y|11-12Y|13-14Y|0-3M|3-6M|6-12M|12-18M|18-24M)\s+(.+)$/i;
-
-            (itemsList || []).forEach(item => {
-                if (!item || item.dept !== 'clothing') {
-                    result.push(item);
-                    return;
-                }
-
-                let baseName = String(item.name || 'Unnamed Garment').trim();
-                let incomingSizes = Array.isArray(item.sizesBreakdown) && item.sizesBreakdown.length > 0
-                    ? item.sizesBreakdown.map(s => ({ size: String(s.size).toUpperCase(), qty: Number(s.qty) || 0 }))
-                    : null;
-
-                // Fallback: if an older payload sent "XL Sherpa Hoodie" with qtyLabel "x2", parse size out cleanly
-                if (!incomingSizes) {
-                    const m = baseName.match(sizePrefixRx);
-                    const qtyMatch = String(item.qtyLabel || '').match(/x\s*(\d+)/i);
-                    const parsedQty = qtyMatch ? (parseInt(qtyMatch[1], 10) || 1) : 1;
-                    if (m) {
-                        baseName = m[2].trim();
-                        incomingSizes = [{ size: m[1].toUpperCase(), qty: parsedQty }];
-                    } else {
-                        incomingSizes = [{ size: String(item.qtyLabel || 'x1').replace(/^x/i, ''), qty: parsedQty }];
-                    }
-                }
-
-                const mergeKey = `${baseName.toLowerCase()}::${String(item.floor || '').toLowerCase()}`;
-                if (!clothingMap.has(mergeKey)) {
-                    const groupedCard = {
-                        ...item,
-                        name: baseName,
-                        sizesBreakdown: [],
-                        note: item.note || ''
-                    };
-                    clothingMap.set(mergeKey, groupedCard);
-                    result.push(groupedCard);
-                }
-
-                const target = clothingMap.get(mergeKey);
-                if (item.urgent) target.urgent = true;
-                if (item.note && !target.note.includes(item.note)) {
-                    target.note = target.note ? `${target.note}; ${item.note}` : item.note;
-                }
-                if (item.zoneLabel && !target.zoneLabel.toLowerCase().includes(item.zoneLabel.toLowerCase())) {
-                    target.zoneLabel = `${target.zoneLabel} + ${item.zoneLabel}`;
-                }
-
-                incomingSizes.forEach(sb => {
-                    if (sb.qty <= 0) return;
-                    const existingSz = target.sizesBreakdown.find(x => x.size.toUpperCase() === sb.size.toUpperCase());
-                    if (existingSz) {
-                        existingSz.qty += sb.qty;
-                    } else {
-                        target.sizesBreakdown.push({ size: sb.size.toUpperCase(), qty: sb.qty });
-                    }
-                });
-
-                const totalGarments = target.sizesBreakdown.reduce((sum, s) => sum + s.qty, 0);
-                target.qtyLabel = target.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                target.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
-            });
-
-            return result;
-        }
-
-        function getHousePillClass(label) {
-            const s = String(label || '').toLowerCase();
-            if (s.includes('gryffindor')) return 'bg-red-950/90 border-red-700/70 text-red-300';
-            if (s.includes('slytherin')) return 'bg-emerald-950/90 border-emerald-700/70 text-emerald-300';
-            if (s.includes('ravenclaw')) return 'bg-sky-950/90 border-sky-700/70 text-sky-300';
-            if (s.includes('hufflepuff')) return 'bg-amber-950/90 border-amber-700/70 text-amber-300';
-            return 'bg-slate-800 border-slate-700 text-slate-300';
-        }
-
-        function resolveItemFloor(item) {
-            if (item && (item.floor === 'RG' || item.floor === 'First Floor')) return item.floor;
-            const zoneLower = String((item && item.zoneLabel) || '').toLowerCase();
-            for (const ffZone of FIRST_FLOOR_ZONES) {
-                if (zoneLower.includes(ffZone)) return 'First Floor';
-            }
-            return 'RG';
-        }
-
-        function getTopicName() {
-            return `hp-stock-picker-${String(roomCode || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-')}`;
-        }
-
-        function ingestWavePayload(payload) {
+        function ingestWavePayload(payload, isReplacement = false) {
             if (!payload || !Array.isArray(payload.items)) return 0;
-            const arrivedTime = payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const existingUids = new Set(activeItems.map(i => i.uid));
 
-            if (payload.replaceBoard) {
+            if (payload.waveId && processedWaveIds.has(payload.waveId) && !isReplacement) {
+                return 0;
+            }
+            if (payload.waveId) processedWaveIds.add(payload.waveId);
+
+            if (payload.replaceBoard || isReplacement) {
                 activeItems = [];
-                existingUids.clear();
             }
 
-            let added = 0;
-            payload.items.forEach((raw, idx) => {
-                const uid = raw.uid || `${payload.waveId || Date.now()}-${idx}`;
+            let addedCount = 0;
+            const existingUids = new Set(activeItems.map(it => it.uid));
+            const consolidatedIncoming = consolidateClothingItems(payload.items);
+
+            consolidatedIncoming.forEach((rawItem, idx) => {
+                const uid = rawItem.uid || `${payload.waveId || Date.now()}::${idx}`;
                 if (dismissedUids.has(uid) || existingUids.has(uid)) return;
                 existingUids.add(uid);
-
-                let zoneLabel = raw.zoneLabel || '';
-                let secondaryQty = raw.secondaryQty || '';
-                if (!zoneLabel && raw.subLabel) {
-                    const parts = String(raw.subLabel).split('·').map(s => s.trim()).filter(Boolean);
-                    if (parts.length > 1) {
-                        secondaryQty = parts[0];
-                        zoneLabel = parts.slice(1).join(' · ');
-                    } else {
-                        zoneLabel = parts[0] || '';
-                    }
+                const normalizedItem = { ...rawItem, uid };
+                if (normalizedItem.urgent) {
+                    activeItems.unshift(normalizedItem);
+                } else {
+                    activeItems.push(normalizedItem);
                 }
-
-                activeItems.push({
-                    uid,
-                    name: String(raw.name || 'Unnamed Item'),
-                    variantLabel: raw.variantLabel || '',
-                    zoneLabel: zoneLabel || raw.aisle || 'Shop Floor',
-                    floor: raw.floor || '',
-                    sizesBreakdown: Array.isArray(raw.sizesBreakdown) ? raw.sizesBreakdown : null,
-                    qtyLabel: String(raw.qtyLabel || 'x1'),
-                    secondaryQty,
-                    dept: raw.dept === 'clothing' ? 'clothing' : 'hardlines',
-                    urgent: !!raw.urgent,
-                    note: raw.note || '',
-                    arrivedAt: arrivedTime
-                });
-                added++;
+                addedCount++;
             });
 
-            if (added > 0 || payload.replaceBoard) {
-                activeItems = consolidateClothingItems(activeItems);
-                activeItems.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
+            activeItems = consolidateClothingItems(activeItems);
+
+            if (addedCount > 0) {
+                const timeLabel = payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('last-wave-label').textContent = `Last wave at ${timeLabel}`;
                 saveBoardState();
                 renderBoard();
             }
-            return added;
+            return addedCount;
         }
 
         async function fetchPicklistsFromCloud(manualTrigger = false) {
-            const statusDot = document.getElementById('live-status-dot');
+            const topic = getTopicFromRoom(roomCode);
             const statusText = document.getElementById('live-status-text');
-            const lastSyncEl = document.getElementById('last-sync-display');
-
             try {
-                const url = `${NTFY_BASE_URL}/${encodeURIComponent(getTopicName())}/json?poll=1&since=24h`;
-                const res = await fetch(url, { cache: 'no-store' });
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const text = await res.text();
-                let totalNew = 0;
+                const lines = text.trim().split(/\r?\n/).filter(Boolean);
+                let newItemsTotal = 0;
 
-                text.split(/\r?\n/).forEach(line => {
-                    const trimmed = line.trim();
-                    if (!trimmed) return;
+                lines.forEach(line => {
                     try {
-                        const envelope = JSON.parse(trimmed);
+                        const envelope = JSON.parse(line);
                         if (envelope && envelope.event === 'message' && envelope.message) {
-                            const inner = JSON.parse(envelope.message);
-                            totalNew += ingestWavePayload(inner);
+                            const wavePayload = JSON.parse(envelope.message);
+                            newItemsTotal += ingestWavePayload(wavePayload, false);
                         }
-                    } catch (parseErr) {}
+                    } catch (err) {}
                 });
 
-                secondsUntilRefresh = REFRESH_INTERVAL_SECONDS;
-                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                if (lastSyncEl) lastSyncEl.textContent = `Last checked ${nowStr}`;
-                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
                 if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
+                updateCountdownLabel();
 
                 if (manualTrigger) {
-                    showToast(totalNew > 0 ? `Pulled ${totalNew} new item${totalNew === 1 ? '' : 's'}!` : 'Board is up to date');
+                    showToast(newItemsTotal > 0 ? `Synced +${newItemsTotal} new item${newItemsTotal === 1 ? '' : 's'}!` : 'Board is up to date');
+                } else if (newItemsTotal > 0) {
+                    showToast(`+${newItemsTotal} new item${newItemsTotal === 1 ? '' : 's'} arrived!`);
                 }
-            } catch (err) {
-                console.warn('Cloud sync poll error:', err);
-                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                if (statusText) statusText.textContent = 'OFFLINE RETRYING';
-                if (manualTrigger) showToast('Could not reach live sync server', true);
+            } catch (e) {
+                if (statusText) statusText.textContent = 'RETRYING';
+                if (manualTrigger) showToast('Could not reach sync server — check internet', true);
             }
         }
 
-        function loadDemoWave() {
-            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const demoId = `demo-${Date.now()}`;
-            const demoItems = [
-                { uid: `${demoId}-1`, name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: '2 Boxes', secondaryQty: '48 units total', dept: 'hardlines', urgent: true },
-                { uid: `${demoId}-2`, name: 'Diagon Alley Christmas Snow Globe', zoneLabel: 'Diagon Alley', floor: 'RG', qtyLabel: '1 Box + x4', secondaryQty: '16 units total', dept: 'hardlines', note: 'Fill front display table' },
-                { uid: `${demoId}-3`, name: 'Slytherin Sherpa Hoodie', variantLabel: 'Slytherin', zoneLabel: 'Qudditch', floor: 'RG', sizesBreakdown: [{ size: 'S', qty: 2 }, { size: 'M', qty: 4 }, { size: 'L', qty: 3 }], qtyLabel: 'x2 S, x4 M, x3 L', secondaryQty: '9 garments total', dept: 'clothing' },
-                { uid: `${demoId}-4`, name: 'Chocolate Frog', zoneLabel: 'Honeydukes', floor: 'RG', qtyLabel: '3 Boxes', secondaryQty: '72 units total', dept: 'hardlines' },
-                { uid: `${demoId}-5`, name: 'Hedwig Glass Ornament', zoneLabel: 'Diagon Alley', floor: 'RG', qtyLabel: '2 Packs + x3', secondaryQty: '15 units total', dept: 'hardlines' },
-                { uid: `${demoId}-6`, name: 'Dobby the Free Elf LEGO®', zoneLabel: 'Toys', floor: 'First Floor', qtyLabel: 'x4', dept: 'hardlines' },
-                { uid: `${demoId}-7`, name: 'Ravenclaw Knitted School Cardigan', variantLabel: 'Ravenclaw', zoneLabel: 'Robes', floor: 'First Floor', sizesBreakdown: [{ size: 'M', qty: 2 }, { size: 'XL', qty: 3 }], qtyLabel: 'x2 M, x3 XL', secondaryQty: '5 garments total', dept: 'clothing' },
-                { uid: `${demoId}-8`, name: 'Elder Wand Interactive', zoneLabel: 'Ollivanders', floor: 'RG', qtyLabel: 'x8', dept: 'hardlines' },
-                { uid: `${demoId}-9`, name: 'Gringotts Coin Bank', zoneLabel: 'Gringotts', floor: 'RG', qtyLabel: '1 Box', secondaryQty: '12 units total', dept: 'hardlines' },
-                { uid: `${demoId}-10`, name: 'Hufflepuff Auth Scarf', zoneLabel: 'Qudditch', floor: 'RG', qtyLabel: 'x10', dept: 'hardlines' },
-                { uid: `${demoId}-11`, name: 'MinaLima Marauder Map Print', zoneLabel: 'MinaLima', floor: 'First Floor', qtyLabel: 'x6', dept: 'hardlines' }
-            ];
-            ingestWavePayload({ waveId: demoId, sentAt: now, replaceBoard: true, items: demoItems });
-            showToast('Loaded 11 demo items (9 active + 2 queued)');
+        function updateCountdownLabel() {
+            const el = document.getElementById('next-sync-countdown');
+            if (!el) return;
+            const mins = Math.floor(secondsUntilNextSync / 60);
+            const secs = secondsUntilNextSync % 60;
+            el.textContent = `Next check: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
-        // Clear item by its single-digit slot number (1–9)
+        function startCountdownTimer() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            updateCountdownLabel();
+            countdownInterval = setInterval(() => {
+                secondsUntilNextSync--;
+                if (secondsUntilNextSync <= 0) {
+                    secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
+                    fetchPicklistsFromCloud(false);
+                }
+                updateCountdownLabel();
+            }, 1000);
+        }
+
+        function updateNumpadHud(flashDigit = '') {
+            const display = document.getElementById('numpad-buffer-display');
+            if (!display) return;
+            display.textContent = flashDigit || '1–9';
+        }
+
+        function undoLastClearedItem() {
+            if (clearedHistory.length === 0) {
+                showToast('Nothing cleared yet to undo', true);
+                return;
+            }
+            const last = clearedHistory.pop();
+            delete last.clearedAt;
+            delete last.inProgress;
+            dismissedUids.delete(last.uid);
+            activeItems.unshift(last);
+            saveBoardState();
+            renderBoard();
+            showToast(`Restored — ${last.name}`);
+        }
+
+        function resetSessionClearedCount() {
+            if (clearedHistory.length === 0) {
+                showToast('Session count is already 0', true);
+                return;
+            }
+            clearedHistory = [];
+            saveBoardState();
+            renderBoard();
+            showToast('Session cleared count reset to 0');
+        }
+
+        // Clear item by its single-digit slot number (1–9) — 1st press marks "In Progress / Picking", 2nd press clears!
         function clearSlotByDigit(slotNumber) {
             if (slotNumber < 1 || slotNumber > MAX_VISIBLE_SLOTS) {
                 showToast('Press keys 1–9 on your numpad', true);
@@ -480,12 +514,23 @@
                 return;
             }
 
+            // 1st press: toggle In Progress / Picking state so warehouse staff know someone is grabbing it
+            if (!target.inProgress) {
+                target.inProgress = true;
+                saveBoardState();
+                renderBoard();
+                showToast(`#${slotNumber} In Progress — ${target.name}`, true);
+                return;
+            }
+
+            // 2nd press: clear item off the board
             const cardEl = document.querySelector(`[data-line-number="${slotNumber}"]`);
             if (cardEl) cardEl.classList.add('clearing-card');
 
             setTimeout(() => {
                 activeItems = activeItems.filter(it => it.uid !== target.uid);
                 dismissedUids.add(target.uid);
+                delete target.inProgress;
                 clearedHistory.push({ ...target, clearedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
                 saveBoardState();
                 renderBoard();
@@ -496,47 +541,57 @@
         function renderSlotCard(item, slotNum) {
             const isClothing = item.dept === 'clothing';
             const isArmed = pendingSlotDigit === String(slotNum);
+            const isPicking = !!item.inProgress;
             const floorStr = resolveItemFloor(item);
             const floorPillClass = floorStr === 'First Floor'
                 ? 'bg-teal-950/90 border-teal-700/70 text-teal-300'
                 : 'bg-indigo-950/90 border-indigo-700/70 text-indigo-300';
             const houseHint = item.variantLabel || (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].find(h => item.name.toLowerCase().includes(h.toLowerCase())) || '');
 
+            const cardBorderClass = isArmed
+                ? 'border-amber-400 ring-2 ring-amber-400/40 bg-slate-900/95'
+                : (isPicking
+                    ? 'border-sky-400 bg-sky-950/40 in-progress-card'
+                    : (item.urgent
+                        ? 'border-rose-500/80 hover:border-rose-400 bg-slate-900/95 shadow-rose-950/30'
+                        : 'border-slate-800 hover:border-amber-500/70 bg-slate-900/95'));
+
+            const slotBadgeClass = isPicking
+                ? 'bg-sky-400 text-slate-950 shadow-sky-500/40'
+                : (item.urgent
+                    ? 'bg-rose-500 group-hover:bg-rose-400 text-white shadow-rose-500/30'
+                    : 'bg-amber-500 group-hover:bg-amber-400 text-slate-950 shadow-amber-500/20');
+
             return `
                 <article
                     data-line-number="${slotNum}"
-                    title="Press ${slotNum} on numpad or tap card to clear"
-                    class="fifo-item-card group relative rounded-2xl bg-slate-900/95 hover:bg-slate-900 border-2 ${
-                        isArmed
-                            ? 'border-amber-400 ring-2 ring-amber-400/40'
-                            : (item.urgent
-                                ? 'border-rose-500/80 hover:border-rose-400 shadow-rose-950/30'
-                                : 'border-slate-800 hover:border-amber-500/70')
-                    } p-4 shadow-lg flex items-center justify-between gap-4 cursor-pointer transition-all"
+                    title="${isPicking ? 'In Progress — Press ' + slotNum + ' again or tap to clear' : 'Press ' + slotNum + ' or tap to mark In Progress'}"
+                    class="fifo-item-card h-full group relative rounded-2xl hover:bg-slate-900 border-2 ${cardBorderClass} p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4 sm:gap-5 cursor-pointer transition-all"
                 >
                     <!-- Left: Big Single-Digit Numpad Badge (1–9) -->
-                    <div class="w-16 h-16 rounded-2xl ${item.urgent ? 'bg-rose-500 group-hover:bg-rose-400 text-white shadow-rose-500/30' : 'bg-amber-500 group-hover:bg-amber-400 text-slate-950 shadow-amber-500/20'} font-black text-4xl flex items-center justify-center shrink-0 shadow-md tabular-nums">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 2xl:w-24 2xl:h-24 rounded-2xl ${slotBadgeClass} font-black text-4xl sm:text-5xl 2xl:text-6xl flex items-center justify-center shrink-0 shadow-md tabular-nums">
                         ${slotNum}
                     </div>
 
-                    <!-- Center: Urgent Pill, Floor, Zone, Item Name, House/Note -->
-                    <div class="min-w-0 flex-1 space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            ${item.urgent ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-black uppercase tracking-wider animate-pulse">URGENT</span>` : ''}
-                            <span class="px-2 py-0.5 rounded-lg border text-[11px] font-black uppercase tracking-wider ${floorPillClass}">
+                    <!-- Center: Picking Status, Urgent Pill, Floor, Zone, Item Name, House/Note -->
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            ${isPicking ? `<span class="px-2.5 py-0.5 rounded-lg bg-sky-400 text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider animate-pulse">PICKING · PRESS ${slotNum} TO CLEAR</span>` : ''}
+                            ${item.urgent ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider animate-pulse">URGENT</span>` : ''}
+                            <span class="px-2 py-0.5 rounded-lg border text-[11px] sm:text-xs font-black uppercase tracking-wider ${floorPillClass}">
                                 ${escapeHtml(floorStr)}
                             </span>
-                            <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+                            <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 text-[11px] sm:text-xs font-black uppercase tracking-wider">
                                 ${escapeHtml(item.zoneLabel)}
                             </span>
-                            ${houseHint ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${getHousePillClass(houseHint)}">${escapeHtml(houseHint)}</span>` : ''}
+                            ${houseHint ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] sm:text-xs font-extrabold ${getHousePillClass(houseHint)}">${escapeHtml(houseHint)}</span>` : ''}
                         </div>
 
-                        <div class="text-lg sm:text-xl font-black text-white leading-snug break-words">
+                        <div class="text-xl sm:text-2xl 2xl:text-3xl font-black text-white leading-tight break-words">
                             ${escapeHtml(item.name)}
                         </div>
 
-                        ${item.note ? `<div class="inline-block px-2 py-0.5 rounded-md bg-amber-950/70 border border-amber-700/60 text-amber-300 text-xs font-bold">Note: ${escapeHtml(item.note)}</div>` : ''}
+                        ${item.note ? `<div class="inline-block px-2.5 py-0.5 rounded-md bg-amber-950/70 border border-amber-700/60 text-amber-300 text-xs sm:text-sm font-bold">Note: ${escapeHtml(item.note)}</div>` : ''}
                     </div>
 
                     <!-- Right: Bold Quantity Pill (or Multi-Size Pills for Clothing) -->
@@ -544,12 +599,12 @@
                         ${Array.isArray(item.sizesBreakdown) && item.sizesBreakdown.length > 0
                             ? `<div class="flex flex-wrap justify-end gap-1.5">
                                 ${item.sizesBreakdown.map(sb => `
-                                    <span class="px-2.5 py-1 rounded-xl text-sm sm:text-base font-black tabular-nums bg-purple-500/20 text-purple-200 border border-purple-500/45">
+                                    <span class="px-3 py-1.5 rounded-xl text-base sm:text-lg 2xl:text-xl font-black tabular-nums bg-purple-500/20 text-purple-200 border border-purple-500/45">
                                         x${escapeHtml(sb.qty)} <span class="text-purple-300">${escapeHtml(sb.size)}</span>
                                     </span>
                                 `).join('')}
                                </div>`
-                            : `<span class="px-3.5 py-2 rounded-xl text-lg sm:text-xl font-black tabular-nums ${
+                            : `<span class="px-4 py-2.5 rounded-xl text-xl sm:text-2xl 2xl:text-3xl font-black tabular-nums ${
                                 isClothing
                                     ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
                                     : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
@@ -557,7 +612,7 @@
                                 ${escapeHtml(item.qtyLabel)}
                             </span>`
                         }
-                        ${item.secondaryQty ? `<span class="text-xs font-bold text-slate-400 tabular-nums">${escapeHtml(item.secondaryQty)}</span>` : ''}
+                        ${item.secondaryQty ? `<span class="text-xs sm:text-sm font-bold text-slate-400 tabular-nums">${escapeHtml(item.secondaryQty)}</span>` : ''}
                     </div>
                 </article>
             `;
@@ -585,6 +640,7 @@
 
             if (activeItems.length === 0) {
                 grid.innerHTML = '';
+                grid.classList.add('hidden');
                 summaryBar.classList.add('hidden');
                 overflowBar.classList.add('hidden');
                 emptyState.classList.remove('hidden');
@@ -595,16 +651,19 @@
             const queuedItems = activeItems.slice(MAX_VISIBLE_SLOTS);
 
             emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
             summaryBar.classList.remove('hidden');
 
             remainingEl.textContent = visibleItems.length;
             completedEl.textContent = clearedHistory.length;
 
             if (queuedItems.length > 0) {
-                queuedCountEl.textContent = queuedItems.length;
                 queuedPill.classList.remove('hidden');
-                overflowText.textContent = `Up next in queue: ${queuedItems.slice(0, 4).map(i => `${i.name} (${i.qtyLabel})`).join(' · ')}`;
+                queuedCountEl.textContent = queuedItems.length;
                 overflowBar.classList.remove('hidden');
+                const previewNames = queuedItems.slice(0, 6).map(it => `${it.name} (${it.qtyLabel})`).join('  ·  ');
+                const moreSuffix = queuedItems.length > 6 ? `  +${queuedItems.length - 6} more` : '';
+                overflowText.textContent = `Next in queue: ${previewNames}${moreSuffix}`;
             } else {
                 queuedPill.classList.add('hidden');
                 overflowBar.classList.add('hidden');
@@ -612,193 +671,183 @@
 
             grid.innerHTML = visibleItems.map((item, idx) => renderSlotCard(item, idx + 1)).join('');
 
-            // Fallback click/tap clearing on cards
             grid.querySelectorAll('.fifo-item-card').forEach(card => {
                 card.addEventListener('click', () => {
-                    const num = Number(card.dataset.lineNumber);
-                    if (num > 0) clearSlotByDigit(num);
+                    clearSlotByDigit(Number(card.dataset.lineNumber));
                 });
             });
-        }
-
-        function undoLastClear() {
-            if (clearedHistory.length === 0) {
-                showToast('Nothing to undo', true);
-                return;
-            }
-            const restored = clearedHistory.pop();
-            delete restored.clearedAt;
-            dismissedUids.delete(restored.uid);
-            activeItems.unshift(restored);
-            saveBoardState();
-            renderBoard();
-            showToast(`Restored: ${restored.name}`);
-        }
-
-        function resetSessionCount() {
-            if (clearedHistory.length === 0) {
-                showToast('Session count is already 0', true);
-                return;
-            }
-            clearedHistory = [];
-            saveBoardState();
-            renderBoard();
-            showToast('Session cleared count reset to 0');
-        }
-
-        function updateNumpadHud() {
-            const box = document.getElementById('numpad-buffer-box');
-            const modeBtn = document.getElementById('toggle-numpad-mode-btn');
-            if (box) box.textContent = pendingSlotDigit || '-';
-            if (modeBtn) {
-                modeBtn.textContent = numpadMode === 'instant1' ? 'Instant Single-Key (1–9)' : 'Press Enter to Clear';
-            }
-        }
-
-        function handleNumpadDigit(digitChar) {
-            clearTimeout(bufferResetTimer);
-            const slotNum = parseInt(digitChar, 10);
-            if (slotNum === 0) {
-                pendingSlotDigit = '';
-                updateNumpadHud();
-                undoLastClear();
-                return;
-            }
-            if (numpadMode === 'instant1') {
-                pendingSlotDigit = '';
-                updateNumpadHud();
-                clearSlotByDigit(slotNum);
-            } else {
-                pendingSlotDigit = digitChar;
-                updateNumpadHud();
-                renderBoard();
-                bufferResetTimer = setTimeout(() => {
-                    pendingSlotDigit = '';
-                    updateNumpadHud();
-                    renderBoard();
-                }, 4000);
-            }
-        }
-
-        function openClearedDrawer() {
-            document.getElementById('cleared-drawer-backdrop').classList.remove('hidden');
-            document.getElementById('cleared-drawer').classList.remove('translate-x-full');
-            renderClearedDrawer();
-        }
-
-        function closeClearedDrawer() {
-            document.getElementById('cleared-drawer-backdrop').classList.add('hidden');
-            document.getElementById('cleared-drawer').classList.add('translate-x-full');
         }
 
         function renderClearedDrawer() {
             const listEl = document.getElementById('cleared-history-list');
+            const undoDrawerBtn = document.getElementById('drawer-undo-latest-btn');
             if (!listEl) return;
+
+            if (undoDrawerBtn) undoDrawerBtn.disabled = clearedHistory.length === 0;
+
             if (clearedHistory.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items cleared yet.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No items cleared yet this session.</p>`;
                 return;
             }
-            listEl.innerHTML = [...clearedHistory].reverse().map((it, revIdx) => {
-                const origIdx = clearedHistory.length - 1 - revIdx;
-                return `
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2.5">
-                        <div class="min-w-0">
-                            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(it.name)}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(it.zoneLabel)} · ${escapeHtml(it.qtyLabel)} · cleared ${escapeHtml(it.clearedAt || '')}</div>
-                        </div>
-                        <button type="button" data-restore-idx="${origIdx}" class="restore-history-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-[11px] font-extrabold shrink-0">
-                            Restore
-                        </button>
-                    </div>
-                `;
-            }).join('');
 
-            listEl.querySelectorAll('.restore-history-btn').forEach(btn => {
+            listEl.innerHTML = [...clearedHistory].reverse().map(item => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-200 truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.zoneLabel)} · ${escapeHtml(item.qtyLabel)} · Cleared ${escapeHtml(item.clearedAt || '')}</div>
+                    </div>
+                    <button type="button" data-restore-uid="${escapeHtml(item.uid)}" class="restore-cleared-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-[11px] font-extrabold shrink-0 transition-colors">
+                        Restore
+                    </button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.restore-cleared-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const idx = Number(btn.dataset.restoreIdx);
-                    const [item] = clearedHistory.splice(idx, 1);
-                    if (item) {
-                        delete item.clearedAt;
-                        dismissedUids.delete(item.uid);
-                        activeItems.unshift(item);
-                        saveBoardState();
-                        renderBoard();
-                        showToast(`Restored: ${item.name}`);
-                    }
+                    const uid = btn.dataset.restoreUid;
+                    const idx = clearedHistory.findIndex(c => c.uid === uid);
+                    if (idx === -1) return;
+                    const [restored] = clearedHistory.splice(idx, 1);
+                    delete restored.clearedAt;
+                    delete restored.inProgress;
+                    dismissedUids.delete(restored.uid);
+                    activeItems.unshift(restored);
+                    saveBoardState();
+                    renderBoard();
+                    showToast(`Restored ${restored.name}`);
                 });
             });
         }
 
-        function startCountdownTimer() {
-            const cdEl = document.getElementById('countdown-display');
-            setInterval(() => {
-                secondsUntilRefresh--;
-                if (secondsUntilRefresh <= 0) {
-                    secondsUntilRefresh = REFRESH_INTERVAL_SECONDS;
-                    fetchPicklistsFromCloud(false);
+        function resolveDefaultShopFloorUrl() {
+            try {
+                const loc = window.location;
+                if (loc && loc.protocol && loc.protocol.startsWith('http') && loc.pathname) {
+                    const basePath = loc.pathname.replace(/[^/]*$/, '');
+                    return `${loc.origin}${basePath}shop_floor_live.html`;
                 }
-                if (cdEl) {
-                    const mins = String(Math.floor(secondsUntilRefresh / 60)).padStart(2, '0');
-                    const secs = String(secondsUntilRefresh % 60).padStart(2, '0');
-                    cdEl.textContent = `${mins}:${secs}`;
-                }
-            }, 1000);
+            } catch (e) {}
+            return 'https://github.com';
+        }
+
+        function renderQrCodes(targetUrl) {
+            if (typeof QRCode === 'undefined') return;
+            const urlToEncode = String(targetUrl || '').trim() || resolveDefaultShopFloorUrl();
+            const boxes = [
+                { id: 'empty-state-qr-box', size: 156 },
+                { id: 'modal-qr-box', size: 220 }
+            ];
+            boxes.forEach(({ id, size }) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = '';
+                new QRCode(el, {
+                    text: urlToEncode,
+                    width: size,
+                    height: size,
+                    colorDark: '#020617',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             loadBoardState();
             updateNumpadHud();
             renderBoard();
+            const defaultShopUrl = resolveDefaultShopFloorUrl();
+            const qrUrlInput = document.getElementById('qr-target-url-input');
+            if (qrUrlInput) qrUrlInput.value = defaultShopUrl;
+            renderQrCodes(defaultShopUrl);
             fetchPicklistsFromCloud(false);
             startCountdownTimer();
 
+            document.getElementById('open-qr-modal-btn').addEventListener('click', () => {
+                document.getElementById('qr-modal-room-label').textContent = roomCode;
+                renderQrCodes(qrUrlInput ? qrUrlInput.value : defaultShopUrl);
+                document.getElementById('qr-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-qr-modal-btn').addEventListener('click', () => {
+                document.getElementById('qr-modal').classList.add('hidden');
+            });
+            if (qrUrlInput) {
+                qrUrlInput.addEventListener('input', (e) => renderQrCodes(e.target.value));
+            }
+
             document.getElementById('room-code-input').addEventListener('change', (e) => {
-                const val = e.target.value.trim().toUpperCase();
-                if (val) {
-                    roomCode = val;
-                    saveBoardState();
-                    renderBoard();
-                    fetchPicklistsFromCloud(true);
-                }
-            });
-
-            document.getElementById('toggle-numpad-mode-btn').addEventListener('click', () => {
-                numpadMode = numpadMode === 'instant1' ? 'enter' : 'instant1';
-                pendingSlotDigit = '';
+                roomCode = e.target.value.trim().toUpperCase() || 'HP-STUDIO-01';
+                e.target.value = roomCode;
                 saveBoardState();
-                updateNumpadHud();
                 renderBoard();
+                fetchPicklistsFromCloud(true);
             });
 
-            document.getElementById('undo-clear-btn').addEventListener('click', undoLastClear);
-            document.getElementById('reset-session-count-btn').addEventListener('click', resetSessionCount);
-            document.getElementById('drawer-reset-session-btn').addEventListener('click', resetSessionCount);
-            document.getElementById('open-history-btn').addEventListener('click', openClearedDrawer);
-            document.getElementById('close-history-btn').addEventListener('click', closeClearedDrawer);
-            document.getElementById('cleared-drawer-backdrop').addEventListener('click', closeClearedDrawer);
-            document.getElementById('load-demo-btn').addEventListener('click', loadDemoWave);
-            document.getElementById('manual-refresh-btn').addEventListener('click', () => fetchPicklistsFromCloud(true));
+            document.getElementById('refresh-cloud-btn').addEventListener('click', () => {
+                fetchPicklistsFromCloud(true);
+            });
 
+            document.getElementById('clear-board-btn').addEventListener('click', () => {
+                activeItems.forEach(it => dismissedUids.add(it.uid));
+                activeItems = [];
+                saveBoardState();
+                renderBoard();
+                showToast('Cleared active board');
+            });
+
+            document.getElementById('load-demo-btn').addEventListener('click', () => {
+                const nowId = `demo-${Date.now()}`;
+                ingestWavePayload({
+                    waveId: nowId,
+                    sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    replaceBoard: true,
+                    items: [
+                        { uid: `${nowId}-1`, floor: 'RG', zoneLabel: 'Ollivanders', name: 'Elder Wand Interactive', qtyLabel: 'x2', secondaryQty: '', dept: 'hardlines', urgent: true, note: 'Empty peg' },
+                        { uid: `${nowId}-2`, floor: 'RG', zoneLabel: 'Diagon Alley', name: 'Diagon Alley Christmas Snow Globe', qtyLabel: '1 Box + x4', secondaryQty: '16 units total', dept: 'hardlines', note: 'For display table' },
+                        { uid: `${nowId}-3`, floor: 'First Floor', zoneLabel: 'Qudditch', name: 'Slytherin PS Mug', qtyLabel: '2 Inners', secondaryQty: '12 units total', dept: 'hardlines' },
+                        { uid: `${nowId}-4`, floor: 'RG', zoneLabel: 'Honeydukes', name: 'Chocolate Frog', qtyLabel: '1 Box', secondaryQty: '24 units total', dept: 'hardlines' },
+                        { uid: `${nowId}-5`, floor: 'First Floor', zoneLabel: 'Qudditch', name: 'Gryffindor Sherpa Hoodie', sizesBreakdown: [{ size: 'S', qty: 2 }, { size: 'M', qty: 4 }, { size: 'L', qty: 3 }], qtyLabel: 'x2 S, x4 M, x3 L', secondaryQty: '9 garments total', dept: 'clothing' },
+                        { uid: `${nowId}-6`, floor: 'First Floor', zoneLabel: 'Toys', name: 'Dobby the Free Elf LEGO®', qtyLabel: 'x3', secondaryQty: '', dept: 'hardlines' },
+                        { uid: `${nowId}-7`, floor: 'RG', zoneLabel: 'Gringotts', name: 'Gringotts Coin Set', qtyLabel: '1 Pack + x2', secondaryQty: '8 units total', dept: 'hardlines' },
+                        { uid: `${nowId}-8`, floor: 'First Floor', zoneLabel: 'Robes', name: 'Ravenclaw Knitted School Cardigan', sizesBreakdown: [{ size: 'XS', qty: 1 }, { size: 'M', qty: 2 }, { size: 'XL', qty: 1 }], qtyLabel: 'x1 XS, x2 M, x1 XL', secondaryQty: '4 garments total', dept: 'clothing' }
+                    ]
+                }, true);
+                showToast('Loaded demo wave (8 slots)!');
+            });
+
+            document.getElementById('undo-clear-btn').addEventListener('click', () => {
+                document.getElementById('cleared-drawer').classList.remove('hidden');
+            });
+            document.getElementById('reset-session-count-btn').addEventListener('click', resetSessionClearedCount);
+            document.getElementById('drawer-reset-count-btn').addEventListener('click', resetSessionClearedCount);
+            document.getElementById('close-cleared-drawer-btn').addEventListener('click', () => {
+                document.getElementById('cleared-drawer').classList.add('hidden');
+            });
+            document.getElementById('drawer-undo-latest-btn').addEventListener('click', () => {
+                undoLastClearedItem();
+            });
+
+            // Single-digit Numpad / Keyboard Listener (1–9 instant clear/picking; 0 / - / Backspace undo)
             window.addEventListener('keydown', (e) => {
-                if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-                if (/^[0-9]$/.test(e.key)) {
+                if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+                if (e.key >= '1' && e.key <= '9') {
                     e.preventDefault();
-                    handleNumpadDigit(e.key);
-                } else if (e.key === 'Enter' && pendingSlotDigit) {
-                    e.preventDefault();
-                    const slotNum = parseInt(pendingSlotDigit, 10);
-                    pendingSlotDigit = '';
-                    updateNumpadHud();
-                    clearSlotByDigit(slotNum);
-                } else if (e.key === '-' || e.key === 'Backspace') {
-                    e.preventDefault();
-                    if (pendingSlotDigit) {
+                    const slotNum = Number(e.key);
+                    pendingSlotDigit = e.key;
+                    updateNumpadHud(e.key);
+                    clearTimeout(digitPreviewTimer);
+                    digitPreviewTimer = setTimeout(() => {
                         pendingSlotDigit = '';
                         updateNumpadHud();
-                        renderBoard();
-                    } else {
-                        undoLastClear();
-                    }
+                    }, 350);
+                    clearSlotByDigit(slotNum);
+                    return;
+                }
+
+                if (e.key === '0' || e.key === 'Backspace' || e.key === '-') {
+                    e.preventDefault();
+                    undoLastClearedItem();
                 }
             });
         });
