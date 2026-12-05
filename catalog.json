@@ -1,10 +1,25 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T13:53:57.453Z",
+  "updatedAt": "2026-12-05T21:46:49.238Z",
+  "shelfPhotos": {},
   "sectionFloors": {
     "qudditch": "RG",
     "diagon-alley": "RG"
   },
+  "warehouseAisles": [
+    "Drinkware",
+    "Plush",
+    "Toys",
+    "Bags",
+    "Collectables",
+    "Ornaments",
+    "Accessories",
+    "Keyrings/Pin Badges",
+    "Stationary/MinaLima",
+    "Knitwear",
+    "Wands",
+    "Confectionary"
+  ],
   "catalog": [
     {
       "id": "cloth-1",
@@ -13,8 +28,8 @@
       "sectionId": "diagon-alley",
       "group": "Weasley",
       "aisle": "",
-      "sortOrder": 61,
-      "name": "Diagon Alley Christmas Hoodie"
+      "name": "Diagon Alley Christmas Hoodie",
+      "sortOrder": 61
     },
     {
       "id": "cloth-2",
@@ -23,8 +38,8 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "",
-      "sortOrder": 71,
-      "name": "Diagon Alley Christmas Knitted Jumper"
+      "name": "Diagon Alley Christmas Knitted Jumper",
+      "sortOrder": 71
     },
     {
       "id": "cloth-3",
@@ -33,8 +48,8 @@
       "sectionId": "diagon-alley",
       "group": "Weasley",
       "aisle": "",
-      "sortOrder": 66,
-      "name": "Diagon Alley Christmas Pyjama Set"
+      "name": "Diagon Alley Christmas Pyjama Set",
+      "sortOrder": 66
     },
     {
       "id": "cloth-4",
@@ -43,8 +58,8 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "",
-      "sortOrder": 52,
-      "name": "Diagon Alley in the Snow Spirit Jersey"
+      "name": "Diagon Alley in the Snow Spirit Jersey",
+      "sortOrder": 52
     },
     {
       "id": "cloth-5",
@@ -53,8 +68,8 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "",
-      "sortOrder": 29,
-      "name": "Dobby Loungewear Set"
+      "name": "Dobby Loungewear Set",
+      "sortOrder": 29
     },
     {
       "id": "cloth-6",
@@ -63,8 +78,8 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "",
-      "sortOrder": 33,
-      "name": "Dobby Oversized Cosy Hoodie"
+      "name": "Dobby Oversized Cosy Hoodie",
+      "sortOrder": 33
     },
     {
       "id": "item-7",
@@ -72,10 +87,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 7,
       "name": "Funko POP! Luna in Dress Vinyl Figure",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
       "id": "cloth-11",
@@ -84,8 +99,8 @@
       "sectionId": "robes",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
+      "name": "Knitted School Cardigan",
+      "sortOrder": 48
     },
     {
       "id": "cloth-13",
@@ -94,8 +109,8 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "",
-      "sortOrder": 24,
-      "name": "Hagrid's Hut Pyjama Set"
+      "name": "Hagrid's Hut Pyjama Set",
+      "sortOrder": 24
     },
     {
       "id": "cloth-14",
@@ -104,8 +119,8 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "",
-      "sortOrder": 0,
-      "name": "HBDH Zip Hoodie"
+      "name": "HBDH Zip Hoodie",
+      "sortOrder": 0
     },
     {
       "id": "cloth-15",
@@ -114,8 +129,8 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "",
-      "sortOrder": 36,
-      "name": "Harry Potter 'H' Pyjama Set"
+      "name": "Harry Potter 'H' Pyjama Set",
+      "sortOrder": 36
     },
     {
       "id": "cloth-16",
@@ -124,8 +139,8 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "",
-      "sortOrder": 31,
-      "name": "Harry Potter 'H' Replica Jumper"
+      "name": "Harry Potter 'H' Replica Jumper",
+      "sortOrder": 31
     },
     {
       "id": "cloth-17",
@@ -134,8 +149,8 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "",
-      "sortOrder": 19,
-      "name": "Hedwig Cosy Loungewear Set"
+      "name": "Hedwig Cosy Loungewear Set",
+      "sortOrder": 19
     },
     {
       "id": "cloth-18",
@@ -144,8 +159,8 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "",
-      "sortOrder": 44,
-      "name": "Hogwarts Christmas Knitted Jumper"
+      "name": "Hogwarts Christmas Knitted Jumper",
+      "sortOrder": 44
     },
     {
       "id": "cloth-19",
@@ -163,8 +178,8 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "",
-      "sortOrder": 49,
-      "name": "Hogwarts Christmas Sequin Knitted Jumper"
+      "name": "Hogwarts Christmas Sequin Knitted Jumper",
+      "sortOrder": 49
     },
     {
       "id": "cloth-21",
@@ -173,8 +188,8 @@
       "sectionId": "knight-bus",
       "group": "Hogwarts",
       "aisle": "",
-      "sortOrder": 8,
-      "name": "Hogwarts Crest Rugby Top"
+      "name": "Hogwarts Crest Rugby Top",
+      "sortOrder": 8
     },
     {
       "id": "item-31",
@@ -182,10 +197,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "Ornaments",
-      "sortOrder": 53,
       "name": "Madam Malkin's Robes Glass Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 53
     },
     {
       "id": "cloth-41",
@@ -194,8 +209,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 204,
-      "name": "MM25 Hoodie"
+      "name": "MM25 Hoodie",
+      "sortOrder": 204
     },
     {
       "id": "cloth-42",
@@ -204,8 +219,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 205,
-      "name": "MM25 Spirit Jersey"
+      "name": "MM25 Spirit Jersey",
+      "sortOrder": 205
     },
     {
       "id": "cloth-43",
@@ -214,8 +229,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 206,
-      "name": "MM25 T-Shirt"
+      "name": "MM25 T-Shirt",
+      "sortOrder": 206
     },
     {
       "id": "cloth-44",
@@ -224,8 +239,8 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "",
-      "sortOrder": 16,
-      "name": "Niffler Oversized Hoodie"
+      "name": "Niffler Oversized Hoodie",
+      "sortOrder": 16
     },
     {
       "id": "cloth-45",
@@ -234,8 +249,8 @@
       "sectionId": "robes",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
+      "name": "Robe",
+      "sortOrder": 47
     },
     {
       "id": "cloth-57",
@@ -244,8 +259,8 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "",
-      "sortOrder": 40,
-      "name": "Ron Weasley 'R' Pyjama Set"
+      "name": "Ron Weasley 'R' Pyjama Set",
+      "sortOrder": 40
     },
     {
       "id": "cloth-58",
@@ -254,8 +269,8 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "",
-      "sortOrder": 35,
-      "name": "Ron Weasley 'R' Replica Jumper"
+      "name": "Ron Weasley 'R' Replica Jumper",
+      "sortOrder": 35
     },
     {
       "id": "cloth-59",
@@ -264,8 +279,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 200,
-      "name": "Embroidery Print T-Shirt"
+      "name": "Embroidery Print T-Shirt",
+      "sortOrder": 200
     },
     {
       "id": "cloth-60",
@@ -274,8 +289,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 201,
-      "name": "Sherpa Hoodie"
+      "name": "Sherpa Hoodie",
+      "sortOrder": 201
     },
     {
       "id": "cloth-63",
@@ -284,8 +299,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 203,
-      "name": "Quidditch Jumper"
+      "name": "Quidditch Jumper",
+      "sortOrder": 203
     },
     {
       "id": "item-64",
@@ -303,10 +318,10 @@
       "sectionId": "toys",
       "group": "Bags",
       "aisle": "Bags",
-      "sortOrder": 43,
       "name": "Acceptance Letter Crossbody Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 43
     },
     {
       "id": "item-66",
@@ -334,10 +349,10 @@
       "sectionId": "gringotts",
       "group": "415",
       "aisle": "Ornaments",
-      "sortOrder": 59,
       "name": "Acceptance Letter Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 59
     },
     {
       "id": "item-69",
@@ -375,10 +390,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Knitwear",
-      "sortOrder": 207,
       "name": "Authentic Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 207
     },
     {
       "id": "item-77",
@@ -386,10 +401,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 57,
       "name": "Baby Niffler Ginger Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 57
     },
     {
       "id": "item-78",
@@ -397,10 +412,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 61,
       "name": "Baby Niffler Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 61
     },
     {
       "id": "item-79",
@@ -428,10 +443,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 38,
       "name": "Bertie Bott's Every Flavour Beans",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 38
     },
     {
       "id": "item-82",
@@ -439,10 +454,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Plush",
-      "sortOrder": 28,
       "name": "Bertie Bott’s Every Flavour Beans Mini Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 28
     },
     {
       "id": "item-83",
@@ -450,10 +465,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 10,
       "name": "Bertie Botts Beans Souvenir Tin",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 10
     },
     {
       "id": "item-84",
@@ -471,10 +486,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 1,
       "name": "Bottled Butterbeer",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
       "id": "item-86",
@@ -482,10 +497,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 7,
       "name": "Bottled Butterbeer 4-Pack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
       "id": "item-90",
@@ -493,10 +508,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 208,
       "name": "Bow Clip",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 208
     },
     {
       "id": "item-91",
@@ -514,10 +529,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 63,
       "name": "Buckbeak Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 63
     },
     {
       "id": "item-93",
@@ -525,10 +540,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 8,
       "name": "Butterbeer Biscuits",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 8
     },
     {
       "id": "item-94",
@@ -546,10 +561,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 2,
       "name": "Butterbeer Chocolate Bar",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
       "id": "item-96",
@@ -557,10 +572,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 5,
       "name": "Butterbeer Fudge Barrel",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
       "id": "item-97",
@@ -568,10 +583,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Drinkware",
-      "sortOrder": 3,
       "name": "Butterbeer Glass",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
       "id": "item-98",
@@ -579,10 +594,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 0,
       "name": "Butterbeer Logo Keyring",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
       "id": "item-99",
@@ -640,10 +655,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Plush",
-      "sortOrder": 41,
       "name": "Butterbeer Stein Mini Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 41
     },
     {
       "id": "item-105",
@@ -661,10 +676,10 @@
       "sectionId": "honeydukes",
       "group": "Ornaments",
       "aisle": "Ornaments",
-      "sortOrder": 4,
       "name": "Butterbeer Tankard Metal Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 4
     },
     {
       "id": "item-107",
@@ -692,10 +707,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 1,
       "name": "Chamber of Secrets - MinaLima Edition",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
       "id": "item-110",
@@ -703,10 +718,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 30,
       "name": "Chocolate Frog - with authentic film packaging",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 30
     },
     {
       "id": "item-111",
@@ -714,10 +729,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Plush",
-      "sortOrder": 33,
       "name": "Chocolate Frog Mini Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 33
     },
     {
       "id": "item-112",
@@ -725,10 +740,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 9,
       "name": "Chocolate Frog Souvenir Tin",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 9
     },
     {
       "id": "item-113",
@@ -736,10 +751,10 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "Drinkware",
-      "sortOrder": 19,
       "name": "Crookshanks Cosy Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 19
     },
     {
       "id": "item-114",
@@ -757,10 +772,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 7,
       "name": "Dark Arts Defence Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
       "id": "item-116",
@@ -778,10 +793,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 13,
       "name": "Dark Chocolate Frog - with authentic film packaging",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 13
     },
     {
       "id": "item-118",
@@ -819,10 +834,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Accessories",
-      "sortOrder": 96,
       "name": "Diagon Alley Christmas 3-Pack Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 96
     },
     {
       "id": "item-121-ML",
@@ -830,10 +845,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Accessories",
-      "sortOrder": 95,
       "name": "Diagon Alley Christmas 3-Pack Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 95
     },
     {
       "id": "item-122",
@@ -841,10 +856,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Plush",
-      "sortOrder": 89,
       "name": "Diagon Alley Christmas Bear",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 89
     },
     {
       "id": "item-123",
@@ -852,10 +867,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 88,
       "name": "Diagon Alley Christmas Bear Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 88
     },
     {
       "id": "item-124",
@@ -863,10 +878,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "Bags",
-      "sortOrder": 78,
       "name": "Diagon Alley Christmas Blanket",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 78
     },
     {
       "id": "item-125",
@@ -874,10 +889,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Drinkware",
-      "sortOrder": 86,
       "name": "Diagon Alley Christmas Blue Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 86
     },
     {
       "id": "item-126",
@@ -895,10 +910,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 90,
       "name": "Diagon Alley Christmas Candle Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 90
     },
     {
       "id": "item-128",
@@ -906,10 +921,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 101,
       "name": "Diagon Alley Christmas Globe Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 101
     },
     {
       "id": "item-129",
@@ -917,10 +932,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 68,
       "name": "Diagon Alley Christmas Magnet Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 68
     },
     {
       "id": "item-130",
@@ -928,10 +943,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 92,
       "name": "Diagon Alley Christmas Pin Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 92
     },
     {
       "id": "item-131",
@@ -939,10 +954,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Drinkware",
-      "sortOrder": 94,
       "name": "Diagon Alley Christmas Pink Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 94
     },
     {
       "id": "item-132",
@@ -960,10 +975,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 99,
       "name": "Diagon Alley Christmas Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 99
     },
     {
       "id": "item-134",
@@ -971,10 +986,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 93,
       "name": "Diagon Alley Christmas Snow Globe Pen",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 93
     },
     {
       "id": "item-135",
@@ -1002,10 +1017,10 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "Ornaments",
-      "sortOrder": 28,
       "name": "Dobby Christmas Bauble",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 28
     },
     {
       "id": "item-138-SM",
@@ -1033,10 +1048,10 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "Drinkware",
-      "sortOrder": 30,
       "name": "Dobby Mug & Plush Gift Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 30
     },
     {
       "id": "item-140",
@@ -1044,10 +1059,10 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "Accessories",
-      "sortOrder": 34,
       "name": "Dobby Sleep Mask",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 34
     },
     {
       "id": "item-141",
@@ -1055,10 +1070,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 66,
       "name": "Dobby Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 66
     },
     {
       "id": "item-142",
@@ -1086,10 +1101,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Plush",
-      "sortOrder": 12,
       "name": "Dobby TY Bouncer",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 12
     },
     {
       "id": "item-145",
@@ -1097,10 +1112,10 @@
       "sectionId": "toys",
       "group": "Bags",
       "aisle": "Bags",
-      "sortOrder": 52,
       "name": "Draco Malfoy Charms Handbag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 52
     },
     {
       "id": "item-146",
@@ -1138,10 +1153,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 15,
       "name": "Exploding Bon Bons",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 15
     },
     {
       "id": "item-150",
@@ -1149,10 +1164,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 72,
       "name": "Fang Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 72
     },
     {
       "id": "item-151",
@@ -1160,10 +1175,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 4,
       "name": "Fantastic Beasts & Where to Find Them Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 4
     },
     {
       "id": "item-152",
@@ -1171,10 +1186,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 69,
       "name": "Fawkes Phoenix Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 69
     },
     {
       "id": "item-153",
@@ -1182,10 +1197,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 16,
       "name": "Fizzing Whizzbees Chocolate",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 16
     },
     {
       "id": "item-154",
@@ -1193,10 +1208,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "Ornaments",
-      "sortOrder": 54,
       "name": "Flourish & Blotts Glass Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 54
     },
     {
       "id": "item-155",
@@ -1214,10 +1229,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "Toys",
-      "sortOrder": 19,
       "name": "Forbidden Forest - Expecto Patronum LEGO®",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 19
     },
     {
       "id": "item-157",
@@ -1225,10 +1240,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 35,
       "name": "Fudge Flies",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 35
     },
     {
       "id": "item-158",
@@ -1236,10 +1251,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 14,
       "name": "Funko POP! Hagrid Vinyl Figure - Large",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 14
     },
     {
       "id": "item-159",
@@ -1247,10 +1262,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 6,
       "name": "Funko POP! Harry Potter Vinyl Figure",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 6
     },
     {
       "id": "item-160",
@@ -1258,10 +1273,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 2,
       "name": "Funko POP! Hedwig Vinyl Figure",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
       "id": "item-161",
@@ -1329,10 +1344,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 26,
       "name": "Golden Snitch Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 26
     },
     {
       "id": "item-168",
@@ -1340,10 +1355,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Plush",
-      "sortOrder": 13,
       "name": "Golden Snitch TY Bouncer",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 13
     },
     {
       "id": "item-169",
@@ -1421,10 +1436,10 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "Drinkware",
-      "sortOrder": 20,
       "name": "Hagrid's Hut Cup & Straw",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 20
     },
     {
       "id": "item-201",
@@ -1432,10 +1447,10 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "Bags",
-      "sortOrder": 23,
       "name": "Hagrid's Hut Cushion",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 23
     },
     {
       "id": "item-202",
@@ -1443,10 +1458,10 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "Ornaments",
-      "sortOrder": 22,
       "name": "Hagrid's Hut Glass Candle",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 22
     },
     {
       "id": "item-203",
@@ -1454,10 +1469,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Plush",
-      "sortOrder": 63,
       "name": "Happee Birthdae Cake Mini Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 63
     },
     {
       "id": "item-205",
@@ -1465,10 +1480,10 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "Drinkware",
-      "sortOrder": 3,
       "name": "HBDH Cup & Straw",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
       "id": "item-206",
@@ -1476,10 +1491,10 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "Drinkware",
-      "sortOrder": 5,
       "name": "HBDH Glass",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
       "id": "item-207",
@@ -1487,10 +1502,10 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "Accessories",
-      "sortOrder": 1,
       "name": "HBDH Hair Clip",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
       "id": "item-208",
@@ -1498,10 +1513,10 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "Accessories",
-      "sortOrder": 2,
       "name": "HBDH Scrunchie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
       "id": "item-209",
@@ -1509,10 +1524,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 35,
       "name": "Harry Potter and the Half-Blood Prince Illustrated Edition",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 35
     },
     {
       "id": "item-210",
@@ -1520,10 +1535,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 97,
       "name": "Harry Potter Book Cover Glass Ornament",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 97
     },
     {
       "id": "item-211",
@@ -1531,10 +1546,10 @@
       "sectionId": "toys",
       "group": "Bags",
       "aisle": "Bags",
-      "sortOrder": 50,
       "name": "Harry Potter Charms Handbag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 50
     },
     {
       "id": "item-212",
@@ -1542,10 +1557,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 36,
       "name": "Harry Potter Film Wizardry Book",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 36
     },
     {
       "id": "item-213",
@@ -1563,10 +1578,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 42,
       "name": "Harry Potter Monopoly Boardgame",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 42
     },
     {
       "id": "item-215",
@@ -1574,10 +1589,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 31,
       "name": "Harry Potter Monopoly Deal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 31
     },
     {
       "id": "item-216",
@@ -1585,10 +1600,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 30,
       "name": "Harry Potter Paperback Boxset Collection",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 30
     },
     {
       "id": "item-217",
@@ -1606,10 +1621,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 8,
       "name": "Harry Potter TY Bouncer",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 8
     },
     {
       "id": "item-219",
@@ -1687,10 +1702,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "Toys",
-      "sortOrder": 22,
       "name": "Hedwig at 4 Privet Drive LEGO®",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 22
     },
     {
       "id": "item-227",
@@ -1699,8 +1714,8 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "",
-      "sortOrder": 27,
-      "name": "Hedwig Christmas Pramsuit"
+      "name": "Hedwig Christmas Pramsuit",
+      "sortOrder": 27
     },
     {
       "id": "item-228",
@@ -1718,10 +1733,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Accessories",
-      "sortOrder": 23,
       "name": "Hedwig Cosy Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 23
     },
     {
       "id": "item-229-ML",
@@ -1729,10 +1744,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Accessories",
-      "sortOrder": 24,
       "name": "Hedwig Cosy Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 24
     },
     {
       "id": "item-230",
@@ -1740,10 +1755,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Ornaments",
-      "sortOrder": 18,
       "name": "Hedwig Glass Ornament",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 18
     },
     {
       "id": "item-231",
@@ -1751,10 +1766,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 20,
       "name": "Hedwig List Notepad",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 20
     },
     {
       "id": "item-232",
@@ -1762,10 +1777,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 58,
       "name": "Hedwig Soft Toy - Keyring",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 58
     },
     {
       "id": "item-233",
@@ -1773,10 +1788,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 73,
       "name": "Hedwig Soft Toy - Large",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 73
     },
     {
       "id": "item-234",
@@ -1784,10 +1799,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 65,
       "name": "Hedwig Soft Toy - Medium",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 65
     },
     {
       "id": "item-235",
@@ -1795,10 +1810,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 75,
       "name": "Hedwig Soft Toy - Small",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 75
     },
     {
       "id": "item-236",
@@ -1806,10 +1821,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 9,
       "name": "Hedwig TY Bouncer",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 9
     },
     {
       "id": "item-237",
@@ -1837,10 +1852,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 22,
       "name": "Hedwig Weekly Desk Planner",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 22
     },
     {
       "id": "item-240",
@@ -1848,10 +1863,10 @@
       "sectionId": "toys",
       "group": "Bags",
       "aisle": "Bags",
-      "sortOrder": 45,
       "name": "Hermione Granger Charms Handbag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 45
     },
     {
       "id": "item-241",
@@ -1889,10 +1904,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Collectables",
-      "sortOrder": 47,
       "name": "History Of Magic Jewellery Box",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 47
     },
     {
       "id": "item-245",
@@ -1900,10 +1915,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Ornaments",
-      "sortOrder": 48,
       "name": "Hogsmeade Christmas Mini Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 48
     },
     {
       "id": "item-246",
@@ -1931,10 +1946,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Drinkware",
-      "sortOrder": 37,
       "name": "Hogwarts Castle Christmas Mug & Socks Gift Set",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 37
     },
     {
       "id": "item-249",
@@ -1942,10 +1957,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Ornaments",
-      "sortOrder": 35,
       "name": "Hogwarts Castle Gold Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 35
     },
     {
       "id": "item-250",
@@ -1953,10 +1968,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Ornaments",
-      "sortOrder": 39,
       "name": "Hogwarts Christmas Gold Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 39
     },
     {
       "id": "item-251",
@@ -1984,10 +1999,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Accessories",
-      "sortOrder": 41,
       "name": "Hogwarts Christmas Slipper Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 41
     },
     {
       "id": "item-253-ML",
@@ -1995,10 +2010,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Accessories",
-      "sortOrder": 40,
       "name": "Hogwarts Christmas Slipper Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 40
     },
     {
       "id": "item-254",
@@ -2016,10 +2031,10 @@
       "sectionId": "knight-bus",
       "group": "Hogwarts",
       "aisle": "Drinkware",
-      "sortOrder": 15,
       "name": "Hogwarts Crest Cup & Straw",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 15
     },
     {
       "id": "item-256",
@@ -2047,10 +2062,10 @@
       "sectionId": "gringotts",
       "group": "415",
       "aisle": "Bags",
-      "sortOrder": 65,
       "name": "Acceptance Letter Cushion",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 65
     },
     {
       "id": "item-259",
@@ -2058,10 +2073,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Ornaments",
-      "sortOrder": 43,
       "name": "Hogwarts Express Gold Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 43
     },
     {
       "id": "item-260",
@@ -2069,10 +2084,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Drinkware",
-      "sortOrder": 42,
       "name": "Hogwarts Express Mug & Socks Gift Set",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 42
     },
     {
       "id": "item-262",
@@ -2110,10 +2125,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "Toys",
-      "sortOrder": 18,
       "name": "Hogwarts House Crest LEGO®",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 18
     },
     {
       "id": "item-266",
@@ -2131,10 +2146,10 @@
       "sectionId": "knight-bus",
       "group": "Hogwarts",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 11,
       "name": "Hogwarts Quill - Black",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 11
     },
     {
       "id": "item-268",
@@ -2142,10 +2157,10 @@
       "sectionId": "knight-bus",
       "group": "Hogwarts",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 10,
       "name": "Hogwarts Quill - White",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 10
     },
     {
       "id": "item-269",
@@ -2173,10 +2188,10 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "Knitwear",
-      "sortOrder": 33,
       "name": "Hogwarts School Crest Knitted Gloves",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 33
     },
     {
       "id": "item-272",
@@ -2184,10 +2199,10 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "Knitwear",
-      "sortOrder": 32,
       "name": "Hogwarts School Crest Knitted Hat",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 32
     },
     {
       "id": "item-273",
@@ -2195,10 +2210,10 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "Knitwear",
-      "sortOrder": 34,
       "name": "Hogwarts School Crest Knitted Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 34
     },
     {
       "id": "item-274",
@@ -2236,10 +2251,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 54,
       "name": "Honeydukes Caramel Sea Salt Fudge",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 54
     },
     {
       "id": "item-278",
@@ -2247,10 +2262,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 62,
       "name": "Honeydukes Chocolate Coin",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 62
     },
     {
       "id": "item-279",
@@ -2268,10 +2283,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Accessories",
-      "sortOrder": 60,
       "name": "Honeydukes Christmas Cosy Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 60
     },
     {
       "id": "item-280-ML",
@@ -2279,10 +2294,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Accessories",
-      "sortOrder": 59,
       "name": "Honeydukes Christmas Cosy Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 59
     },
     {
       "id": "item-281",
@@ -2300,10 +2315,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 61,
       "name": "Honeydukes Christmas Keychain",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 61
     },
     {
       "id": "item-283",
@@ -2311,10 +2326,10 @@
       "sectionId": "honeydukes",
       "group": "Ornaments",
       "aisle": "Ornaments",
-      "sortOrder": 57,
       "name": "Honeydukes Christmas Mini Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 57
     },
     {
       "id": "item-284",
@@ -2322,10 +2337,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Drinkware",
-      "sortOrder": 55,
       "name": "Honeydukes Christmas Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 55
     },
     {
       "id": "item-285",
@@ -2333,10 +2348,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Drinkware",
-      "sortOrder": 56,
       "name": "Honeydukes Christmas Plate",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 56
     },
     {
       "id": "item-286",
@@ -2344,10 +2359,10 @@
       "sectionId": "honeydukes",
       "group": "Ornaments",
       "aisle": "Ornaments",
-      "sortOrder": 58,
       "name": "Honeydukes Glass Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 58
     },
     {
       "id": "item-287",
@@ -2355,76 +2370,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 53,
       "name": "Honeydukes Milk Chocolate Honeycomb",
       "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-289",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 8,
-      "name": "Attribute Pin",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-293",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 9,
-      "name": "Crest Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-294",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 10,
-      "name": "Crest Medallion Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-296",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 11,
-      "name": "House Crest Notebook",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-297",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 12,
-      "name": "House Points Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-299",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 13,
-      "name": "House Traits Pin Badge",
-      "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 53
     },
     {
       "id": "item-303",
@@ -2443,50 +2392,6 @@
       "group": "Hufflepuff",
       "aisle": "Confectionary",
       "name": "Milk Chocolate Bar",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-308",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 14,
-      "name": "Pen",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-310",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 15,
-      "name": "Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-311",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 16,
-      "name": "Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-312",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 17,
-      "name": "Scarf Keyring",
       "innerQty": 0,
       "boxQty": 0
     },
@@ -2516,10 +2421,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 36,
       "name": "L.O.L. Surprise! Harry Potter Doll Assortment",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 36
     },
     {
       "id": "item-319",
@@ -2547,10 +2452,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Bags",
-      "sortOrder": 26,
       "name": "Loungefly Stained Glass Mermaid Backpack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 26
     },
     {
       "id": "item-322",
@@ -2578,10 +2483,10 @@
       "sectionId": "toys",
       "group": "Bags",
       "aisle": "Bags",
-      "sortOrder": 53,
       "name": "Luna Lovegood Charms Handbag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 53
     },
     {
       "id": "item-325",
@@ -2599,10 +2504,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Accessories",
-      "sortOrder": 35,
       "name": "Luna Lovegood Spectrespecs",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 35
     },
     {
       "id": "item-327",
@@ -2640,10 +2545,10 @@
       "sectionId": "knight-bus",
       "group": "Hogwarts",
       "aisle": "Accessories",
-      "sortOrder": 14,
       "name": "Magical Hogwarts Scrunchies 2-Pack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 14
     },
     {
       "id": "item-331",
@@ -2651,10 +2556,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 12,
       "name": "Marauder's Map Replica",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 12
     },
     {
       "id": "item-332",
@@ -2682,10 +2587,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "Accessories",
-      "sortOrder": 16,
       "name": "Marauder's Map Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 16
     },
     {
       "id": "item-334-ML",
@@ -2693,10 +2598,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "Accessories",
-      "sortOrder": 15,
       "name": "Marauder's Map Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 15
     },
     {
       "id": "item-335",
@@ -2714,10 +2619,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 10,
       "name": "MinaLima Chocolate Frog Notecard",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 10
     },
     {
       "id": "item-337",
@@ -2725,10 +2630,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 9,
       "name": "MinaLima Christmas Hanging Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 9
     },
     {
       "id": "item-338",
@@ -2736,10 +2641,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 3,
       "name": "MinaLima Defenders of Hogwarts Board Game",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
       "id": "item-339",
@@ -2747,10 +2652,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 8,
       "name": "MinaLima Honeydukes Hanging Garland",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 8
     },
     {
       "id": "item-340",
@@ -2768,10 +2673,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 11,
       "name": "Minalima Wizarding Christmas 3D Notecard",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 11
     },
     {
       "id": "item-343",
@@ -2779,10 +2684,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 40,
       "name": "Miniverse Harry Potter Honeydukes Playset",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 40
     },
     {
       "id": "item-344",
@@ -2790,10 +2695,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 41,
       "name": "Miniverse Harry Potter Make It Mini - Hogwarts",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 41
     },
     {
       "id": "item-345",
@@ -2801,10 +2706,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 37,
       "name": "Miniverse Harry Potter Make It Mini - Honeydukes",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 37
     },
     {
       "id": "item-346",
@@ -2812,10 +2717,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 28,
       "name": "Miniverse Harry Potter Make It Mini - Potions",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 28
     },
     {
       "id": "item-347",
@@ -2823,10 +2728,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 27,
       "name": "Miniverse Harry Potter Potions Class Playset",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 27
     },
     {
       "id": "item-348",
@@ -2834,10 +2739,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 39,
       "name": "Miniverse Make It Mini - Harry Potter's Birthday Cake",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 39
     },
     {
       "id": "item-361",
@@ -2845,10 +2750,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Drinkware",
-      "sortOrder": 225,
       "name": "MM25 Glass Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 225
     },
     {
       "id": "item-362",
@@ -2856,10 +2761,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 226,
       "name": "MM25 Magnet",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 226
     },
     {
       "id": "item-363-SM",
@@ -2867,10 +2772,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 227,
       "name": "MM25 Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 227
     },
     {
       "id": "item-363-ML",
@@ -2878,10 +2783,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 228,
       "name": "MM25 Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 228
     },
     {
       "id": "item-364",
@@ -2889,10 +2794,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Drinkware",
-      "sortOrder": 229,
       "name": "MM25 Tumbler",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 229
     },
     {
       "id": "item-365",
@@ -2920,10 +2825,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 18,
       "name": "New Edition Harry Potter and the Chamber of Secrets (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 18
     },
     {
       "id": "item-368",
@@ -2931,10 +2836,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 25,
       "name": "New Edition Harry Potter and the Deathly Hallows (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 25
     },
     {
       "id": "item-369",
@@ -2942,10 +2847,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 20,
       "name": "New Edition Harry Potter and the Goblet of Fire (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 20
     },
     {
       "id": "item-370",
@@ -2953,10 +2858,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 22,
       "name": "New Edition Harry Potter and the Half-Blood Prince (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 22
     },
     {
       "id": "item-371",
@@ -2964,10 +2869,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 21,
       "name": "New Edition Harry Potter and the Order of the Phoenix (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 21
     },
     {
       "id": "item-372",
@@ -2975,10 +2880,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 17,
       "name": "New Edition Harry Potter and the Philosopher's Stone (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 17
     },
     {
       "id": "item-373",
@@ -2986,10 +2891,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 19,
       "name": "New Edition Harry Potter and the Prisoner of Azkaban (Paperback)",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 19
     },
     {
       "id": "item-374",
@@ -3007,10 +2912,10 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "Ornaments",
-      "sortOrder": 13,
       "name": "Niffler Christmas Bauble",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 13
     },
     {
       "id": "item-376",
@@ -3018,10 +2923,10 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "Drinkware",
-      "sortOrder": 15,
       "name": "Niffler Cosy Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 15
     },
     {
       "id": "item-377",
@@ -3029,10 +2934,10 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "Drinkware",
-      "sortOrder": 10,
       "name": "Niffler Cosy Mug & Plush Gift Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 10
     },
     {
       "id": "item-378-SM",
@@ -3040,10 +2945,10 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "Accessories",
-      "sortOrder": 12,
       "name": "Niffler Cosy Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 12
     },
     {
       "id": "item-378-ML",
@@ -3051,10 +2956,10 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "Accessories",
-      "sortOrder": 11,
       "name": "Niffler Cosy Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 11
     },
     {
       "id": "item-379",
@@ -3072,10 +2977,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "Toys",
-      "sortOrder": 21,
       "name": "Norbert - Hagrid's Baby Dragon LEGO®",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 21
     },
     {
       "id": "item-381",
@@ -3083,10 +2988,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "Ornaments",
-      "sortOrder": 72,
       "name": "Ollivanders Glass Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 72
     },
     {
       "id": "item-382",
@@ -3094,10 +2999,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "Ornaments",
-      "sortOrder": 75,
       "name": "Ollivanders Mini Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 75
     },
     {
       "id": "item-383",
@@ -3115,10 +3020,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 36,
       "name": "Peppermint Toads",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 36
     },
     {
       "id": "item-386",
@@ -3126,10 +3031,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 0,
       "name": "Philosopher's Stone - MinaLima Edition",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
       "id": "item-387",
@@ -3157,10 +3062,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 70,
       "name": "Pickett Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 70
     },
     {
       "id": "item-390",
@@ -3178,10 +3083,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 27,
       "name": "Pocket Potters - Dobby",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 27
     },
     {
       "id": "item-392",
@@ -3189,10 +3094,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 32,
       "name": "Pocket Potters - Hagrid",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 32
     },
     {
       "id": "item-393",
@@ -3200,10 +3105,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 24,
       "name": "Pocket Potters - Harry Potter",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 24
     },
     {
       "id": "item-394",
@@ -3211,10 +3116,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 26,
       "name": "Pocket Potters - Hermione Granger",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 26
     },
     {
       "id": "item-395",
@@ -3222,10 +3127,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 29,
       "name": "Pocket Potters - Luna Lovegood",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 29
     },
     {
       "id": "item-396",
@@ -3233,10 +3138,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 28,
       "name": "Pocket Potters - Professor Dumbledore",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 28
     },
     {
       "id": "item-397",
@@ -3244,10 +3149,10 @@
       "sectionId": "scrib",
       "group": "Books",
       "aisle": "Accessories",
-      "sortOrder": 31,
       "name": "Pocket Potters - Ron Weasley",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 31
     },
     {
       "id": "item-398",
@@ -3255,10 +3160,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 15,
       "name": "POP! Deluxe: Chocolate Frog",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 15
     },
     {
       "id": "item-399",
@@ -3286,10 +3191,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 11,
       "name": "POP! Movies: Hermione Granger",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 11
     },
     {
       "id": "item-402",
@@ -3297,10 +3202,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 16,
       "name": "POP! Movies: Ron Weasley",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 16
     },
     {
       "id": "item-403",
@@ -3308,10 +3213,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "Toys",
-      "sortOrder": 17,
       "name": "POP! Ride Super Deluxe: Knight Bus",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 17
     },
     {
       "id": "item-404",
@@ -3329,10 +3234,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "Collectables",
-      "sortOrder": 38,
       "name": "Potions Jewellery Box",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 38
     },
     {
       "id": "item-406",
@@ -3430,10 +3335,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 60,
       "name": "Scabbers Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 60
     },
     {
       "id": "item-440",
@@ -3471,10 +3376,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 30,
       "name": "Slime Life Harry Potter Amortentia Inspired Slime",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 30
     },
     {
       "id": "item-444",
@@ -3492,10 +3397,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 32,
       "name": "Slime Life Harry Potter Polyjuice Potion Inspired Slime",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 32
     },
     {
       "id": "item-446",
@@ -3513,10 +3418,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 209,
       "name": "3-Pack Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 209
     },
     {
       "id": "item-447-ML",
@@ -3524,10 +3429,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 210,
       "name": "3-Pack Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 210
     },
     {
       "id": "item-449",
@@ -3535,10 +3440,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Plush",
-      "sortOrder": 211,
       "name": "Bear Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 211
     },
     {
       "id": "item-450",
@@ -3546,10 +3451,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 212,
       "name": "Compact Mirror",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 212
     },
     {
       "id": "item-451",
@@ -3557,10 +3462,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 213,
       "name": "Cosmetics Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 213
     },
     {
       "id": "item-454",
@@ -3578,10 +3483,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 214,
       "name": "House Baseball Cap",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 214
     },
     {
       "id": "item-457",
@@ -3589,10 +3494,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 215,
       "name": "House Tie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 215
     },
     {
       "id": "item-458",
@@ -3600,10 +3505,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Knitwear",
-      "sortOrder": 216,
       "name": "Knitted Crest Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 216
     },
     {
       "id": "item-459",
@@ -3611,10 +3516,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Knitwear",
-      "sortOrder": 217,
       "name": "Knitted Hat",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 217
     },
     {
       "id": "item-460",
@@ -3622,10 +3527,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Knitwear",
-      "sortOrder": 218,
       "name": "Knitted Mitten Capped Gloves",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 218
     },
     {
       "id": "item-461",
@@ -3643,10 +3548,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 220,
       "name": "Nail File Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 220
     },
     {
       "id": "item-465",
@@ -3654,10 +3559,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Drinkware",
-      "sortOrder": 221,
       "name": "Patch Backpack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 221
     },
     {
       "id": "item-467",
@@ -3665,10 +3570,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Drinkware",
-      "sortOrder": 222,
       "name": "PS Mug",
       "innerQty": 6,
-      "boxQty": 24
+      "boxQty": 24,
+      "sortOrder": 222
     },
     {
       "id": "item-471",
@@ -3676,10 +3581,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 223,
       "name": "Scrunchie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 223
     },
     {
       "id": "item-472",
@@ -3687,10 +3592,10 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "Accessories",
-      "sortOrder": 224,
       "name": "Striped Headband",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 224
     },
     {
       "id": "item-474",
@@ -3718,10 +3623,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "Plush",
-      "sortOrder": 64,
       "name": "Steiff Dobby Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 64
     },
     {
       "id": "item-477",
@@ -3779,10 +3684,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 2,
       "name": "The Prisoner Of Azkaban - Minalima Edition",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
       "id": "item-483",
@@ -3800,10 +3705,10 @@
       "sectionId": "minalima",
       "group": "General",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 5,
       "name": "The Tales of Beedle the Bard Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
       "id": "item-485",
@@ -3821,10 +3726,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 98,
       "name": "Three Broomsticks Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 98
     },
     {
       "id": "item-487",
@@ -3902,10 +3807,10 @@
       "sectionId": "diagon-alley",
       "group": "Weasley",
       "aisle": "Ornaments",
-      "sortOrder": 62,
       "name": "Weasleys' Wizard Wheezes Glass Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 62
     },
     {
       "id": "item-496",
@@ -3913,10 +3818,10 @@
       "sectionId": "diagon-alley",
       "group": "Weasley",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 60,
       "name": "Weasleys' Wizard Wheezes Magnet",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 60
     },
     {
       "id": "item-497",
@@ -3924,10 +3829,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 85,
       "name": "Weasleys' Wizard Wheezes Mini Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 85
     },
     {
       "id": "item-498",
@@ -3935,10 +3840,10 @@
       "sectionId": "diagon-alley",
       "group": "Middle Trolley",
       "aisle": "Ornaments",
-      "sortOrder": 100,
       "name": "Weasleys' Wizard Wheezes Tealight",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 100
     },
     {
       "id": "item-499",
@@ -3946,10 +3851,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "Confectionary",
-      "sortOrder": 34,
       "name": "White Chocolate Frog - with authentic film packaging",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 34
     },
     {
       "id": "item-500",
@@ -3957,10 +3862,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "Toys",
-      "sortOrder": 38,
       "name": "Wizard Chess Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 38
     },
     {
       "id": "item-1795215564898-0",
@@ -4169,8 +4074,8 @@
       "sectionId": "gringotts",
       "group": "Window",
       "aisle": "",
-      "sortOrder": 19,
-      "name": "Stone Hoodie"
+      "name": "Stone Hoodie",
+      "sortOrder": 19
     },
     {
       "id": "cloth-1795215704169-1",
@@ -4179,8 +4084,8 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "",
-      "sortOrder": 41,
-      "name": "Stone T-Shirt"
+      "name": "Stone T-Shirt",
+      "sortOrder": 41
     },
     {
       "id": "cloth-1795215704169-2",
@@ -4189,8 +4094,8 @@
       "sectionId": "gringotts",
       "group": "411",
       "aisle": "",
-      "sortOrder": 28,
-      "name": "Black Sweater"
+      "name": "Black Sweater",
+      "sortOrder": 28
     },
     {
       "id": "cloth-1795215704169-3",
@@ -4199,8 +4104,8 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "",
-      "sortOrder": 58,
-      "name": "Black T-Shirt"
+      "name": "Black T-Shirt",
+      "sortOrder": 58
     },
     {
       "id": "cloth-1795215704169-4",
@@ -4209,8 +4114,8 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "",
-      "sortOrder": 36,
-      "name": "Gilet"
+      "name": "Gilet",
+      "sortOrder": 36
     },
     {
       "id": "cloth-1795215704169-5",
@@ -4219,8 +4124,8 @@
       "sectionId": "gringotts",
       "group": "Window",
       "aisle": "",
-      "sortOrder": 26,
-      "name": "Teddy Fleece"
+      "name": "Teddy Fleece",
+      "sortOrder": 26
     },
     {
       "id": "cloth-1795215704169-6",
@@ -4229,8 +4134,8 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "",
-      "sortOrder": 47,
-      "name": "Khaki Hoodie"
+      "name": "Khaki Hoodie",
+      "sortOrder": 47
     },
     {
       "id": "cloth-1795215704169-7",
@@ -4239,8 +4144,8 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "",
-      "sortOrder": 52,
-      "name": "Stone Spirit Jersey"
+      "name": "Stone Spirit Jersey",
+      "sortOrder": 52
     },
     {
       "id": "cloth-1795215704169-8",
@@ -4249,8 +4154,8 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "",
-      "sortOrder": 50,
-      "name": "Black Spirit Jersey"
+      "name": "Black Spirit Jersey",
+      "sortOrder": 50
     },
     {
       "id": "cloth-1795215704169-9",
@@ -4259,8 +4164,8 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "",
-      "sortOrder": 33,
-      "name": "White T-Shirt"
+      "name": "White T-Shirt",
+      "sortOrder": 33
     },
     {
       "id": "cloth-1795215704169-10",
@@ -4269,8 +4174,8 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "",
-      "sortOrder": 57,
-      "name": "Varsity Jacket"
+      "name": "Varsity Jacket",
+      "sortOrder": 57
     },
     {
       "id": "item-1795215793349-0",
@@ -4278,10 +4183,10 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "Drinkware",
-      "sortOrder": 40,
       "name": "Stone Mug",
       "innerQty": 6,
-      "boxQty": 24
+      "boxQty": 24,
+      "sortOrder": 40
     },
     {
       "id": "item-1795215793349-1",
@@ -4289,10 +4194,10 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "Drinkware",
-      "sortOrder": 31,
       "name": "Stone Water Bottle",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 31
     },
     {
       "id": "item-1795215793349-2",
@@ -4300,10 +4205,10 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "Drinkware",
-      "sortOrder": 48,
       "name": "Stone Cup and Straw",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 48
     },
     {
       "id": "item-1795215793349-3",
@@ -4311,10 +4216,10 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "Drinkware",
-      "sortOrder": 55,
       "name": "Ridged Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 55
     },
     {
       "id": "item-1795215793349-4",
@@ -4322,10 +4227,10 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "Drinkware",
-      "sortOrder": 29,
       "name": "Ridged Bottle",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 29
     },
     {
       "id": "item-1795215793349-5",
@@ -4333,10 +4238,10 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "Accessories",
-      "sortOrder": 54,
       "name": "Black Cap",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 54
     },
     {
       "id": "item-1795215793349-6",
@@ -4344,10 +4249,10 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "Accessories",
-      "sortOrder": 51,
       "name": "Stone Cap",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 51
     },
     {
       "id": "item-1795215793349-7",
@@ -4355,10 +4260,10 @@
       "sectionId": "gringotts",
       "group": "411",
       "aisle": "Toys",
-      "sortOrder": 27,
       "name": "LDN Funko",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 27
     },
     {
       "id": "cloth-1795257180007-0",
@@ -4367,8 +4272,8 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "",
-      "sortOrder": 37,
-      "name": "Kids White T-Shirt"
+      "name": "Kids White T-Shirt",
+      "sortOrder": 37
     },
     {
       "id": "cloth-1795257449961-0",
@@ -4377,8 +4282,8 @@
       "sectionId": "qudditch",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 230,
-      "name": "Rugby Top"
+      "name": "Rugby Top",
+      "sortOrder": 230
     },
     {
       "id": "item-wa-1795274154485-khhm",
@@ -4386,10 +4291,10 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "Accessories",
-      "sortOrder": 7,
       "name": "HBDH Cosy Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
       "id": "item-wa-1795274154486-ozbi",
@@ -4397,10 +4302,10 @@
       "sectionId": "knight-bus",
       "group": "Hogwarts",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 9,
       "name": "Hogwarts purple crest journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 9
     },
     {
       "id": "item-wa-1795274154486-ide1",
@@ -4408,10 +4313,10 @@
       "sectionId": "knight-bus",
       "group": "HBDH",
       "aisle": "Accessories",
-      "sortOrder": 4,
       "name": "HBDH Cosy Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 4
     },
     {
       "id": "item-wa-1795276618853-c2a1",
@@ -4439,10 +4344,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "Plush",
-      "sortOrder": 25,
       "name": "Hedwig Soft Toy - Keyring",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 25
     },
     {
       "id": "item-1795351370259-scrib-0",
@@ -4500,10 +4405,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "",
-      "sortOrder": 0,
       "name": "2025 Cosmos Trading Card",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
       "id": "item-1795370335334-toys-5",
@@ -4511,10 +4416,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "",
-      "sortOrder": 4,
       "name": "LetoGoods Sorcerer's Stone Trading Cards",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 4
     },
     {
       "id": "item-1795370335334-toys-6",
@@ -4522,10 +4427,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "",
-      "sortOrder": 3,
       "name": "2026 Kakawow Aura Trading Cards",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
       "id": "item-1795370335334-toys-7",
@@ -4563,10 +4468,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "",
-      "sortOrder": 67,
       "name": "Steif Stag Patronus",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 67
     },
     {
       "id": "cloth-custom-1795716470251-0",
@@ -4602,10 +4507,10 @@
       "sectionId": "knight-bus",
       "group": "Butterbeer",
       "aisle": "",
-      "sortOrder": 21,
       "name": "OS Butterbeer Single",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 21
     },
     {
       "id": "item-custom-1795716772340-1",
@@ -4613,10 +4518,10 @@
       "sectionId": "knight-bus",
       "group": "Butterbeer",
       "aisle": "",
-      "sortOrder": 22,
       "name": "OS Butterbeer Glass Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 22
     },
     {
       "id": "item-custom-1795716772340-2",
@@ -4624,10 +4529,10 @@
       "sectionId": "knight-bus",
       "group": "Butterbeer",
       "aisle": "",
-      "sortOrder": 20,
       "name": "OS Butterbeer Keychain",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 20
     },
     {
       "id": "item-custom-1795716772340-3",
@@ -4635,10 +4540,10 @@
       "sectionId": "knight-bus",
       "group": "Butterbeer",
       "aisle": "",
-      "sortOrder": 19,
       "name": "OS Butterbeer Bottle Opener",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 19
     },
     {
       "id": "item-custom-1795716772340-4",
@@ -4646,10 +4551,10 @@
       "sectionId": "knight-bus",
       "group": "Butterbeer",
       "aisle": "",
-      "sortOrder": 23,
       "name": "OS Butterbeer Tote",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 23
     },
     {
       "id": "cloth-custom-1795716809149-0",
@@ -4658,8 +4563,8 @@
       "sectionId": "knight-bus",
       "group": "Butterbeer",
       "aisle": "",
-      "sortOrder": 18,
-      "name": "OS Butterbeer T-Shirt"
+      "name": "OS Butterbeer T-Shirt",
+      "sortOrder": 18
     },
     {
       "id": "item-custom-1795716948734-0",
@@ -4667,10 +4572,10 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "",
-      "sortOrder": 8,
       "name": "Niffler Loungefly Backpack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 8
     },
     {
       "id": "cloth-custom-1795716968523-0",
@@ -4679,8 +4584,8 @@
       "sectionId": "diagon-alley",
       "group": "Niffler",
       "aisle": "",
-      "sortOrder": 9,
-      "name": "Niffler Pocket T"
+      "name": "Niffler Pocket T",
+      "sortOrder": 9
     },
     {
       "id": "item-custom-1795717080304-0",
@@ -4688,10 +4593,10 @@
       "sectionId": "diagon-alley",
       "group": "Hedwig",
       "aisle": "",
-      "sortOrder": 17,
       "name": "Golden Snitch Metal Ornament",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 17
     },
     {
       "id": "item-custom-1795717155716-0",
@@ -4699,10 +4604,10 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "",
-      "sortOrder": 31,
       "name": "Dobby 3 Pack Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 31
     },
     {
       "id": "item-custom-1795717155716-1",
@@ -4710,10 +4615,10 @@
       "sectionId": "diagon-alley",
       "group": "Dobby",
       "aisle": "",
-      "sortOrder": 32,
       "name": "Dobby 3 Pack Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 32
     },
     {
       "id": "item-custom-1795717350408-0",
@@ -4721,10 +4626,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "",
-      "sortOrder": 46,
       "name": "Platform 9 3/4 Snow Globe",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 46
     },
     {
       "id": "item-custom-1795717409859-0",
@@ -4732,10 +4637,10 @@
       "sectionId": "diagon-alley",
       "group": "Hogwarts",
       "aisle": "",
-      "sortOrder": 50,
       "name": "Sequin Christmas Stocking",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 50
     },
     {
       "id": "item-custom-1795717509029-0",
@@ -4743,10 +4648,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "",
-      "sortOrder": 55,
       "name": "QQS Glass Decoration",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 55
     },
     {
       "id": "item-custom-1795717524331-0",
@@ -4754,10 +4659,10 @@
       "sectionId": "diagon-alley",
       "group": "Diagon Alley",
       "aisle": "",
-      "sortOrder": 59,
       "name": "Diagon Alley Gifting Sack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 59
     },
     {
       "id": "item-custom-1795717612331-0",
@@ -4765,10 +4670,10 @@
       "sectionId": "diagon-alley",
       "group": "Weasley",
       "aisle": "",
-      "sortOrder": 65,
       "name": "Weasley Wizard Wheezes Socks M/L",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 65
     },
     {
       "id": "item-custom-1795717612331-1",
@@ -4776,10 +4681,10 @@
       "sectionId": "diagon-alley",
       "group": "Weasley",
       "aisle": "",
-      "sortOrder": 67,
       "name": "Weasley Wizard Wheezes Socks S/M",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 67
     },
     {
       "id": "item-custom-1795725555873-0",
@@ -4787,10 +4692,10 @@
       "sectionId": "diagon-alley",
       "group": "Entrance Trolley",
       "aisle": "Confectionary",
-      "sortOrder": 102,
       "name": "Chocolate Wand",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 102
     },
     {
       "id": "item-custom-1795725673515-0",
@@ -4798,10 +4703,10 @@
       "sectionId": "diagon-alley",
       "group": "Entrance Trolley",
       "aisle": "Confectionary",
-      "sortOrder": 108,
       "name": "Sugar Quill",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 108
     },
     {
       "id": "item-custom-1795727957824-0",
@@ -4809,10 +4714,10 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "",
-      "sortOrder": 46,
       "name": "OS Keychain",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 46
     },
     {
       "id": "item-custom-1795727957824-1",
@@ -4820,10 +4725,10 @@
       "sectionId": "gringotts",
       "group": "413",
       "aisle": "",
-      "sortOrder": 45,
       "name": "OS Pin Pack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 45
     },
     {
       "id": "item-custom-1795727983606-0",
@@ -4831,10 +4736,10 @@
       "sectionId": "gringotts",
       "group": "416",
       "aisle": "",
-      "sortOrder": 5,
       "name": "OS Foldaway Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
       "id": "item-custom-1795728000668-0",
@@ -4842,10 +4747,10 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "",
-      "sortOrder": 35,
       "name": "Tea Cup",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 35
     },
     {
       "id": "item-custom-1795728019966-0",
@@ -4853,10 +4758,10 @@
       "sectionId": "gringotts",
       "group": "416",
       "aisle": "",
-      "sortOrder": 9,
       "name": "Small OS RPET",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 9
     },
     {
       "id": "item-custom-1795728262557-0",
@@ -4864,10 +4769,10 @@
       "sectionId": "gringotts",
       "group": "412",
       "aisle": "",
-      "sortOrder": 34,
       "name": "OS Bear Ornament",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 34
     },
     {
       "id": "item-custom-1795728324530-0",
@@ -4905,10 +4810,10 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "Drinkware",
-      "sortOrder": 53,
       "name": "B&G Sparkle Cup",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 53
     },
     {
       "id": "item-custom-1795728493213-0",
@@ -4916,10 +4821,10 @@
       "sectionId": "gringotts",
       "group": "414",
       "aisle": "",
-      "sortOrder": 56,
       "name": "B&G Pen",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 56
     },
     {
       "id": "item-custom-1795728695074-0",
@@ -4927,10 +4832,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "",
-      "sortOrder": 5,
       "name": "Funko Pop Dobby",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
       "id": "item-custom-1795728695074-1",
@@ -4938,10 +4843,10 @@
       "sectionId": "toys",
       "group": "Collectables",
       "aisle": "",
-      "sortOrder": 10,
       "name": "Funko Pop Dumbledore",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 10
     },
     {
       "id": "item-custom-1795728860134-0",
@@ -4949,10 +4854,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "",
-      "sortOrder": 24,
       "name": "Hogwarts Hospital Wing Lego",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 24
     },
     {
       "id": "item-custom-1795728860134-1",
@@ -4960,10 +4865,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "",
-      "sortOrder": 25,
       "name": "Mini Hogwarts Castle Lego",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 25
     },
     {
       "id": "item-custom-1795728860134-2",
@@ -4971,10 +4876,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "",
-      "sortOrder": 23,
       "name": "Knight Bus Lego",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 23
     },
     {
       "id": "item-custom-1795728860134-3",
@@ -4982,10 +4887,10 @@
       "sectionId": "toys",
       "group": "Lego",
       "aisle": "",
-      "sortOrder": 20,
       "name": "Luna Lovegood's House Lego",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 20
     },
     {
       "id": "item-custom-1795728950685-0",
@@ -4993,10 +4898,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "",
-      "sortOrder": 33,
       "name": "Top Trumps Quiz",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 33
     },
     {
       "id": "item-custom-1795728950685-1",
@@ -5004,10 +4909,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "",
-      "sortOrder": 29,
       "name": "Top Trumps Gold Pack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 29
     },
     {
       "id": "item-custom-1795729069246-0",
@@ -5015,10 +4920,10 @@
       "sectionId": "toys",
       "group": "MIddle Bay",
       "aisle": "",
-      "sortOrder": 34,
       "name": "Triwizard Cup",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 34
     },
     {
       "id": "item-custom-1795729216227-0",
@@ -5046,10 +4951,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 0,
       "name": "Marauder's Map Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
       "id": "item-custom-1795729357161-1",
@@ -5057,10 +4962,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 1,
       "name": "Marauder's Map Bottle",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
       "id": "item-custom-1795729357161-2",
@@ -5068,10 +4973,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 3,
       "name": "Marauder's Map Bookmark",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
       "id": "item-custom-1795729357161-3",
@@ -5079,10 +4984,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 2,
       "name": "Marauder's Map Pen",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
       "id": "item-custom-1795729357161-4",
@@ -5090,10 +4995,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 13,
       "name": "Marauder's Map Foldaway Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 13
     },
     {
       "id": "item-custom-1795729357161-5",
@@ -5101,10 +5006,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 9,
       "name": "Marauder's Map Keyring",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 9
     },
     {
       "id": "item-custom-1795729357161-6",
@@ -5112,10 +5017,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 7,
       "name": "Marauder's Map Magnet",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
       "id": "item-custom-1795729357161-7",
@@ -5123,10 +5028,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 10,
       "name": "Marauder's Map Pin Badge",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 10
     },
     {
       "id": "item-custom-1795729357161-8",
@@ -5134,10 +5039,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 4,
       "name": "Marauder's Map Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 4
     },
     {
       "id": "item-custom-1795729357161-9",
@@ -5145,10 +5050,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 6,
       "name": "Marauder's Map Bow",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 6
     },
     {
       "id": "item-custom-1795729357161-10",
@@ -5156,10 +5061,10 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 8,
       "name": "Marauder's Map Scrunchie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 8
     },
     {
       "id": "cloth-custom-1795729440342-0",
@@ -5168,8 +5073,8 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 5,
-      "name": "Marauder's Map Sweater"
+      "name": "Marauder's Map Sweater",
+      "sortOrder": 5
     },
     {
       "id": "cloth-custom-1795729440342-1",
@@ -5178,8 +5083,8 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 11,
-      "name": "Marauder's Map Hoodie"
+      "name": "Marauder's Map Hoodie",
+      "sortOrder": 11
     },
     {
       "id": "cloth-custom-1795729440342-2",
@@ -5188,8 +5093,8 @@
       "sectionId": "robes",
       "group": "Map",
       "aisle": "",
-      "sortOrder": 14,
-      "name": "Marauder's Map T-Shirt"
+      "name": "Marauder's Map T-Shirt",
+      "sortOrder": 14
     },
     {
       "id": "cloth-custom-1795729503472-0",
@@ -5198,8 +5103,8 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "",
-      "sortOrder": 18,
-      "name": "Hagrid's Hut T-Shirt"
+      "name": "Hagrid's Hut T-Shirt",
+      "sortOrder": 18
     },
     {
       "id": "item-custom-1795729536922-0",
@@ -5207,10 +5112,10 @@
       "sectionId": "robes",
       "group": "Hagrid's Hut",
       "aisle": "",
-      "sortOrder": 21,
       "name": "Beaded Buckbeak",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 21
     },
     {
       "id": "item-custom-1795729689604-0",
@@ -5218,10 +5123,10 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "",
-      "sortOrder": 37,
       "name": "Hedwig Ankle Socks M/L",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 37
     },
     {
       "id": "item-custom-1795729689604-1",
@@ -5229,10 +5134,10 @@
       "sectionId": "robes",
       "group": "H and R",
       "aisle": "",
-      "sortOrder": 38,
       "name": "Hedwig Ankle Socks S/M",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 38
     },
     {
       "id": "item-custom-1795730154967-0",
@@ -5240,10 +5145,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "",
-      "sortOrder": 76,
       "name": "Raven Mascot",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 76
     },
     {
       "id": "item-custom-1795730154967-1",
@@ -5251,10 +5156,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "",
-      "sortOrder": 71,
       "name": "Gryff Mascot",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 71
     },
     {
       "id": "item-custom-1795730154967-2",
@@ -5262,10 +5167,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "",
-      "sortOrder": 74,
       "name": "Sly Mascot",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 74
     },
     {
       "id": "item-custom-1795730154967-3",
@@ -5273,7 +5178,7 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "",
-      "name": "Muff Mascot",
+      "name": "Huff Mascot",
       "innerQty": 0,
       "boxQty": 0
     },
@@ -5283,98 +5188,10 @@
       "sectionId": "toys",
       "group": "Plush",
       "aisle": "",
-      "sortOrder": 68,
-      "name": "Huff Mascot",
+      "name": "Mascot",
       "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-1",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Huff Metal Crest Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-5",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 46,
-      "name": "Huff Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-9",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Huff Metal Pen",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-13",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 50,
-      "name": "Huff Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-17",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 52,
-      "name": "Huff Wax Seal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-21",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 49,
-      "name": "Huff Noble Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730626684-25",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 51,
-      "name": "Huff Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795730793534-3",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 45,
-      "name": "Huff Crest Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 68
     },
     {
       "id": "item-custom-1795730918095-0",
@@ -5412,10 +5229,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 32,
       "name": "Chocolate Frog Mystery Pin",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 32
     },
     {
       "id": "item-custom-1795731558183-0",
@@ -5423,10 +5240,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 31,
       "name": "Chocolate Frog Mug and Saucer",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 31
     },
     {
       "id": "item-custom-1795731668985-0",
@@ -5434,10 +5251,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 17,
       "name": "Sour Apple Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 17
     },
     {
       "id": "item-custom-1795731668985-1",
@@ -5445,10 +5262,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 18,
       "name": "Apple and Blackberry  Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 18
     },
     {
       "id": "item-custom-1795731668985-2",
@@ -5456,10 +5273,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 19,
       "name": "Strawberry Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 19
     },
     {
       "id": "item-custom-1795731668985-3",
@@ -5467,10 +5284,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 21,
       "name": "Apple Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 21
     },
     {
       "id": "item-custom-1795731668985-4",
@@ -5478,10 +5295,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 20,
       "name": "Raspberry Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 20
     },
     {
       "id": "item-custom-1795731668985-5",
@@ -5489,10 +5306,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 23,
       "name": "Cherry Cola Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 23
     },
     {
       "id": "item-custom-1795731668985-6",
@@ -5500,10 +5317,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 22,
       "name": "Sour Cherry Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 22
     },
     {
       "id": "item-custom-1795731668985-7",
@@ -5511,10 +5328,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 26,
       "name": "Peach Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 26
     },
     {
       "id": "item-custom-1795731668985-8",
@@ -5522,10 +5339,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 24,
       "name": "Cola Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 24
     },
     {
       "id": "item-custom-1795731668985-9",
@@ -5533,10 +5350,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 25,
       "name": "Black Cherry Lollipop",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 25
     },
     {
       "id": "item-custom-1795731737456-0",
@@ -5544,10 +5361,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 29,
       "name": "Bertie Bott's Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 29
     },
     {
       "id": "item-custom-1795731850077-0",
@@ -5555,10 +5372,10 @@
       "sectionId": "honeydukes",
       "group": "General",
       "aisle": "",
-      "sortOrder": 40,
       "name": "Butterbeer Soft Toy",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 40
     },
     {
       "id": "item-custom-1795731944426-0",
@@ -5566,10 +5383,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 42,
       "name": "4-Pack Tea",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 42
     },
     {
       "id": "item-custom-1795731944426-1",
@@ -5577,10 +5394,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 43,
       "name": "Rave Tea",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 43
     },
     {
       "id": "item-custom-1795731944426-2",
@@ -5588,10 +5405,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 44,
-      "name": "Huff Tea",
+      "name": "Tea",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 44
     },
     {
       "id": "item-custom-1795731944426-3",
@@ -5599,10 +5416,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 45,
       "name": "Gryf Tea",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 45
     },
     {
       "id": "item-custom-1795731944426-4",
@@ -5610,10 +5427,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 46,
       "name": "Sly Tea",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 46
     },
     {
       "id": "item-custom-1795731944426-5",
@@ -5621,10 +5438,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 47,
       "name": "Hot Chocolate",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 47
     },
     {
       "id": "item-custom-1795731944426-6",
@@ -5632,10 +5449,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 48,
       "name": "Hogwarts Tea",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 48
     },
     {
       "id": "item-custom-1795731944426-7",
@@ -5643,10 +5460,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 49,
       "name": "Gryff Choc",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 49
     },
     {
       "id": "item-custom-1795731944427-8",
@@ -5654,10 +5471,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 50,
-      "name": "Huff Choc",
+      "name": "Choc",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 50
     },
     {
       "id": "item-custom-1795731944427-9",
@@ -5665,10 +5482,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 51,
       "name": "Rave Choc",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 51
     },
     {
       "id": "item-custom-1795731944427-10",
@@ -5676,10 +5493,10 @@
       "sectionId": "honeydukes",
       "group": "Hot Drinks",
       "aisle": "",
-      "sortOrder": 52,
       "name": "Sly Choc",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 52
     },
     {
       "id": "cloth-1795731944428",
@@ -6509,8 +6326,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 200,
-      "name": "Embroidery Print T-Shirt"
+      "name": "Embroidery Print T-Shirt",
+      "sortOrder": 200
     },
     {
       "id": "cloth-clone-1795813897279-G-1-967",
@@ -6519,8 +6336,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 201,
-      "name": "Sherpa Hoodie"
+      "name": "Sherpa Hoodie",
+      "sortOrder": 201
     },
     {
       "id": "cloth-clone-1795813897279-G-2-mlv",
@@ -6529,8 +6346,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 203,
-      "name": "Quidditch Jumper"
+      "name": "Quidditch Jumper",
+      "sortOrder": 203
     },
     {
       "id": "cloth-clone-1795813897279-G-3-3tg",
@@ -6539,8 +6356,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 204,
-      "name": "MM25 Hoodie"
+      "name": "MM25 Hoodie",
+      "sortOrder": 204
     },
     {
       "id": "cloth-clone-1795813897279-G-4-2lm",
@@ -6549,8 +6366,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 205,
-      "name": "MM25 Spirit Jersey"
+      "name": "MM25 Spirit Jersey",
+      "sortOrder": 205
     },
     {
       "id": "cloth-clone-1795813897279-G-5-2gp",
@@ -6559,8 +6376,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 206,
-      "name": "MM25 T-Shirt"
+      "name": "MM25 T-Shirt",
+      "sortOrder": 206
     },
     {
       "id": "item-clone-1795813897279-G-6-b7l",
@@ -6568,10 +6385,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Knitwear",
-      "sortOrder": 207,
       "name": "Authentic Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 207
     },
     {
       "id": "item-clone-1795813897279-G-7-7py",
@@ -6579,10 +6396,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 208,
       "name": "Bow Clip",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 208
     },
     {
       "id": "item-clone-1795813897279-G-8-yxk",
@@ -6590,10 +6407,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 209,
       "name": "3-Pack Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 209
     },
     {
       "id": "item-clone-1795813897279-G-9-x2v",
@@ -6601,10 +6418,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 210,
       "name": "3-Pack Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 210
     },
     {
       "id": "item-clone-1795813897279-G-10-p55",
@@ -6612,10 +6429,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Plush",
-      "sortOrder": 211,
       "name": "Bear Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 211
     },
     {
       "id": "item-clone-1795813897279-G-11-5ai",
@@ -6623,10 +6440,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 212,
       "name": "Compact Mirror",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 212
     },
     {
       "id": "item-clone-1795813897279-G-12-mlo",
@@ -6634,10 +6451,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 213,
       "name": "Cosmetics Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 213
     },
     {
       "id": "item-clone-1795813897279-G-13-z11",
@@ -6645,10 +6462,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 214,
       "name": "House Baseball Cap",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 214
     },
     {
       "id": "item-clone-1795813897279-G-14-prt",
@@ -6656,10 +6473,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 215,
       "name": "House Tie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 215
     },
     {
       "id": "item-clone-1795813897279-G-15-s12",
@@ -6667,10 +6484,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Knitwear",
-      "sortOrder": 216,
       "name": "Knitted Crest Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 216
     },
     {
       "id": "item-clone-1795813897279-G-16-rt3",
@@ -6678,10 +6495,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Knitwear",
-      "sortOrder": 217,
       "name": "Knitted Hat",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 217
     },
     {
       "id": "item-clone-1795813897279-G-17-kr3",
@@ -6689,10 +6506,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Knitwear",
-      "sortOrder": 218,
       "name": "Knitted Mitten Capped Gloves",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 218
     },
     {
       "id": "item-clone-1795813897279-G-18-a4y",
@@ -6700,10 +6517,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 220,
       "name": "Nail File Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 220
     },
     {
       "id": "item-clone-1795813897279-G-19-vf0",
@@ -6711,10 +6528,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Drinkware",
-      "sortOrder": 221,
       "name": "Patch Backpack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 221
     },
     {
       "id": "item-clone-1795813897279-G-20-rqi",
@@ -6722,10 +6539,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Drinkware",
-      "sortOrder": 222,
       "name": "PS Mug",
       "innerQty": 6,
-      "boxQty": 24
+      "boxQty": 24,
+      "sortOrder": 222
     },
     {
       "id": "item-clone-1795813897279-G-21-x1g",
@@ -6733,10 +6550,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 223,
       "name": "Scrunchie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 223
     },
     {
       "id": "item-clone-1795813897279-G-22-vje",
@@ -6744,10 +6561,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 224,
       "name": "Striped Headband",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 224
     },
     {
       "id": "item-clone-1795813897279-G-23-k10",
@@ -6755,10 +6572,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Drinkware",
-      "sortOrder": 225,
       "name": "MM25 Glass Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 225
     },
     {
       "id": "item-clone-1795813897279-G-24-i5v",
@@ -6766,10 +6583,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 226,
       "name": "MM25 Magnet",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 226
     },
     {
       "id": "item-clone-1795813897279-G-25-uhb",
@@ -6777,10 +6594,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 227,
       "name": "MM25 Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 227
     },
     {
       "id": "item-clone-1795813897279-G-26-6ye",
@@ -6788,10 +6605,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Accessories",
-      "sortOrder": 228,
       "name": "MM25 Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 228
     },
     {
       "id": "item-clone-1795813897279-G-27-bz4",
@@ -6799,10 +6616,10 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "Drinkware",
-      "sortOrder": 229,
       "name": "MM25 Tumbler",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 229
     },
     {
       "id": "cloth-clone-1795813897279-G-28-bqd",
@@ -6811,8 +6628,8 @@
       "sectionId": "qudditch",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 230,
-      "name": "Rugby Top"
+      "name": "Rugby Top",
+      "sortOrder": 230
     },
     {
       "id": "cloth-clone-1795813897279-R-0-vwq",
@@ -6821,8 +6638,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 200,
-      "name": "Embroidery Print T-Shirt"
+      "name": "Embroidery Print T-Shirt",
+      "sortOrder": 200
     },
     {
       "id": "cloth-clone-1795813897279-R-1-rcv",
@@ -6831,8 +6648,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 201,
-      "name": "Sherpa Hoodie"
+      "name": "Sherpa Hoodie",
+      "sortOrder": 201
     },
     {
       "id": "cloth-clone-1795813897279-R-2-u0c",
@@ -6841,8 +6658,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 203,
-      "name": "Quidditch Jumper"
+      "name": "Quidditch Jumper",
+      "sortOrder": 203
     },
     {
       "id": "cloth-clone-1795813897279-R-3-jm8",
@@ -6851,8 +6668,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 204,
-      "name": "MM25 Hoodie"
+      "name": "MM25 Hoodie",
+      "sortOrder": 204
     },
     {
       "id": "cloth-clone-1795813897279-R-4-crh",
@@ -6861,8 +6678,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 205,
-      "name": "MM25 Spirit Jersey"
+      "name": "MM25 Spirit Jersey",
+      "sortOrder": 205
     },
     {
       "id": "cloth-clone-1795813897279-R-5-xdt",
@@ -6871,8 +6688,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 206,
-      "name": "MM25 T-Shirt"
+      "name": "MM25 T-Shirt",
+      "sortOrder": 206
     },
     {
       "id": "item-clone-1795813897279-R-6-16b",
@@ -6880,10 +6697,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Knitwear",
-      "sortOrder": 207,
       "name": "Authentic Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 207
     },
     {
       "id": "item-clone-1795813897279-R-7-pl9",
@@ -6891,10 +6708,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 208,
       "name": "Bow Clip",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 208
     },
     {
       "id": "item-clone-1795813897279-R-8-6cc",
@@ -6902,10 +6719,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 209,
       "name": "3-Pack Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 209
     },
     {
       "id": "item-clone-1795813897279-R-9-fyh",
@@ -6913,10 +6730,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 210,
       "name": "3-Pack Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 210
     },
     {
       "id": "item-clone-1795813897279-R-10-e7p",
@@ -6924,10 +6741,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Plush",
-      "sortOrder": 211,
       "name": "Bear Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 211
     },
     {
       "id": "item-clone-1795813897279-R-11-4dv",
@@ -6935,10 +6752,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 212,
       "name": "Compact Mirror",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 212
     },
     {
       "id": "item-clone-1795813897279-R-12-12c",
@@ -6946,10 +6763,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 213,
       "name": "Cosmetics Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 213
     },
     {
       "id": "item-clone-1795813897279-R-13-q34",
@@ -6957,10 +6774,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 214,
       "name": "House Baseball Cap",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 214
     },
     {
       "id": "item-clone-1795813897279-R-14-we5",
@@ -6968,10 +6785,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 215,
       "name": "House Tie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 215
     },
     {
       "id": "item-clone-1795813897279-R-15-598",
@@ -6979,10 +6796,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Knitwear",
-      "sortOrder": 216,
       "name": "Knitted Crest Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 216
     },
     {
       "id": "item-clone-1795813897279-R-16-bej",
@@ -6990,10 +6807,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Knitwear",
-      "sortOrder": 217,
       "name": "Knitted Hat",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 217
     },
     {
       "id": "item-clone-1795813897279-R-17-95j",
@@ -7001,10 +6818,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Knitwear",
-      "sortOrder": 218,
       "name": "Knitted Mitten Capped Gloves",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 218
     },
     {
       "id": "item-clone-1795813897279-R-18-0in",
@@ -7012,10 +6829,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 220,
       "name": "Nail File Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 220
     },
     {
       "id": "item-clone-1795813897279-R-19-4m2",
@@ -7023,10 +6840,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Drinkware",
-      "sortOrder": 221,
       "name": "Patch Backpack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 221
     },
     {
       "id": "item-clone-1795813897279-R-20-crf",
@@ -7034,10 +6851,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Drinkware",
-      "sortOrder": 222,
       "name": "PS Mug",
       "innerQty": 6,
-      "boxQty": 24
+      "boxQty": 24,
+      "sortOrder": 222
     },
     {
       "id": "item-clone-1795813897279-R-21-yff",
@@ -7045,10 +6862,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 223,
       "name": "Scrunchie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 223
     },
     {
       "id": "item-clone-1795813897279-R-22-s5r",
@@ -7056,10 +6873,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 224,
       "name": "Striped Headband",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 224
     },
     {
       "id": "item-clone-1795813897279-R-23-i5y",
@@ -7067,10 +6884,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Drinkware",
-      "sortOrder": 225,
       "name": "MM25 Glass Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 225
     },
     {
       "id": "item-clone-1795813897279-R-24-8os",
@@ -7078,10 +6895,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 226,
       "name": "MM25 Magnet",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 226
     },
     {
       "id": "item-clone-1795813897279-R-25-s69",
@@ -7089,10 +6906,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 227,
       "name": "MM25 Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 227
     },
     {
       "id": "item-clone-1795813897279-R-26-dt3",
@@ -7100,10 +6917,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Accessories",
-      "sortOrder": 228,
       "name": "MM25 Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 228
     },
     {
       "id": "item-clone-1795813897279-R-27-593",
@@ -7111,10 +6928,10 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "Drinkware",
-      "sortOrder": 229,
       "name": "MM25 Tumbler",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 229
     },
     {
       "id": "cloth-clone-1795813897279-R-28-rtk",
@@ -7123,8 +6940,8 @@
       "sectionId": "qudditch",
       "group": "Ravenclaw",
       "aisle": "",
-      "sortOrder": 230,
-      "name": "Rugby Top"
+      "name": "Rugby Top",
+      "sortOrder": 230
     },
     {
       "id": "cloth-clone-1795813897279-H-0-rh9",
@@ -7133,8 +6950,8 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 200,
-      "name": "Embroidery Print T-Shirt"
+      "name": "Embroidery Print T-Shirt",
+      "sortOrder": 200
     },
     {
       "id": "cloth-clone-1795813897279-H-1-kk8",
@@ -7143,8 +6960,8 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 201,
-      "name": "Sherpa Hoodie"
+      "name": "Sherpa Hoodie",
+      "sortOrder": 201
     },
     {
       "id": "cloth-clone-1795813897279-H-2-5wt",
@@ -7153,8 +6970,8 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 203,
-      "name": "Quidditch Jumper"
+      "name": "Quidditch Jumper",
+      "sortOrder": 203
     },
     {
       "id": "cloth-clone-1795813897279-H-3-qs0",
@@ -7163,8 +6980,8 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 204,
-      "name": "MM25 Hoodie"
+      "name": "MM25 Hoodie",
+      "sortOrder": 204
     },
     {
       "id": "cloth-clone-1795813897279-H-4-xyb",
@@ -7173,8 +6990,8 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 205,
-      "name": "MM25 Spirit Jersey"
+      "name": "MM25 Spirit Jersey",
+      "sortOrder": 205
     },
     {
       "id": "cloth-clone-1795813897279-H-5-2pb",
@@ -7183,8 +7000,8 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 206,
-      "name": "MM25 T-Shirt"
+      "name": "MM25 T-Shirt",
+      "sortOrder": 206
     },
     {
       "id": "item-clone-1795813897279-H-6-9m1",
@@ -7192,10 +7009,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Knitwear",
-      "sortOrder": 207,
       "name": "Authentic Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 207
     },
     {
       "id": "item-clone-1795813897279-H-7-gtk",
@@ -7203,10 +7020,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 208,
       "name": "Bow Clip",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 208
     },
     {
       "id": "item-clone-1795813897279-H-8-nlv",
@@ -7214,10 +7031,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 209,
       "name": "3-Pack Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 209
     },
     {
       "id": "item-clone-1795813897279-H-9-yfg",
@@ -7225,10 +7042,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 210,
       "name": "3-Pack Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 210
     },
     {
       "id": "item-clone-1795813897279-H-10-oaz",
@@ -7236,10 +7053,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Plush",
-      "sortOrder": 211,
       "name": "Bear Plush",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 211
     },
     {
       "id": "item-clone-1795813897279-H-11-amv",
@@ -7247,10 +7064,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 212,
       "name": "Compact Mirror",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 212
     },
     {
       "id": "item-clone-1795813897279-H-12-lqe",
@@ -7258,10 +7075,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 213,
       "name": "Cosmetics Bag",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 213
     },
     {
       "id": "item-clone-1795813897279-H-13-uox",
@@ -7269,10 +7086,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 214,
       "name": "House Baseball Cap",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 214
     },
     {
       "id": "item-clone-1795813897279-H-14-7at",
@@ -7280,10 +7097,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 215,
       "name": "House Tie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 215
     },
     {
       "id": "item-clone-1795813897279-H-15-qjt",
@@ -7291,10 +7108,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Knitwear",
-      "sortOrder": 216,
       "name": "Knitted Crest Scarf",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 216
     },
     {
       "id": "item-clone-1795813897279-H-16-z4p",
@@ -7302,10 +7119,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Knitwear",
-      "sortOrder": 217,
       "name": "Knitted Hat",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 217
     },
     {
       "id": "item-clone-1795813897279-H-17-6mj",
@@ -7313,10 +7130,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Knitwear",
-      "sortOrder": 218,
       "name": "Knitted Mitten Capped Gloves",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 218
     },
     {
       "id": "item-clone-1795813897279-H-18-mz9",
@@ -7324,10 +7141,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 220,
       "name": "Nail File Set",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 220
     },
     {
       "id": "item-clone-1795813897279-H-19-d77",
@@ -7335,10 +7152,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Drinkware",
-      "sortOrder": 221,
       "name": "Patch Backpack",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 221
     },
     {
       "id": "item-clone-1795813897279-H-20-ed0",
@@ -7346,10 +7163,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Drinkware",
-      "sortOrder": 222,
       "name": "PS Mug",
       "innerQty": 6,
-      "boxQty": 24
+      "boxQty": 24,
+      "sortOrder": 222
     },
     {
       "id": "item-clone-1795813897279-H-21-m0c",
@@ -7357,10 +7174,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 223,
       "name": "Scrunchie",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 223
     },
     {
       "id": "item-clone-1795813897279-H-22-qzn",
@@ -7368,10 +7185,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 224,
       "name": "Striped Headband",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 224
     },
     {
       "id": "item-clone-1795813897279-H-23-sz8",
@@ -7379,10 +7196,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Drinkware",
-      "sortOrder": 225,
       "name": "MM25 Glass Mug",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 225
     },
     {
       "id": "item-clone-1795813897279-H-24-gr0",
@@ -7390,10 +7207,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 226,
       "name": "MM25 Magnet",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 226
     },
     {
       "id": "item-clone-1795813897279-H-25-otc",
@@ -7401,10 +7218,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 227,
       "name": "MM25 Socks S/M",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 227
     },
     {
       "id": "item-clone-1795813897279-H-26-su8",
@@ -7412,10 +7229,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Accessories",
-      "sortOrder": 228,
       "name": "MM25 Socks M/L",
       "innerQty": 3,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 228
     },
     {
       "id": "item-clone-1795813897279-H-27-d9b",
@@ -7423,10 +7240,10 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "Drinkware",
-      "sortOrder": 229,
       "name": "MM25 Tumbler",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 229
     },
     {
       "id": "cloth-clone-1795813897279-H-28-z7k",
@@ -7435,602 +7252,96 @@
       "sectionId": "qudditch",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 230,
-      "name": "Rugby Top"
-    },
-    {
-      "id": "item-clone-1795814070800-G-0-6qe",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 8,
-      "name": "Attribute Pin",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-1-wde",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 9,
-      "name": "Crest Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-2-8ea",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 10,
-      "name": "Crest Medallion Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-3-11j",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 11,
-      "name": "House Crest Notebook",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-4-s9k",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 12,
-      "name": "House Points Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-5-44v",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 13,
-      "name": "House Traits Pin Badge",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-6-9b5",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 14,
-      "name": "Pen",
-      "innerQty": 0,
-      "boxQty": 0
+      "name": "Rugby Top",
+      "sortOrder": 230
     },
     {
       "id": "item-clone-1795814070800-G-7-570",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "Stationary/MinaLima",
-      "sortOrder": 15,
       "name": "Quill",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 4
     },
     {
       "id": "item-clone-1795814070800-G-8-gjd",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 16,
       "name": "Scarf Bookmark",
       "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-9-xyd",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 17,
-      "name": "Scarf Keyring",
-      "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
       "id": "item-clone-1795814070800-G-10-zb6",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 45,
-      "name": "Huff Crest Bookmark",
+      "name": "Crest Bookmark",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
       "id": "item-clone-1795814070800-G-11-18o",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 46,
-      "name": "Huff Embossed Journal",
+      "name": "Embossed Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
       "id": "item-clone-1795814070800-G-12-2bh",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 47,
-      "name": "Huff Metal Crest Journal",
+      "name": "Metal Crest Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
       "id": "item-clone-1795814070800-G-13-3x2",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 48,
-      "name": "Huff Metal Pen",
+      "name": "Metal Pen",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
       "id": "item-clone-1795814070800-G-14-kgg",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
+      "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 49,
-      "name": "Huff Noble Journal",
+      "name": "Noble Journal",
       "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-15-cpa",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "",
-      "sortOrder": 50,
-      "name": "Huff Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-G-16-jof",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "",
-      "sortOrder": 51,
-      "name": "Huff Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
       "id": "item-clone-1795814070800-G-17-t5o",
       "department": "hardlines",
       "sectionId": "scrib",
-      "group": "Gryffindor",
-      "aisle": "",
-      "sortOrder": 52,
-      "name": "Huff Wax Seal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-0-nhp",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 8,
-      "name": "Attribute Pin",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-1-dcv",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 9,
-      "name": "Crest Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-2-2j6",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 10,
-      "name": "Crest Medallion Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-3-lfw",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 11,
-      "name": "House Crest Notebook",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-4-nmc",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 12,
-      "name": "House Points Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-5-3hp",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 13,
-      "name": "House Traits Pin Badge",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-6-9io",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 14,
-      "name": "Pen",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-7-e71",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 15,
-      "name": "Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-8-fie",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 16,
-      "name": "Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-9-u15",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 17,
-      "name": "Scarf Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-10-i1x",
-      "department": "hardlines",
-      "sectionId": "scrib",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 45,
-      "name": "Huff Crest Bookmark",
+      "name": "Wax Seal",
       "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-11-zy8",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 46,
-      "name": "Huff Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-12-6tx",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Huff Metal Crest Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-13-rz3",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Huff Metal Pen",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-14-nej",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 49,
-      "name": "Huff Noble Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-15-ua4",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 50,
-      "name": "Huff Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-16-wwt",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 51,
-      "name": "Huff Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-S-17-g60",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 52,
-      "name": "Huff Wax Seal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-0-wad",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 8,
-      "name": "Attribute Pin",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-1-lji",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 9,
-      "name": "Crest Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-2-of5",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 10,
-      "name": "Crest Medallion Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-3-hrg",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 11,
-      "name": "House Crest Notebook",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-4-xr9",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 12,
-      "name": "House Points Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-5-q0k",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 13,
-      "name": "House Traits Pin Badge",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-6-i2k",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 14,
-      "name": "Pen",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-7-vcn",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Stationary/MinaLima",
-      "sortOrder": 15,
-      "name": "Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-8-li2",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 16,
-      "name": "Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-9-pc1",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "Keyrings/Pin Badges",
-      "sortOrder": 17,
-      "name": "Scarf Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-10-lox",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 45,
-      "name": "Huff Crest Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-11-t5x",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 46,
-      "name": "Huff Embossed Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-12-641",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Huff Metal Crest Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-13-c5w",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Huff Metal Pen",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-14-soz",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 49,
-      "name": "Huff Noble Journal",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-15-gbm",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 50,
-      "name": "Huff Quill",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-16-6fa",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 51,
-      "name": "Huff Scarf Bookmark",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814070800-R-17-v86",
-      "department": "hardlines",
-      "sectionId": "scrib",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 52,
-      "name": "Huff Wax Seal",
-      "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 6
     },
     {
       "id": "item-clone-1795814172352-G-0-ryb",
@@ -8094,8 +7405,8 @@
       "sectionId": "robes",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
+      "name": "Robe",
+      "sortOrder": 47
     },
     {
       "id": "cloth-clone-1795814172352-G-6-02w",
@@ -8104,8 +7415,8 @@
       "sectionId": "robes",
       "group": "Gryffindor",
       "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
+      "name": "Knitted School Cardigan",
+      "sortOrder": 48
     },
     {
       "id": "item-clone-1795814172352-G-7-wim",
@@ -8180,8 +7491,8 @@
       "sectionId": "robes",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
+      "name": "Robe",
+      "sortOrder": 47
     },
     {
       "id": "cloth-clone-1795814172352-S-6-w2e",
@@ -8190,8 +7501,8 @@
       "sectionId": "robes",
       "group": "Slytherin",
       "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
+      "name": "Knitted School Cardigan",
+      "sortOrder": 48
     },
     {
       "id": "item-clone-1795814172352-S-7-mog",
@@ -8266,8 +7577,8 @@
       "sectionId": "robes",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
+      "name": "Robe",
+      "sortOrder": 47
     },
     {
       "id": "cloth-clone-1795814172352-H-6-xqm",
@@ -8276,8 +7587,8 @@
       "sectionId": "robes",
       "group": "Hufflepuff",
       "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
+      "name": "Knitted School Cardigan",
+      "sortOrder": 48
     },
     {
       "id": "item-clone-1795814172352-H-7-yag",
@@ -8291,174 +7602,268 @@
       "boxQty": 0
     },
     {
-      "id": "cloth-1796392299169-robes-HBO-0",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "HBO",
-      "aisle": "",
-      "name": "HBO Robe"
-    },
-    {
-      "id": "cloth-1796392299169-robes-HBO-1",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "HBO",
-      "aisle": "",
-      "name": "HBO Cape"
-    },
-    {
-      "id": "item-1796392328359-robes-Gryffindor-0",
+      "id": "item-clone-1796507182948-G-0-i20",
       "department": "hardlines",
-      "sectionId": "robes",
+      "sectionId": "scrib",
       "group": "Gryffindor",
       "aisle": "",
-      "name": "HBO Scarf",
+      "name": "Metal Crest Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
-      "id": "item-1796392328359-robes-Gryffindor-1",
+      "id": "item-clone-1796507182948-G-1-3sk",
       "department": "hardlines",
-      "sectionId": "robes",
+      "sectionId": "scrib",
       "group": "Gryffindor",
       "aisle": "",
-      "name": "HBO Tie",
+      "name": "Embossed Journal",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
-      "id": "item-1796392328360-robes-Slytherin-0",
+      "id": "item-clone-1796507182948-G-2-miw",
       "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "",
-      "name": "HBO Scarf",
+      "sectionId": "scrib",
+      "group": "Gryffindor",
+      "aisle": "Keyrings/Pin Badges",
+      "name": "Scarf Bookmark",
       "innerQty": 0,
-      "boxQty": 0
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
-      "id": "item-1796392328360-robes-Slytherin-1",
+      "id": "item-clone-1796507182948-G-3-alw",
       "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "",
-      "name": "HBO Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1796392328360-robes-Ravenclaw-0",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "name": "HBO Scarf",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1796392328360-robes-Ravenclaw-1",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "name": "HBO Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1796392328360-robes-Hufflepuff-0",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "name": "HBO Scarf",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1796392328360-robes-Hufflepuff-1",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "name": "HBO Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "cloth-1796392361536-robes-Gryffindor-0",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
+      "sectionId": "scrib",
       "group": "Gryffindor",
       "aisle": "",
-      "name": "HBO Quidditch Sweater"
+      "name": "Metal Pen",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 3
     },
     {
-      "id": "cloth-1796392361536-robes-Gryffindor-1",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
+      "id": "item-clone-1796507182948-G-4-esf",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Gryffindor",
+      "aisle": "Stationary/MinaLima",
+      "name": "Quill",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 4
+    },
+    {
+      "id": "item-clone-1796507182948-G-5-28k",
+      "department": "hardlines",
+      "sectionId": "scrib",
       "group": "Gryffindor",
       "aisle": "",
-      "name": "HBO Knitted Cardigan"
+      "name": "Noble Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 5
     },
     {
-      "id": "cloth-1796392361536-robes-Slytherin-0",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Slytherin",
+      "id": "item-clone-1796507182948-G-6-9es",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Gryffindor",
       "aisle": "",
-      "name": "HBO Quidditch Sweater"
+      "name": "Wax Seal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 6
     },
     {
-      "id": "cloth-1796392361536-robes-Slytherin-1",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Slytherin",
+      "id": "item-clone-1796507182948-G-7-y4c",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Gryffindor",
       "aisle": "",
-      "name": "HBO Knitted Cardigan"
+      "name": "Crest Bookmark",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 7
     },
     {
-      "id": "cloth-1796392361536-robes-Ravenclaw-0",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
+      "id": "item-clone-1796507182949-R-0-1f8",
+      "department": "hardlines",
+      "sectionId": "scrib",
       "group": "Ravenclaw",
       "aisle": "",
-      "name": "HBO Quidditch Sweater"
+      "name": "Metal Crest Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 0
     },
     {
-      "id": "cloth-1796392361536-robes-Ravenclaw-1",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
+      "id": "item-clone-1796507182949-R-1-qhz",
+      "department": "hardlines",
+      "sectionId": "scrib",
       "group": "Ravenclaw",
       "aisle": "",
-      "name": "HBO Knitted Cardigan"
+      "name": "Embossed Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 1
     },
     {
-      "id": "cloth-1796392361536-robes-Hufflepuff-0",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "name": "HBO Quidditch Sweater"
+      "id": "item-clone-1796507182949-R-2-1y0",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Ravenclaw",
+      "aisle": "Keyrings/Pin Badges",
+      "name": "Scarf Bookmark",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 2
     },
     {
-      "id": "cloth-1796392361536-robes-Hufflepuff-1",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
+      "id": "item-clone-1796507182949-R-3-6pj",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Ravenclaw",
+      "aisle": "",
+      "name": "Metal Pen",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 3
+    },
+    {
+      "id": "item-clone-1796507182949-R-4-msy",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Ravenclaw",
+      "aisle": "Stationary/MinaLima",
+      "name": "Quill",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 4
+    },
+    {
+      "id": "item-clone-1796507182949-R-5-lt3",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Ravenclaw",
+      "aisle": "",
+      "name": "Noble Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 5
+    },
+    {
+      "id": "item-clone-1796507182949-R-6-abj",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Ravenclaw",
+      "aisle": "",
+      "name": "Wax Seal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 6
+    },
+    {
+      "id": "item-clone-1796507182949-R-7-28l",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Ravenclaw",
+      "aisle": "",
+      "name": "Crest Bookmark",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 7
+    },
+    {
+      "id": "item-clone-1796507182949-H-0-2qh",
+      "department": "hardlines",
+      "sectionId": "scrib",
       "group": "Hufflepuff",
       "aisle": "",
-      "name": "HBO Knitted Cardigan"
+      "name": "Metal Crest Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 0
+    },
+    {
+      "id": "item-clone-1796507182949-H-1-03k",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "",
+      "name": "Embossed Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 1
+    },
+    {
+      "id": "item-clone-1796507182949-H-2-abs",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "Keyrings/Pin Badges",
+      "name": "Scarf Bookmark",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 2
+    },
+    {
+      "id": "item-clone-1796507182949-H-3-90j",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "",
+      "name": "Metal Pen",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 3
+    },
+    {
+      "id": "item-clone-1796507182949-H-4-ylq",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "Stationary/MinaLima",
+      "name": "Quill",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 4
+    },
+    {
+      "id": "item-clone-1796507182949-H-5-wr3",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "",
+      "name": "Noble Journal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 5
+    },
+    {
+      "id": "item-clone-1796507182949-H-6-jlu",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "",
+      "name": "Wax Seal",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 6
+    },
+    {
+      "id": "item-clone-1796507182949-H-7-b4t",
+      "department": "hardlines",
+      "sectionId": "scrib",
+      "group": "Hufflepuff",
+      "aisle": "",
+      "name": "Crest Bookmark",
+      "innerQty": 0,
+      "boxQty": 0,
+      "sortOrder": 7
     }
   ]
 }
