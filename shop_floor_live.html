@@ -188,6 +188,10 @@
             <h3 id="empty-state-title" class="text-base font-bold text-slate-200">No matching items</h3>
             <p id="empty-state-desc" class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">Add quantities in Step 1 or paste a Teams list to push to the warehouse screen.</p>
         </div>
+
+        <footer class="mt-8 pb-4 text-center text-[11px] font-semibold text-slate-500">
+            &copy; Andy Green 2026
+        </footer>
     </main>
 
     <!-- Sticky Bottom Action Bar -->
@@ -245,7 +249,7 @@
                     <p class="text-[11px] text-slate-400 mt-1">Matches the Room Code on <code class="text-sky-300">warehouse_board.html</code>.</p>
                 </div>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input id="live-room-replace-cb" type="checkbox" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-sky-500">
+                    <input type="checkbox" id="live-room-replace-cb" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-sky-500">
                     <span class="text-xs text-slate-300">Replace existing queue on warehouse screen when sending</span>
                 </label>
                 <div class="flex justify-end gap-2">
@@ -356,7 +360,7 @@
                         <option value="adult">Adult (XS – XXL)</option>
                         <option value="robes">Robes (XXXXS – XXL)</option>
                         <option value="kids">Kids (3-4Y – 13-14Y)</option>
-                        <option value="baby">Baby (0-3M – 18-24M)</option>
+                        <option value="baby">Baby (0-3M, 3-6M, 6-9M)</option>
                     </select>
                 </div>
                 <div>
@@ -418,7 +422,7 @@
             adult: { keys: ['xs', 's', 'm', 'l', 'xl', 'xxl'], labels: { xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: 'XXL' } },
             robes: { keys: ['xxxxs', 'xxxs', 'xxs', 'xs', 's', 'm', 'l', 'xl', 'xxl'], labels: { xxxxs: 'XXXXS', xxxs: 'XXXS', xxs: 'XXS', xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: 'XXL' } },
             kids: { keys: ['3-4y', '5-6y', '7-8y', '9-10y', '11-12y', '13-14y'], labels: { '3-4y': '3-4Y', '5-6y': '5-6Y', '7-8y': '7-8Y', '9-10y': '9-10Y', '11-12y': '11-12Y', '13-14y': '13-14Y' } },
-            baby: { keys: ['0-3m', '3-6m', '6-12m', '12-18m', '18-24m'], labels: { '0-3m': '0-3M', '3-6m': '3-6M', '6-12m': '6-12M', '12-18m': '12-18M', '18-24m': '18-24M' } }
+            baby: { keys: ['0-3m', '3-6m', '6-9m'], labels: { '0-3m': '0-3M', '3-6m': '3-6M', '6-9m': '6-9M' } }
         };
 
         const STORE_SECTIONS = [
@@ -499,7 +503,7 @@
         function inferSizeTypeFromText(text) {
             const t = String(text || '').toLowerCase();
             if (/\b(robes?|xxxxs|xxxs|xxs)\b/.test(t)) return 'robes';
-            if (/\b(baby|infant|newborn|bodysuit|romper|sleepsuit|0-3|3-6|6-12|12-18|18-24)\b/.test(t)) return 'baby';
+            if (/\b(baby|infant|newborn|bodysuit|romper|sleepsuit|0-3|3-6|6-9)\b/.test(t)) return 'baby';
             if (/\b(kids?|child|children|youth|junior|3-4|5-6|7-8|9-10|11-12|13-14)\b/.test(t)) return 'kids';
             return 'adult';
         }
@@ -1287,7 +1291,7 @@
                                         </div>
                                         ${totalGarmentQty > 0 ? `<span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[11px] font-extrabold tabular-nums shrink-0">${totalGarmentQty} total</span>` : ''}
                                     </div>
-                                    <div class="grid ${keys.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6'} gap-1.5">
+                                    <div class="grid ${keys.length === 3 ? 'grid-cols-3' : (keys.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6')} gap-1.5">
                                         ${sizeSteppersHtml}
                                     </div>
                                 </div>
@@ -1564,7 +1568,7 @@
                 const inlineNote = extractedNotes.join('; ');
 
                 // Check clothing sizes
-                const sizeTokenPattern = '(?:xxxxs|xxxs|xxs|xs|s|m|l|xl|xxl|3-4y|5-6y|7-8y|9-10y|11-12y|13-14y|0-3m|3-6m|6-12m|12-18m|18-24m)';
+                const sizeTokenPattern = '(?:xxxxs|xxxs|xxs|xs|s|m|l|xl|xxl|3-4y|5-6y|7-8y|9-10y|11-12y|13-14y|0-3m|3-6m|6-9m)';
                 const sizeRegex = new RegExp(`(?:x\\s*)?(\\d+)\\s*(${sizeTokenPattern})(?!\\s*\\/)\\b`, 'gi');
                 const sizeMatches = /\bsocks?\b/i.test(lineWithoutNotes) ? [] : [...lineWithoutNotes.matchAll(sizeRegex)];
                 if (sizeMatches.length > 0) {

@@ -189,6 +189,10 @@
                 </div>
             </div>
         </div>
+
+        <footer class="shrink-0 pt-2 text-center text-[11px] font-semibold text-slate-600">
+            &copy; Andy Green 2026
+        </footer>
     </main>
 
     <!-- Modal: Shop Floor Live App QR Code -->
@@ -1024,22 +1028,128 @@
 
             document.getElementById('load-demo-btn').addEventListener('click', () => {
                 const nowId = `demo-${Date.now()}`;
+                const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+                const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+                const demoPool = [
+                    () => {
+                        const qty = randInt(1, 6);
+                        return { floor: 'RG', zoneLabel: 'Gringotts', name: 'LDN Funko', qtyLabel: `x${qty}`, secondaryQty: '', dept: 'hardlines', note: Math.random() < 0.6 ? 'Empty peg' : '' };
+                    },
+                    () => {
+                        const boxes = randInt(1, 2);
+                        const loose = randInt(0, 8);
+                        const total = boxes * 12 + loose;
+                        return {
+                            floor: 'RG',
+                            zoneLabel: 'Diagon Alley',
+                            name: 'Diagon Alley Christmas Snow Globe',
+                            qtyLabel: loose > 0 ? `${boxes} ${boxes === 1 ? 'Box' : 'Boxes'} + x${loose}` : `${boxes} ${boxes === 1 ? 'Box' : 'Boxes'}`,
+                            secondaryQty: `${total} units total`,
+                            dept: 'hardlines',
+                            note: Math.random() < 0.5 ? 'For display table' : ''
+                        };
+                    },
+                    () => {
+                        const inners = randInt(1, 3);
+                        return {
+                            floor: 'First Floor',
+                            zoneLabel: 'Qudditch',
+                            name: `${pickRandom(['Slytherin', 'Gryffindor', 'Ravenclaw', 'Hufflepuff'])} PS Mug`,
+                            qtyLabel: `${inners} ${inners === 1 ? 'Inner' : 'Inners'}`,
+                            secondaryQty: `${inners * 6} units total`,
+                            dept: 'hardlines'
+                        };
+                    },
+                    () => {
+                        const boxes = randInt(1, 2);
+                        return {
+                            floor: 'RG',
+                            zoneLabel: 'Honeydukes',
+                            name: 'Chocolate Frog',
+                            qtyLabel: `${boxes} ${boxes === 1 ? 'Box' : 'Boxes'}`,
+                            secondaryQty: `${boxes * 24} units total`,
+                            dept: 'hardlines'
+                        };
+                    },
+                    () => {
+                        const allSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+                        const chosen = allSizes.filter(() => Math.random() < 0.55);
+                        if (chosen.length === 0) chosen.push('M', 'L');
+                        const sizesBreakdown = chosen.map(sz => ({ size: sz, qty: randInt(1, 5) }));
+                        const total = sizesBreakdown.reduce((s, x) => s + x.qty, 0);
+                        return {
+                            floor: 'First Floor',
+                            zoneLabel: 'Qudditch',
+                            name: `${pickRandom(['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'])} Sherpa Hoodie`,
+                            sizesBreakdown,
+                            qtyLabel: sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', '),
+                            secondaryQty: `${total} garment${total === 1 ? '' : 's'} total`,
+                            dept: 'clothing'
+                        };
+                    },
+                    () => {
+                        const qty = randInt(1, 5);
+                        return { floor: 'First Floor', zoneLabel: 'Toys', name: 'Dobby the Free Elf LEGO®', qtyLabel: `x${qty}`, secondaryQty: '', dept: 'hardlines' };
+                    },
+                    () => {
+                        const packs = randInt(1, 2);
+                        const loose = randInt(0, 4);
+                        const total = packs * 6 + loose;
+                        return {
+                            floor: 'RG',
+                            zoneLabel: 'Gringotts',
+                            name: 'Gringotts Coin Set',
+                            qtyLabel: loose > 0 ? `${packs} ${packs === 1 ? 'Pack' : 'Packs'} + x${loose}` : `${packs} ${packs === 1 ? 'Pack' : 'Packs'}`,
+                            secondaryQty: `${total} units total`,
+                            dept: 'hardlines'
+                        };
+                    },
+                    () => {
+                        const allSizes = ['XS', 'S', 'M', 'L', 'XL'];
+                        const chosen = allSizes.filter(() => Math.random() < 0.6);
+                        if (chosen.length === 0) chosen.push('S', 'M');
+                        const sizesBreakdown = chosen.map(sz => ({ size: sz, qty: randInt(1, 4) }));
+                        const total = sizesBreakdown.reduce((s, x) => s + x.qty, 0);
+                        return {
+                            floor: 'First Floor',
+                            zoneLabel: 'Robes',
+                            name: `${pickRandom(['Ravenclaw', 'Gryffindor', 'Slytherin', 'Hufflepuff'])} HBO Quidditch Sweater`,
+                            sizesBreakdown,
+                            qtyLabel: sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', '),
+                            secondaryQty: `${total} garment${total === 1 ? '' : 's'} total`,
+                            dept: 'clothing'
+                        };
+                    }
+                ];
+
+                // Shuffle pool and pick a random subset (5 to 8 items), ensuring at least 1 clothing & 1 urgent item
+                const shuffled = demoPool
+                    .map(fn => ({ fn, sort: Math.random() }))
+                    .sort((a, b) => a.sort - b.sort)
+                    .map(x => x.fn());
+
+                const count = randInt(5, shuffled.length);
+                const selected = shuffled.slice(0, count);
+                if (!selected.some(it => it.dept === 'clothing')) {
+                    const clothingExample = demoPool[4]();
+                    selected[selected.length - 1] = clothingExample;
+                }
+
+                const urgentIdx = randInt(0, selected.length - 1);
+                const randomizedItems = selected.map((it, idx) => ({
+                    ...it,
+                    uid: `${nowId}-${idx + 1}`,
+                    urgent: idx === urgentIdx || Math.random() < 0.15
+                }));
+
                 ingestWavePayload({
                     waveId: nowId,
                     sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                     replaceBoard: true,
-                    items: [
-                        { uid: `${nowId}-1`, floor: 'RG', zoneLabel: 'Ollivanders', name: 'Elder Wand Interactive', qtyLabel: 'x2', secondaryQty: '', dept: 'hardlines', urgent: true, note: 'Empty peg' },
-                        { uid: `${nowId}-2`, floor: 'RG', zoneLabel: 'Diagon Alley', name: 'Diagon Alley Christmas Snow Globe', qtyLabel: '1 Box + x4', secondaryQty: '16 units total', dept: 'hardlines', note: 'For display table' },
-                        { uid: `${nowId}-3`, floor: 'First Floor', zoneLabel: 'Qudditch', name: 'Slytherin PS Mug', qtyLabel: '2 Inners', secondaryQty: '12 units total', dept: 'hardlines' },
-                        { uid: `${nowId}-4`, floor: 'RG', zoneLabel: 'Honeydukes', name: 'Chocolate Frog', qtyLabel: '1 Box', secondaryQty: '24 units total', dept: 'hardlines' },
-                        { uid: `${nowId}-5`, floor: 'First Floor', zoneLabel: 'Qudditch', name: 'Gryffindor Sherpa Hoodie', sizesBreakdown: [{ size: 'S', qty: 2 }, { size: 'M', qty: 4 }, { size: 'L', qty: 3 }], qtyLabel: 'x2 S, x4 M, x3 L', secondaryQty: '9 garments total', dept: 'clothing' },
-                        { uid: `${nowId}-6`, floor: 'First Floor', zoneLabel: 'Toys', name: 'Dobby the Free Elf LEGO®', qtyLabel: 'x3', secondaryQty: '', dept: 'hardlines' },
-                        { uid: `${nowId}-7`, floor: 'RG', zoneLabel: 'Gringotts', name: 'Gringotts Coin Set', qtyLabel: '1 Pack + x2', secondaryQty: '8 units total', dept: 'hardlines' },
-                        { uid: `${nowId}-8`, floor: 'First Floor', zoneLabel: 'Robes', name: 'Ravenclaw Knitted School Cardigan', sizesBreakdown: [{ size: 'XS', qty: 1 }, { size: 'M', qty: 2 }, { size: 'XL', qty: 1 }], qtyLabel: 'x1 XS, x2 M, x1 XL', secondaryQty: '4 garments total', dept: 'clothing' }
-                    ]
+                    items: randomizedItems
                 }, true);
-                showToast('Loaded demo wave!');
+                showToast(`Loaded randomized demo wave (${randomizedItems.length} items)!`);
             });
 
             document.getElementById('undo-clear-btn').addEventListener('click', () => {
