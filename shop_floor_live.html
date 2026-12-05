@@ -522,7 +522,7 @@
                 const { keys } = getItemSizeConfig(item);
                 return keys.reduce((sum, sz) => sum + (Number(s[sz]) || 0), 0);
             }
-            return Number(item.qty) || 0;
+            return (Number(item.qty) || 0) + (Number(item.extraBoxes) || 0);
         }
 
         function getItemActiveLinesCount(item) {
@@ -531,271 +531,101 @@
                 const { keys } = getItemSizeConfig(item);
                 return keys.filter(sz => (Number(s[sz]) || 0) > 0).length;
             }
-            return (Number(item.qty) || 0) > 0 ? 1 : 0;
+            return getItemTotalQty(item) > 0 ? 1 : 0;
         }
 
         function getSubUnitTerms(itemName) {
-            return /\bmug\b/i.test(String(itemName || ''))
-                ? { singular: 'Inner', plural: 'Inners' }
-                : { singular: 'Pack', plural: 'Packs' };
+            const lower = String(itemName || '').toLowerCase();
+            if (/\bsocks?\b/.test(lower)) return { singular: 'Pack', plural: 'Packs' };
+            return { singular: 'Inner', plural: 'Inners' };
         }
 
-        function formatAutomaticContainerQty(item) {
-            const qty = Math.max(0, Number(item.qty) || 0);
-            const boxQty = Math.max(0, Number(item.boxQty) || 0);
-            const innerQty = Math.max(0, Number(item.innerQty) || 0);
-            const { singular, plural } = getSubUnitTerms(item.name);
+        function formatAutomaticContainerQty({ name = '', qty = 0, extraBoxes = 0, innerQty = 0, boxQty = 0 }) {
+            const q = Number(qty) || 0;
+            const eb = Number(extraBoxes) || 0;
+            const iQty = Number(innerQty) || 0;
+            const bQty = Number(boxQty) || 0;
+            const { singular, plural } = getSubUnitTerms(name);
 
-            let remaining = qty;
-            const parts = [];
-            if (boxQty > 0 && remaining >= boxQty) {
-                const boxes = Math.floor(remaining / boxQty);
-                remaining %= boxQty;
-                parts.push(`${boxes} ${boxes === 1 ? 'Box' : 'Boxes'}`);
+            if (eb > 0) {
+                const boxPart = `${eb} ${eb === 1 ? 'Box' : 'Boxes'}`;
+                if (q <= 0) {
+                    return { primary: boxPart, secondary: '', hasBreakdown: false };
+                }
+                const loosePart = bQty > 0 && q >= bQty
+                    ? `${Math.floor(q / bQty)} ${Math.floor(q / bQty) === 1 ? 'Box' : 'Boxes'}${q % bQty > 0 ? ` + x${q % bQty}` : ''}`
+                    : (iQty > 0 && q >= iQty
+                        ? `${Math.floor(q / iQty)} ${Math.floor(q / iQty) === 1 ? singular : plural}${q % iQty > 0 ? ` + x${q % iQty}` : ''}`
+                        : `x${q}`);
+                return { primary: `${boxPart} + ${loosePart}`, secondary: '', hasBreakdown: false };
             }
-            if (innerQty > 0 && remaining >= innerQty) {
-                const inners = Math.floor(remaining / innerQty);
-                remaining %= innerQty;
-                parts.push(`${inners} ${inners === 1 ? singular : plural}`);
+
+            if (bQty > 0 && q >= bQty) {
+                const boxes = Math.floor(q / bQty);
+                const rem = q % bQty;
+                const parts = [`${boxes} ${boxes === 1 ? 'Box' : 'Boxes'}`];
+                if (rem > 0) {
+                    if (iQty > 0 && rem >= iQty) {
+                        const inners = Math.floor(rem / iQty);
+                        const singles = rem % iQty;
+                        parts.push(`${inners} ${inners === 1 ? singular : plural}`);
+                        if (singles > 0) parts.push(`x${singles}`);
+                    } else {
+                        parts.push(`x${rem}`);
+                    }
+                }
+                return { primary: parts.join(' + '), secondary: `${q} units total`, hasBreakdown: true };
             }
-            const hasBreakdown = parts.length > 0;
-            if (remaining > 0) parts.push(`x${remaining}`);
-            return {
-                primary: parts.length > 0 ? parts.join(' + ') : `x${qty}`,
-                secondary: hasBreakdown ? `${qty} units total` : ''
-            };
+
+            if (iQty > 0 && q >= iQty) {
+                const inners = Math.floor(q / iQty);
+                const singles = q % iQty;
+                const parts = [`${inners} ${inners === 1 ? singular : plural}`];
+                if (singles > 0) parts.push(`x${singles}`);
+                return { primary: parts.join(' + '), secondary: `${q} units total`, hasBreakdown: true };
+            }
+
+            return { primary: `x${q}`, secondary: '', hasBreakdown: false };
         }
 
-        function getWarehouseDisplayName(item) {
-            const grp = String(item.group || '').trim();
-            const name = String(item.name || '').trim();
-            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp) && !name.toLowerCase().includes(grp.toLowerCase())) {
-                return `${grp} ${name}`;
+        function cleanRedundantHouseName(rawName, groupName) {
+            let name = String(rawName || '').trim();
+            const grp = String(groupName || '').trim();
+            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp)) {
+                const rx = new RegExp(`\\b${grp}\\b\\s*[-:]?\\s*`, 'i');
+                const stripped = name.replace(rx, '').replace(/\s+/g, ' ').trim();
+                if (stripped) name = stripped;
             }
             return name;
         }
 
-        function cleanRedundantHouseName(name, group) {
-            const grp = String(group || '').trim();
-            const rawName = String(name || '').trim();
-            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp)) {
-                const regex = new RegExp(`\\b${grp}\\b\\s*[-:]?\\s*`, 'gi');
-                return rawName.replace(regex, '').replace(/\s+/g, ' ').trim() || rawName;
-            }
-            return rawName;
-        }
-
-        function getGroupBadgeStyle(groupName) {
-            const g = String(groupName || '').toLowerCase();
-            if (g.includes('gryffindor')) return 'bg-red-950/70 text-red-300 border-red-800/70';
-            if (g.includes('slytherin')) return 'bg-emerald-950/70 text-emerald-300 border-emerald-800/70';
-            if (g.includes('ravenclaw')) return 'bg-sky-950/70 text-sky-300 border-sky-800/70';
-            if (g.includes('hufflepuff')) return 'bg-amber-950/70 text-amber-300 border-amber-800/70';
-            return 'bg-slate-800 text-slate-300 border-slate-700';
-        }
-
         function saveState() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ catalog, sectionFloors }));
-            } catch (e) {}
-            syncToSharedMasterCatalog();
-        }
-
-        function syncToSharedMasterCatalog() {
-            try {
-                const rawMaster = localStorage.getItem(MASTER_SHARED_STORAGE_KEY);
-                const parsedMaster = rawMaster ? JSON.parse(rawMaster) : { shelfPhotos: {}, sectionFloors: {}, warehouseAisles: [], shortageFlags: {}, catalog: [] };
-                const prevByKey = new Map();
-                (parsedMaster.catalog || []).forEach(it => {
-                    const k = `${it.department || 'hardlines'}::${it.sectionId}::${String(it.group || 'General').toLowerCase()}::${String(it.name || '').trim().toLowerCase()}`;
-                    prevByKey.set(k, it);
-                });
-
-                parsedMaster.sectionFloors = { ...(parsedMaster.sectionFloors || {}), ...sectionFloors };
-                parsedMaster.catalog = catalog.map(it => {
-                    const k = `${it.department || 'hardlines'}::${it.sectionId}::${String(it.group || 'General').toLowerCase()}::${String(it.name || '').trim().toLowerCase()}`;
-                    const prev = prevByKey.get(k);
-                    if (it.department === 'clothing') {
-                        return {
-                            ...(prev || {}),
-                            id: it.id,
-                            department: 'clothing',
-                            sizeType: getItemSizeConfig(it).sizeType,
-                            sectionId: it.sectionId,
-                            group: it.group || 'General',
-                            aisle: it.aisle || (prev && prev.aisle) || '',
-                            sku: it.sku || (prev && prev.sku) || '',
-                            sortOrder: it.sortOrder !== undefined ? it.sortOrder : (prev && prev.sortOrder),
-                            name: it.name
-                        };
-                    }
-                    return {
-                        ...(prev || {}),
-                        id: it.id,
-                        department: 'hardlines',
-                        sectionId: it.sectionId,
-                        group: it.group || 'General',
-                        aisle: it.aisle || (prev && prev.aisle) || '',
-                        sku: it.sku || (prev && prev.sku) || '',
-                        sortOrder: it.sortOrder !== undefined ? it.sortOrder : (prev && prev.sortOrder),
-                        name: it.name,
-                        innerQty: Number(it.innerQty) || 0,
-                        boxQty: Number(it.boxQty) || 0
-                    };
-                });
-                localStorage.setItem(MASTER_SHARED_STORAGE_KEY, JSON.stringify(parsedMaster));
+                const payload = { version: 3, sectionFloors, catalog };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(MASTER_SHARED_STORAGE_KEY, JSON.stringify({
+                    version: 3,
+                    updatedAt: new Date().toISOString(),
+                    sectionFloors,
+                    catalog
+                }));
             } catch (e) {}
         }
 
-        function exportMasterCatalogJSON() {
-            const payload = {
-                version: 3,
-                updatedAt: new Date().toISOString(),
-                sectionFloors,
-                catalog: catalog.map(it => {
-                    if (it.department === 'clothing') {
-                        return {
-                            id: it.id,
-                            department: 'clothing',
-                            sizeType: getItemSizeConfig(it).sizeType,
-                            sectionId: it.sectionId,
-                            group: it.group || 'General',
-                            aisle: it.aisle || '',
-                            sku: it.sku || undefined,
-                            sortOrder: it.sortOrder !== undefined ? Number(it.sortOrder) : undefined,
-                            name: it.name
-                        };
-                    }
-                    return {
-                        id: it.id,
-                        department: 'hardlines',
-                        sectionId: it.sectionId,
-                        group: it.group || 'General',
-                        aisle: it.aisle || '',
-                        sku: it.sku || undefined,
-                        sortOrder: it.sortOrder !== undefined ? Number(it.sortOrder) : undefined,
-                        name: it.name,
-                        innerQty: Number(it.innerQty) || 0,
-                        boxQty: Number(it.boxQty) || 0
-                    };
-                })
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'catalog.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Downloaded updated master catalog.json!');
-        }
+        function applyImportedCatalog(parsed) {
+            const entries = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.catalog) ? parsed.catalog : null);
+            if (!entries) return;
 
-        function loadLiveRoomPrefs() {
-            try {
-                const raw = localStorage.getItem(LIVE_ROOM_STORAGE_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (parsed && parsed.roomCode) liveRoomCode = parsed.roomCode;
-                if (parsed && typeof parsed.replaceMode === 'boolean') liveReplaceMode = parsed.replaceMode;
-            } catch (e) {}
-        }
-
-        function saveLiveRoomPrefs() {
-            try {
-                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({ roomCode: liveRoomCode, replaceMode: liveReplaceMode }));
-            } catch (e) {}
-        }
-
-        function updateRecallButtonsVisibility() {
-            let hasSnapshot = false;
-            try {
-                hasSnapshot = !!localStorage.getItem(LAST_WAVE_STORAGE_KEY);
-            } catch (e) {}
-            const topRecallBtn = document.getElementById('recall-last-wave-btn');
-            if (topRecallBtn) topRecallBtn.classList.toggle('hidden', !hasSnapshot);
-        }
-
-        function recallLastSentWave() {
-            try {
-                const raw = localStorage.getItem(LAST_WAVE_STORAGE_KEY);
-                if (!raw) {
-                    showToast('No previous picklist saved to recall');
-                    return;
-                }
-                const snap = JSON.parse(raw);
-                if (!snap || !Array.isArray(snap.entries) || snap.entries.length === 0) {
-                    showToast('Saved wave was empty');
-                    return;
-                }
-
-                // Clear current draft first, then restore snapshotted items
-                catalog.forEach(item => {
-                    if (item.department === 'clothing') {
-                        item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
-                    } else {
-                        item.qty = 0;
-                        item.note = '';
-                    }
-                    item.urgent = false;
-                });
-
-                let restoredLines = 0;
-                snap.entries.forEach(saved => {
-                    const target = catalog.find(i =>
-                        (i.department || 'hardlines') === saved.department &&
-                        i.sectionId === saved.sectionId &&
-                        String(i.group || 'General').toLowerCase() === String(saved.group || 'General').toLowerCase() &&
-                        i.name.trim().toLowerCase() === String(saved.name || '').trim().toLowerCase()
-                    ) || catalog.find(i =>
-                        (i.department || 'hardlines') === saved.department &&
-                        i.name.trim().toLowerCase() === String(saved.name || '').trim().toLowerCase()
-                    );
-
-                    if (target) {
-                        target.urgent = !!saved.urgent;
-                        if (saved.department === 'clothing' && saved.sizes) {
-                            const st = getItemSizeConfig(target).sizeType;
-                            target.sizes = { ...createEmptySizesMap(st), ...saved.sizes };
-                        } else {
-                            target.qty = Number(saved.qty) || 0;
-                            target.note = saved.note || '';
-                        }
-                        restoredLines++;
-                    }
-                });
-
-                saveState();
-                appMode = 'picklist';
-                renderTabs();
-                updateHeaderAndBars();
-                renderMain();
-                showToast(`Recalled ${restoredLines} line${restoredLines === 1 ? '' : 's'} from ${snap.sentAt || 'last wave'}!`);
-            } catch (e) {
-                showToast('Could not restore last wave');
+            if (parsed && parsed.sectionFloors && typeof parsed.sectionFloors === 'object') {
+                sectionFloors = parsed.sectionFloors;
             }
-        }
 
-        function applyImportedCatalog(data) {
-            if (data && data.sectionFloors && typeof data.sectionFloors === 'object') {
-                sectionFloors = { ...sectionFloors, ...data.sectionFloors };
-            }
-            const incoming = Array.isArray(data) ? data : (data && Array.isArray(data.catalog) ? data.catalog : null);
-            if (!incoming || incoming.length === 0) return;
-
-            const existingByKey = new Map();
-            catalog.forEach(item => {
-                const key = `${item.department || 'hardlines'}::${item.sectionId}::${(item.group || 'General').toLowerCase()}::${item.name.trim().toLowerCase()}`;
-                existingByKey.set(key, item);
-            });
-
-            catalog = incoming.map((raw, i) => {
+            const prevById = new Map(catalog.map(i => [i.id, i]));
+            catalog = entries.map((raw, i) => {
                 const dept = raw.department === 'clothing' ? 'clothing' : 'hardlines';
-                const grp = raw.group || 'General';
+                const prev = raw.id ? prevById.get(raw.id) : null;
                 const secId = raw.sectionId === 'quidditch' ? 'qudditch' : (raw.sectionId || 'qudditch');
-                const key = `${dept}::${secId}::${grp.toLowerCase()}::${String(raw.name || '').trim().toLowerCase()}`;
-                const prev = existingByKey.get(key);
+                const grp = raw.group || 'General';
 
                 if (dept === 'clothing') {
                     const sizeType = (raw.sizeType && SIZE_SETS[raw.sizeType]) ? raw.sizeType : inferSizeTypeFromText(raw.name);
@@ -810,9 +640,10 @@
                         urgent: prev ? !!prev.urgent : false,
                         sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder),
                         name: String(raw.name || 'Unnamed Garment'),
-                        sizes: prev && prev.sizes ? { ...createEmptySizesMap(sizeType), ...prev.sizes } : createEmptySizesMap(sizeType)
+                        sizes: { ...createEmptySizesMap(sizeType), ...(prev && prev.sizes ? prev.sizes : {}), ...(raw.sizes || {}) }
                     };
                 }
+
                 return {
                     id: raw.id || (prev && prev.id) || `item-${Date.now()}-${i}`,
                     department: 'hardlines',
@@ -824,6 +655,7 @@
                     sortOrder: raw.sortOrder !== undefined ? Number(raw.sortOrder) : (prev && prev.sortOrder),
                     name: String(raw.name || 'Unnamed Item'),
                     qty: prev ? (Number(prev.qty) || 0) : 0,
+                    extraBoxes: prev ? (Number(prev.extraBoxes) || 0) : 0,
                     note: prev ? (prev.note || '') : '',
                     innerQty: Number(raw.innerQty) || 0,
                     boxQty: Number(raw.boxQty) || 0
@@ -831,9 +663,6 @@
             });
 
             saveState();
-            renderTabs();
-            updateHeaderAndBars();
-            renderMain();
         }
 
         function loadState() {
@@ -847,42 +676,178 @@
                     }
                 }
             } catch (e) {}
-            applyImportedCatalog({ catalog: SEED_CATALOG });
+            applyImportedCatalog({ version: 3, catalog: SEED_CATALOG });
             return false;
         }
 
         async function fetchGitCatalogIfAvailable(manualTrigger = false) {
             try {
                 const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) {
-                    if (manualTrigger) showToast('No catalog.json found');
-                    return;
-                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 applyImportedCatalog(data);
-                if (manualTrigger) showToast('Synced latest catalog.json!');
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                if (manualTrigger) showToast(`Refreshed catalog.json (${catalog.length} items)!`);
             } catch (e) {
-                if (manualTrigger) showToast('Could not fetch catalog.json');
+                if (manualTrigger) showToast('Could not reach ./catalog.json');
             }
         }
 
-        function getMergedQueueEntries() {
-            const visibleSecIds = new Set(getVisibleStoreSections().map(s => s.id));
-            const secLabelMap = new Map(STORE_SECTIONS.map(s => [s.id, s.label]));
-            const activeItems = catalog.filter(i =>
-                visibleSecIds.has(i.sectionId) &&
-                (activeSection === 'all' || i.sectionId === activeSection) &&
-                getItemTotalQty(i) > 0
-            );
+        function exportMasterCatalogJSON() {
+            const payload = {
+                version: 3,
+                updatedAt: new Date().toISOString(),
+                sectionFloors,
+                catalog: catalog.map(item => ({
+                    id: item.id,
+                    department: item.department || 'hardlines',
+                    sizeType: item.department === 'clothing' ? getItemSizeConfig(item).sizeType : undefined,
+                    sectionId: item.sectionId,
+                    group: item.group || 'General',
+                    aisle: item.aisle || '',
+                    sku: item.sku || '',
+                    sortOrder: item.sortOrder,
+                    name: item.name,
+                    innerQty: item.department === 'clothing' ? undefined : (Number(item.innerQty) || 0),
+                    boxQty: item.department === 'clothing' ? undefined : (Number(item.boxQty) || 0)
+                }))
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'catalog.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded Master catalog.json!');
+        }
 
+        function loadLiveRoomPrefs() {
+            try {
+                const raw = localStorage.getItem(LIVE_ROOM_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.roomCode) liveRoomCode = parsed.roomCode;
+                    if (parsed && typeof parsed.replaceMode === 'boolean') liveReplaceMode = parsed.replaceMode;
+                }
+            } catch (e) {}
+            updateRecallButtonVisibility();
+        }
+
+        function saveLiveRoomPrefs() {
+            try {
+                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({
+                    roomCode: liveRoomCode,
+                    replaceMode: liveReplaceMode
+                }));
+            } catch (e) {}
+        }
+
+        function updateRecallButtonVisibility() {
+            const recallBtn = document.getElementById('recall-last-wave-btn');
+            if (!recallBtn) return;
+            let hasSnapshot = false;
+            try {
+                const raw = localStorage.getItem(LAST_WAVE_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    hasSnapshot = !!(parsed && Array.isArray(parsed.entries) && parsed.entries.length > 0);
+                }
+            } catch (e) {}
+            recallBtn.classList.toggle('hidden', !hasSnapshot);
+        }
+
+        function recallLastSentWave() {
+            try {
+                const raw = localStorage.getItem(LAST_WAVE_STORAGE_KEY);
+                if (!raw) {
+                    showToast('No previous sent picklist to recall');
+                    return;
+                }
+                const snap = JSON.parse(raw);
+                if (!snap || !Array.isArray(snap.entries) || snap.entries.length === 0) {
+                    showToast('No previous sent picklist to recall');
+                    return;
+                }
+
+                catalog.forEach(item => {
+                    if (item.department === 'clothing') {
+                        item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
+                    } else {
+                        item.qty = 0;
+                        item.extraBoxes = 0;
+                        item.note = '';
+                    }
+                    item.urgent = false;
+                });
+
+                let restoredLines = 0;
+                snap.entries.forEach(saved => {
+                    const target = catalog.find(i =>
+                        (i.department || 'hardlines') === (saved.department || 'hardlines') &&
+                        i.sectionId === saved.sectionId &&
+                        (i.group || 'General').toLowerCase() === (saved.group || 'General').toLowerCase() &&
+                        i.name.trim().toLowerCase() === String(saved.name || '').trim().toLowerCase()
+                    ) || catalog.find(i =>
+                        (i.department || 'hardlines') === (saved.department || 'hardlines') &&
+                        i.name.trim().toLowerCase() === String(saved.name || '').trim().toLowerCase()
+                    );
+
+                    if (target) {
+                        if (saved.urgent) target.urgent = true;
+                        if (saved.department === 'clothing' && saved.sizes) {
+                            const st = getItemSizeConfig(target).sizeType;
+                            target.sizes = { ...createEmptySizesMap(st), ...saved.sizes };
+                        } else {
+                            target.qty = Number(saved.qty) || 0;
+                            target.extraBoxes = Number(saved.extraBoxes) || 0;
+                            target.note = saved.note || '';
+                        }
+                        restoredLines++;
+                    }
+                });
+
+                saveState();
+                appMode = 'picklist';
+                activeFloor = 'all';
+                activeSection = 'all';
+                renderTabs();
+                updateHeaderAndBars();
+                renderMain();
+                showToast(`Recalled ${restoredLines} line${restoredLines === 1 ? '' : 's'} from ${snap.sentAt || 'last wave'}!`);
+            } catch (e) {
+                showToast('Could not recall last wave');
+            }
+        }
+
+        function getWarehouseDisplayName(item) {
+            const grp = String(item.group || '').trim();
+            const cleanName = cleanRedundantHouseName(item.name, grp);
+            if (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].includes(grp)) {
+                return `${grp} ${cleanName}`;
+            }
+            if (grp.toLowerCase() === 'lego' && !/\blego\b/i.test(cleanName)) {
+                return `${cleanName} LEGO®`;
+            }
+            return cleanName;
+        }
+
+        function getMergedQueueEntries() {
+            const secLabelMap = new Map(STORE_SECTIONS.map(s => [s.id, s.label]));
             const mergedMap = new Map();
-            activeItems.forEach(item => {
+
+            catalog.forEach(item => {
+                if (getItemTotalQty(item) <= 0) return;
                 const displayName = getWarehouseDisplayName(item);
-                const mergeKey = `${item.department || 'hardlines'}::${displayName.trim().toLowerCase()}`;
+                const sizeType = item.department === 'clothing' ? getItemSizeConfig(item).sizeType : undefined;
+                const mergeKey = `${item.department || 'hardlines'}::${displayName.toLowerCase()}::${sizeType || ''}`;
                 const zoneName = secLabelMap.get(item.sectionId) || item.sectionId;
 
                 if (!mergedMap.has(mergeKey)) {
-                    const sizeType = item.department === 'clothing' ? getItemSizeConfig(item).sizeType : undefined;
                     mergedMap.set(mergeKey, {
                         key: mergeKey,
                         department: item.department || 'hardlines',
@@ -891,6 +856,7 @@
                         urgent: !!item.urgent,
                         sizeType,
                         totalQty: 0,
+                        extraBoxes: 0,
                         innerQty: Number(item.innerQty) || 0,
                         boxQty: Number(item.boxQty) || 0,
                         zoneParts: [],
@@ -901,47 +867,59 @@
 
                 const entry = mergedMap.get(mergeKey);
                 if (item.urgent) entry.urgent = true;
-                if (!entry.aisle && item.aisle) entry.aisle = item.aisle;
                 if (!entry.innerQty && item.innerQty) entry.innerQty = Number(item.innerQty) || 0;
                 if (!entry.boxQty && item.boxQty) entry.boxQty = Number(item.boxQty) || 0;
                 if (item.note && !entry.notes.includes(item.note)) entry.notes.push(item.note);
 
                 if (item.department === 'clothing') {
-                    const { keys } = getItemSizeConfig(item);
-                    let sum = 0;
+                    const { keys } = SIZE_SETS[sizeType] || SIZE_SETS.adult;
+                    let zoneGarments = 0;
                     keys.forEach(sz => {
                         const q = Number((item.sizes && item.sizes[sz]) || 0);
                         if (q > 0) {
                             entry.sizes[sz] = (entry.sizes[sz] || 0) + q;
-                            sum += q;
+                            zoneGarments += q;
                         }
                     });
-                    entry.totalQty += sum;
-                    entry.zoneParts.push({ zone: zoneName, qty: sum });
+                    if (zoneGarments > 0) {
+                        entry.totalQty += zoneGarments;
+                        entry.zoneParts.push({ zone: zoneName, qty: zoneGarments });
+                    }
                 } else {
                     const q = Number(item.qty) || 0;
+                    const eb = Number(item.extraBoxes) || 0;
                     entry.totalQty += q;
-                    entry.zoneParts.push({ zone: zoneName, qty: q });
+                    entry.extraBoxes += eb;
+                    const partLabel = eb > 0
+                        ? (q > 0 ? `${eb} ${eb === 1 ? 'Box' : 'Boxes'} + ${q} ${zoneName}` : `${eb} ${eb === 1 ? 'Box' : 'Boxes'} ${zoneName}`)
+                        : `${q} ${zoneName}`;
+                    entry.zoneParts.push({ zone: zoneName, qty: q, extraBoxes: eb, label: partLabel });
                 }
             });
 
             return Array.from(mergedMap.values()).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
         }
 
-        function getTopicFromRoom(code) {
+        function getTopicFromRoom(code, deptFilter = 'all') {
             const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-            return `hp-stock-picker-${clean || 'hp-studio-01'}`;
+            const base = `hp-stock-picker-${clean || 'hp-studio-01'}`;
+            if (deptFilter === 'hardlines') return `${base}-hardlines`;
+            if (deptFilter === 'clothing') return `${base}-clothing`;
+            return base;
         }
 
-        // Push ALL queued Hard Lines & Clothing items straight to the Live Warehouse Screen
         async function sendPicklistToLiveScreen() {
             const entries = getMergedQueueEntries();
             if (entries.length === 0) {
-                showToast('Add at least 1 item before sending!');
+                showToast('Add at least 1 item before sending to screen');
                 return;
             }
 
+            const sendBtn = document.getElementById('send-live-screen-btn');
+            if (sendBtn) sendBtn.disabled = true;
+
             const waveId = `wave-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const sentAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const itemsToSend = [];
             let idx = 0;
 
@@ -949,28 +927,24 @@
                 const uniqueZones = [...new Set(entry.zoneParts.map(p => p.zone))];
                 const zoneLabel = uniqueZones.length === 1
                     ? uniqueZones[0]
-                    : entry.zoneParts.map(p => `${p.qty} ${p.zone}`).join(' + ');
+                    : entry.zoneParts.map(p => p.label || `${p.qty} ${p.zone}`).join(' + ');
                 const noteStr = entry.notes.join('; ');
 
                 if (entry.department === 'clothing') {
                     const { keys, labels } = SIZE_SETS[entry.sizeType] || SIZE_SETS.adult;
-                    const sizesBreakdown = [];
-                    keys.forEach(sz => {
-                        const q = Number(entry.sizes[sz] || 0);
-                        if (q > 0) {
-                            sizesBreakdown.push({ size: labels[sz] || sz.toUpperCase(), qty: q });
-                        }
-                    });
+                    const sizesBreakdown = keys
+                        .filter(sz => (entry.sizes[sz] || 0) > 0)
+                        .map(sz => ({ size: labels[sz], qty: entry.sizes[sz] }));
+
                     if (sizesBreakdown.length > 0) {
-                        const totalGarments = sizesBreakdown.reduce((s, x) => s + x.qty, 0);
                         idx++;
                         itemsToSend.push({
-                            uid: `${waveId}-${idx}`,
+                            uid: `${waveId}::${idx}`,
                             zoneLabel,
                             name: entry.name,
                             sizesBreakdown,
                             qtyLabel: sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', '),
-                            secondaryQty: `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`,
+                            secondaryQty: `${entry.totalQty} garment${entry.totalQty === 1 ? '' : 's'} total`,
                             dept: 'clothing',
                             urgent: !!entry.urgent,
                             note: noteStr
@@ -980,12 +954,13 @@
                     const formatted = formatAutomaticContainerQty({
                         name: entry.name,
                         qty: entry.totalQty,
+                        extraBoxes: entry.extraBoxes,
                         innerQty: entry.innerQty,
                         boxQty: entry.boxQty
                     });
                     idx++;
                     itemsToSend.push({
-                        uid: `${waveId}-${idx}`,
+                        uid: `${waveId}::${idx}`,
                         zoneLabel,
                         name: entry.name,
                         qtyLabel: formatted.primary,
@@ -997,28 +972,34 @@
                 }
             });
 
-            const btn = document.getElementById('send-live-screen-btn');
-            const origHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.textContent = 'Sending...';
+            const hardlinesItems = itemsToSend.filter(it => it.dept === 'hardlines');
+            const clothingItems = itemsToSend.filter(it => it.dept === 'clothing');
 
-            try {
-                const topic = getTopicFromRoom(liveRoomCode);
+            const postWaveToTopic = async (topic, waveItems) => {
+                if (waveItems.length === 0) return;
                 const payload = {
                     waveId,
-                    sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    sentAt,
                     replaceBoard: liveReplaceMode,
-                    items: itemsToSend
+                    items: waveItems
                 };
-
                 const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
                     method: 'POST',
-                    headers: { 'Title': `Stock Wave (${itemsToSend.length} items)` },
+                    headers: { 'Title': `Stock Wave (${liveRoomCode})` },
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            };
 
-                // Save snapshot of sent wave so Recall Last can restore if connection drops
+            try {
+                // Route simultaneously to combined channel + dedicated Hard Lines & Clothing monitor channels
+                await Promise.all([
+                    postWaveToTopic(getTopicFromRoom(liveRoomCode, 'all'), itemsToSend),
+                    postWaveToTopic(getTopicFromRoom(liveRoomCode, 'hardlines'), hardlinesItems),
+                    postWaveToTopic(getTopicFromRoom(liveRoomCode, 'clothing'), clothingItems)
+                ]);
+
+                // Save snapshot for Recall Last button before clearing phone quantities
                 try {
                     const snapshotEntries = catalog
                         .filter(i => getItemTotalQty(i) > 0)
@@ -1029,11 +1010,12 @@
                             name: i.name,
                             urgent: !!i.urgent,
                             qty: i.department === 'clothing' ? 0 : (Number(i.qty) || 0),
+                            extraBoxes: i.department === 'clothing' ? 0 : (Number(i.extraBoxes) || 0),
                             note: i.note || '',
                             sizes: i.department === 'clothing' ? { ...(i.sizes || {}) } : undefined
                         }));
                     localStorage.setItem(LAST_WAVE_STORAGE_KEY, JSON.stringify({
-                        sentAt: payload.sentAt,
+                        sentAt,
                         entries: snapshotEntries
                     }));
                 } catch (snapErr) {}
@@ -1044,52 +1026,67 @@
                         item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
                     } else {
                         item.qty = 0;
+                        item.extraBoxes = 0;
                         item.note = '';
                     }
                     item.urgent = false;
                 });
                 saveState();
-                appMode = 'setup';
+                updateRecallButtonVisibility();
                 renderTabs();
                 updateHeaderAndBars();
                 renderMain();
-                showToast(`Sent ${itemsToSend.length} line${itemsToSend.length === 1 ? '' : 's'} to ${liveRoomCode} & cleared list!`);
+                showToast(`Sent ${itemsToSend.length} card${itemsToSend.length === 1 ? '' : 's'} to ${liveRoomCode}!`);
             } catch (err) {
-                showToast('Could not send to screen — check internet connection');
+                showToast('Network error sending to warehouse screen');
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = origHtml;
+                if (sendBtn) sendBtn.disabled = false;
             }
+        }
+
+        function getGroupBadgeStyle(groupName) {
+            const g = String(groupName || '').toLowerCase();
+            if (g.includes('gryffindor')) return 'bg-red-950/90 text-red-300 border-red-700/70';
+            if (g.includes('slytherin')) return 'bg-emerald-950/90 text-emerald-300 border-emerald-700/70';
+            if (g.includes('ravenclaw')) return 'bg-sky-950/90 text-sky-300 border-sky-700/70';
+            if (g.includes('hufflepuff')) return 'bg-amber-950/90 text-amber-300 border-amber-700/70';
+            if (g.includes('lego')) return 'bg-yellow-950/80 text-yellow-300 border-yellow-700/70';
+            return 'bg-slate-800 text-slate-300 border-slate-700';
         }
 
         function renderTabs() {
             const tabsEl = document.getElementById('category-tabs');
-            if (!tabsEl) return;
             const visibleSecs = getVisibleStoreSections();
-            const visibleSecIds = new Set(visibleSecs.map(s => s.id));
-            if (activeSection !== 'all' && !visibleSecIds.has(activeSection)) activeSection = 'all';
+            const deptItems = catalog.filter(i => (i.department || 'hardlines') === activeDepartment);
 
-            const deptCatalog = catalog.filter(i => (i.department || 'hardlines') === activeDepartment && visibleSecIds.has(i.sectionId));
-            const totalActive = deptCatalog.reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+            const allCount = deptItems
+                .filter(i => visibleSecs.some(s => s.id === i.sectionId))
+                .reduce((sum, i) => sum + getItemActiveLinesCount(i), 0);
 
             let html = `
-                <button type="button" data-sec-tab="all" class="zone-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border shrink-0 flex items-center gap-1.5 ${
-                    activeSection === 'all' ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                <button type="button" data-sec-id="all" class="zone-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+                    activeSection === 'all'
+                        ? 'bg-sky-500 text-slate-950 shadow-sm'
+                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
                 }">
-                    <span>${activeFloor === 'all' ? 'All Zones' : `All ${activeFloor}`}</span>
-                    ${totalActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black bg-slate-950/20">${totalActive}</span>` : ''}
+                    <span>All Zones</span>
+                    ${allCount > 0 ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] font-black tabular-nums ${activeSection === 'all' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-sky-300'}">${allCount}</span>` : ''}
                 </button>
             `;
 
             visibleSecs.forEach(sec => {
-                const secActive = deptCatalog.filter(i => i.sectionId === sec.id).reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+                const count = deptItems
+                    .filter(i => i.sectionId === sec.id)
+                    .reduce((sum, i) => sum + getItemActiveLinesCount(i), 0);
                 const isActive = activeSection === sec.id;
                 html += `
-                    <button type="button" data-sec-tab="${sec.id}" class="zone-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 flex items-center gap-1.5 ${
-                        isActive ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                    <button type="button" data-sec-id="${sec.id}" class="zone-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+                        isActive
+                            ? 'bg-sky-500 text-slate-950 shadow-sm'
+                            : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
                     }">
                         <span>${escapeHtml(sec.label)}</span>
-                        ${secActive > 0 ? `<span class="px-1.5 rounded text-[10px] font-black ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-amber-300'}">${secActive}</span>` : ''}
+                        ${count > 0 ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] font-black tabular-nums ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-sky-300'}">${count}</span>` : ''}
                     </button>
                 `;
             });
@@ -1097,9 +1094,9 @@
             tabsEl.innerHTML = html;
             tabsEl.querySelectorAll('.zone-tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    activeSection = btn.dataset.secTab;
-                    if (activeSection !== 'all') expandedSections[activeSection] = true;
+                    activeSection = btn.dataset.secId;
                     renderTabs();
+                    updateHeaderAndBars();
                     renderMain();
                 });
             });
@@ -1107,68 +1104,68 @@
 
         function updateHeaderAndBars() {
             document.getElementById('header-room-badge').textContent = liveRoomCode;
-            updateRecallButtonsVisibility();
-            const setupBtn = document.getElementById('mode-setup-btn');
-            const picklistBtn = document.getElementById('mode-picklist-btn');
-            const picklistBadge = document.getElementById('picklist-mode-badge');
-            const secFilterLabel = document.getElementById('secondary-filter-label');
-            const summaryText = document.getElementById('status-summary-text');
-            const percentText = document.getElementById('status-percent-text');
-            const progressBar = document.getElementById('progress-bar');
-            const bottomInfo = document.getElementById('bottom-bar-info');
-            const primaryBtn = document.getElementById('primary-action-btn');
-            const primaryText = document.getElementById('primary-action-text');
-
-            document.querySelectorAll('.floor-filter-btn').forEach(btn => {
-                btn.className = btn.dataset.floorFilter === activeFloor
-                    ? 'floor-filter-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-indigo-500 text-white shadow-sm'
-                    : 'floor-filter-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white';
-            });
-
-            const visibleSecIds = new Set(getVisibleStoreSections().map(s => s.id));
-            const hlLines = catalog.filter(i => (i.department || 'hardlines') === 'hardlines' && visibleSecIds.has(i.sectionId)).reduce((s, i) => s + getItemActiveLinesCount(i), 0);
-            const clLines = catalog.filter(i => i.department === 'clothing' && visibleSecIds.has(i.sectionId)).reduce((s, i) => s + getItemActiveLinesCount(i), 0);
-
-            const hlBadge = document.getElementById('dept-hardlines-badge');
-            const clBadge = document.getElementById('dept-clothing-badge');
-            hlBadge.textContent = hlLines;
-            hlBadge.classList.toggle('hidden', hlLines === 0);
-            clBadge.textContent = clLines;
-            clBadge.classList.toggle('hidden', clLines === 0);
 
             const hlBtn = document.getElementById('dept-hardlines-btn');
             const clBtn = document.getElementById('dept-clothing-btn');
+            const hlBadge = document.getElementById('dept-hardlines-badge');
+            const clBadge = document.getElementById('dept-clothing-badge');
+
+            const hlCount = catalog.filter(i => (i.department || 'hardlines') === 'hardlines').reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+            const clCount = catalog.filter(i => i.department === 'clothing').reduce((s, i) => s + getItemActiveLinesCount(i), 0);
+
+            hlBadge.textContent = hlCount;
+            hlBadge.classList.toggle('hidden', hlCount === 0);
+            clBadge.textContent = clCount;
+            clBadge.classList.toggle('hidden', clCount === 0);
+
             if (activeDepartment === 'hardlines') {
                 hlBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1';
                 clBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white flex items-center gap-1';
             } else {
-                hlBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white flex items-center gap-1';
                 clBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-purple-500 text-white shadow-sm flex items-center gap-1';
+                hlBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white flex items-center gap-1';
             }
 
-            const totalAllLines = hlLines + clLines;
-            const totalUnits = catalog.filter(i => visibleSecIds.has(i.sectionId)).reduce((s, i) => s + getItemTotalQty(i), 0);
-            picklistBadge.textContent = totalAllLines;
+            document.querySelectorAll('.floor-filter-btn').forEach(btn => {
+                const active = btn.dataset.floorFilter === activeFloor;
+                btn.className = active
+                    ? 'floor-filter-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-indigo-500 text-white shadow-sm'
+                    : 'floor-filter-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white';
+            });
 
-            summaryText.textContent = `${totalAllLines} combined line${totalAllLines === 1 ? '' : 's'} ready (${totalUnits} units)`;
-            percentText.textContent = `Target: ${liveRoomCode}`;
-            progressBar.style.width = totalAllLines > 0 ? '100%' : '0%';
-            bottomInfo.innerHTML = totalAllLines > 0
-                ? `<span class="text-sky-300 font-black">${totalAllLines}</span> line${totalAllLines === 1 ? '' : 's'} ready to push to <span class="text-white font-bold">${escapeHtml(liveRoomCode)}</span>`
-                : `Add quantities or paste a list, then tap <span class="text-sky-300 font-bold">Send to Screen</span>`;
+            const setupBtn = document.getElementById('mode-setup-btn');
+            const pickBtn = document.getElementById('mode-picklist-btn');
+            const pickBadge = document.getElementById('picklist-mode-badge');
+            const entries = getMergedQueueEntries();
+            const totalCards = entries.length;
+            const totalUnits = entries.reduce((s, e) => s + e.totalQty + (e.extraBoxes || 0), 0);
+
+            pickBadge.textContent = totalCards;
 
             if (appMode === 'setup') {
                 setupBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm';
-                picklistBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
-                secFilterLabel.textContent = 'Selected Only';
-                primaryBtn.classList.remove('hidden');
-                primaryText.textContent = 'Review Queue';
+                pickBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
             } else {
+                pickBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5';
                 setupBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
-                picklistBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5';
-                secFilterLabel.textContent = 'All Items';
-                primaryBtn.classList.add('hidden');
             }
+
+            const secFilterBtn = document.getElementById('toggle-secondary-filter');
+            const secFilterLabel = document.getElementById('secondary-filter-label');
+            secFilterLabel.textContent = appMode === 'picklist' ? 'Back to Step 1' : 'Selected Only';
+            secFilterBtn.className = secondaryFilterActive
+                ? 'px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/50 text-xs font-bold text-sky-300 transition-colors shrink-0'
+                : 'px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 hover:border-slate-700 transition-colors shrink-0';
+
+            document.getElementById('status-summary-text').textContent = `${totalCards} board card${totalCards === 1 ? '' : 's'} queued`;
+            document.getElementById('status-percent-text').textContent = `Target: ${liveRoomCode}`;
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = `${totalCards > 0 ? Math.min(100, totalCards * 12) : 0}%`;
+
+            const bottomInfo = document.getElementById('bottom-bar-info');
+            bottomInfo.innerHTML = totalCards > 0
+                ? `<span class="text-sky-300 font-bold">${totalCards}</span> card${totalCards === 1 ? '' : 's'} (${totalUnits} items) ready for <strong class="text-white">${escapeHtml(liveRoomCode)}</strong>`
+                : `Select quantities, then push straight to the warehouse screen`;
         }
 
         function renderMain() {
@@ -1176,33 +1173,28 @@
             const emptyState = document.getElementById('empty-state');
             const query = searchQuery.trim().toLowerCase();
 
-            // Review Queue View (shows exact cards that will appear on the Warehouse Screen)
             if (appMode === 'picklist') {
-                let entries = getMergedQueueEntries();
-                if (query) {
-                    entries = entries.filter(e => `${e.name} ${e.zoneParts.map(p => p.zone).join(' ')} ${e.notes.join(' ')}`.toLowerCase().includes(query));
-                }
+                const entries = getMergedQueueEntries();
                 if (entries.length === 0) {
                     container.innerHTML = '';
                     emptyState.classList.remove('hidden');
                     return;
                 }
                 emptyState.classList.add('hidden');
-
                 container.innerHTML = `
-                    <div class="rounded-2xl bg-slate-900/90 border border-sky-800/50 p-4 space-y-2.5">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Ready to Push to Warehouse Screen (${escapeHtml(liveRoomCode)})</h2>
-                            <span class="text-xs font-bold text-slate-400">${entries.length} item${entries.length === 1 ? '' : 's'}</span>
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Ready to Push (${entries.length} Screen Cards)</span>
+                            <span class="text-[11px] text-slate-400">Auto-routes Hard Lines &amp; Clothing to their monitors</span>
                         </div>
                         ${entries.map(entry => {
-                            const zonesText = entry.zoneParts.map(p => `${p.zone} (${p.qty})`).join(' · ');
+                            const zonesText = entry.zoneParts.map(p => p.label || `${p.zone} (${p.qty})`).join(' · ');
                             const qtyDisplay = entry.department === 'clothing'
                                 ? (() => {
                                     const { keys, labels } = SIZE_SETS[entry.sizeType] || SIZE_SETS.adult;
                                     return keys.filter(k => (entry.sizes[k] || 0) > 0).map(k => `x${entry.sizes[k]} ${labels[k]}`).join(', ');
                                 })()
-                                : formatAutomaticContainerQty({ name: entry.name, qty: entry.totalQty, innerQty: entry.innerQty, boxQty: entry.boxQty }).primary;
+                                : formatAutomaticContainerQty({ name: entry.name, qty: entry.totalQty, extraBoxes: entry.extraBoxes, innerQty: entry.innerQty, boxQty: entry.boxQty }).primary;
 
                             return `
                                 <div class="p-3 rounded-xl bg-slate-950 border ${entry.urgent ? 'border-rose-600/70' : 'border-slate-800'} flex items-center justify-between gap-3">
@@ -1302,6 +1294,8 @@
                             `;
                         } else {
                             const qty = Number(item.qty) || 0;
+                            const extraBoxes = Number(item.extraBoxes) || 0;
+                            const isSelected = qty > 0 || extraBoxes > 0;
                             const { singular } = getSubUnitTerms(item.name);
                             const quickInnerBtn = item.innerQty > 0
                                 ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.innerQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold tabular-nums">+${escapeHtml(singular)} (${item.innerQty})</button>`
@@ -1309,13 +1303,16 @@
                             const quickBoxBtn = item.boxQty > 0
                                 ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box (${item.boxQty})</button>`
                                 : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+1 Box</button>`;
+                            const extraBoxesPill = extraBoxes > 0
+                                ? `<button type="button" data-dec-one-box-id="${item.id}" title="Tap to remove 1 Box" class="dec-one-box-btn px-2 py-1 rounded-lg bg-indigo-500/25 hover:bg-rose-950/80 border border-indigo-400/50 hover:border-rose-500/60 text-indigo-200 hover:text-rose-200 text-[10px] font-black tabular-nums">${extraBoxes} ${extraBoxes === 1 ? 'Box' : 'Boxes'} ×</button>`
+                                : '';
                             const quickBulkBtns = [5, 10, 20].map(step =>
                                 `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700/80 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`
                             ).join('');
 
                             rowsHtml += `
                                 <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border transition-all ${
-                                    qty > 0 ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80'
+                                    isSelected ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80'
                                 }">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-start gap-1.5 min-w-0">
@@ -1327,6 +1324,7 @@
                                             }">Urgent</button>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                            ${extraBoxesPill}
                                             ${quickInnerBtn}
                                             ${quickBoxBtn}
                                             ${quickBulkBtns}
@@ -1447,19 +1445,23 @@
                 btn.addEventListener('click', () => {
                     const item = catalog.find(i => i.id === btn.dataset.addOneBoxId);
                     if (!item) return;
-                    item.qty = (Number(item.qty) || 0) + 1;
-                    const boxMatch = String(item.note || '').match(/\b(\d+)\s+Box(?:es)?\b/i);
-                    if (boxMatch) {
-                        const nextBoxes = (parseInt(boxMatch[1], 10) || 0) + 1;
-                        item.note = item.note.replace(/\b\d+\s+Box(?:es)?\b/i, `${nextBoxes} ${nextBoxes === 1 ? 'Box' : 'Boxes'}`);
-                    } else {
-                        item.note = item.note ? `${item.note} · 1 Box` : '1 Box';
-                    }
+                    item.extraBoxes = (Number(item.extraBoxes) || 0) + 1;
                     saveState();
                     renderTabs();
                     updateHeaderAndBars();
                     renderMain();
                     showToast(`Added +1 Box to "${item.name}"`);
+                });
+            });
+            container.querySelectorAll('.dec-one-box-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = catalog.find(i => i.id === btn.dataset.decOneBoxId);
+                    if (!item) return;
+                    item.extraBoxes = Math.max(0, (Number(item.extraBoxes) || 0) - 1);
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
                 });
             });
             container.querySelectorAll('.qty-number-input').forEach(inp => {
@@ -1516,7 +1518,7 @@
             if (clearExisting) {
                 catalog.forEach(item => {
                     if (item.department === 'clothing') item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
-                    else { item.qty = 0; item.note = ''; }
+                    else { item.qty = 0; item.extraBoxes = 0; item.note = ''; }
                 });
             }
 
@@ -1715,7 +1717,7 @@
             document.getElementById('confirm-ok-btn').addEventListener('click', () => {
                 catalog.forEach(item => {
                     if (item.department === 'clothing') item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
-                    else { item.qty = 0; item.note = ''; }
+                    else { item.qty = 0; item.extraBoxes = 0; item.note = ''; }
                     item.urgent = false;
                 });
                 saveState();

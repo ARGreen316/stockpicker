@@ -46,24 +46,34 @@
         .in-progress-card {
             animation: pickingGlow 1.8s ease-in-out infinite;
         }
+        /* Active Monitor Glow driven by NumLock state across dual screens */
+        body.active-numpad-hardlines {
+            box-shadow: inset 0 0 0 5px #38bdf8, inset 0 0 42px rgba(56, 189, 248, 0.28);
+        }
+        body.active-numpad-clothing {
+            box-shadow: inset 0 0 0 5px #c084fc, inset 0 0 42px rgba(192, 132, 252, 0.28);
+        }
     </style>
 </head>
-<body class="min-h-screen lg:h-screen flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden lg:overflow-hidden">
+<body class="min-h-screen lg:h-screen flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden lg:overflow-hidden transition-shadow duration-300">
 
     <!-- Top Monitor Header & Live Numpad HUD -->
     <header class="shrink-0 sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-3 shadow-2xl">
-        <div class="w-full flex flex-wrap items-center justify-between gap-4">
+        <div class="w-full flex flex-wrap items-center justify-between gap-3">
 
-            <!-- Left: Title, Live Sync Status & Editable Room Code -->
-            <div class="flex flex-wrap items-center gap-3">
+            <!-- Left: Title, Department Screen Mode, Live Sync Status & Editable Room Code -->
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center">
+                    <div id="header-dept-icon" class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">Warehouse Pick Monitor</h1>
+                        <div class="flex items-center gap-2">
+                            <h1 id="board-main-title" class="text-lg sm:text-xl font-black tracking-tight text-white">Warehouse Pick Monitor</h1>
+                            <span id="numpad-active-screen-badge" class="hidden px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider">ACTIVE KEYPAD</span>
+                        </div>
                         <div class="flex items-center gap-2 text-xs text-slate-400">
                             <span id="live-status-pill" class="inline-flex items-center gap-1.5 text-emerald-400 font-bold">
                                 <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -77,22 +87,29 @@
                     </div>
                 </div>
 
+                <!-- Screen Department Switcher (All / Hard Lines / Clothing) -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-extrabold">
+                    <button type="button" data-board-dept="all" class="board-dept-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm">All</button>
+                    <button type="button" data-board-dept="hardlines" class="board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Hard Lines</button>
+                    <button type="button" data-board-dept="clothing" class="board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Clothing</button>
+                </div>
+
                 <!-- Editable Room Code -->
                 <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Room:</span>
-                    <input id="room-code-input" type="text" value="HP-STUDIO-01" class="w-32 bg-transparent text-xs font-black uppercase tracking-wider text-amber-300 focus:outline-none">
+                    <input id="room-code-input" type="text" value="HP-STUDIO-01" class="w-28 sm:w-32 bg-transparent text-xs font-black uppercase tracking-wider text-amber-300 focus:outline-none">
                 </div>
             </div>
 
-            <!-- Center: Single-Digit Numpad Readout & Undo -->
+            <!-- Center: Single-Digit Numpad Readout, NumLock Indicator & Undo -->
             <div class="flex items-center gap-2.5">
                 <div id="numpad-hud" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Key:</span>
-                    <span id="numpad-buffer-display" class="min-w-[2.5rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
-                    <span class="text-[11px] text-slate-400 hidden xl:inline">1st = Picking · 2nd = Clear</span>
+                    <span id="numlock-mode-pill" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider">NUM ON → HARD LINES</span>
+                    <span id="numpad-buffer-display" class="min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
+                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">Toggle NumLock for Clothing</span>
                 </div>
 
-                <button id="undo-clear-btn" type="button" disabled title="Undo last cleared item (or press 0 / - / Backspace)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-extrabold text-slate-200 transition-colors flex items-center gap-1.5">
+                <button id="undo-clear-btn" type="button" disabled title="Undo last cleared item (or press 0 / Ins / - / Backspace)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-extrabold text-slate-200 transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
                     </svg>
@@ -165,7 +182,7 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>Queue Clear — Ready for Incoming Picklists</span>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white">Scan QR on Phone to Send Picklists</h2>
+                    <h2 id="empty-board-heading" class="text-2xl sm:text-3xl font-black text-white">Scan QR on Phone to Send Picklists</h2>
                     <p class="text-sm sm:text-base text-slate-400 mt-2 leading-relaxed">
                         Items sent from shop-floor phones to Room <strong id="empty-room-label" class="text-amber-300">HP-STUDIO-01</strong> appear here in arrival order as slots <strong class="text-white">1–9</strong>. Press a number once to mark <strong class="text-sky-300">Picking</strong>, and a second time to <strong class="text-emerald-300">Clear</strong>.
                     </p>
@@ -226,12 +243,26 @@
     </div>
 
     <script>
-        const BOARD_STORAGE_KEY = 'hp_warehouse_monitor_fifo_v2';
+        const BOARD_STORAGE_KEY_PREFIX = 'hp_warehouse_monitor_fifo_v3';
+        const DUAL_SCREEN_CHANNEL_NAME = 'hp_warehouse_dual_screen_sync_v1';
         const REFRESH_INTERVAL_SECONDS = 60;
         const MAX_VISIBLE_SLOTS = 9;
 
         const FIRST_FLOOR_ZONES = ['minalima', 'scrib', 'robes', 'bear bunker', 'qudditch', 'quidditch', 'toys'];
 
+        // Map NumLock-OFF navigation keys (same physical 1-9 & 0 buttons on any USB/2.4GHz numpad) to slots 1-9 & Undo
+        const NUMLOCK_OFF_CODE_MAP = {
+            Numpad1: 1, Numpad2: 2, Numpad3: 3,
+            Numpad4: 4, Numpad5: 5, Numpad6: 6,
+            Numpad7: 7, Numpad8: 8, Numpad9: 9
+        };
+        const NUMLOCK_OFF_KEY_MAP = {
+            End: 1, ArrowDown: 2, PageDown: 3,
+            ArrowLeft: 4, Clear: 5, ArrowRight: 6,
+            Home: 7, ArrowUp: 8, PageUp: 9
+        };
+
+        let boardDepartment = 'all'; // 'all' | 'hardlines' | 'clothing'
         let roomCode = 'HP-STUDIO-01';
         let activeItems = [];
         let clearedHistory = [];
@@ -241,6 +272,18 @@
         let digitPreviewTimer = null;
         let secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
         let countdownInterval = null;
+        let lastDetectedNumLockState = true;
+        let dualScreenChannel = null;
+
+        try {
+            if ('BroadcastChannel' in window) {
+                dualScreenChannel = new BroadcastChannel(DUAL_SCREEN_CHANNEL_NAME);
+            }
+        } catch (e) {}
+
+        function getStorageKeyForDept() {
+            return `${BOARD_STORAGE_KEY_PREFIX}_${boardDepartment}`;
+        }
 
         function escapeHtml(str) {
             return String(str ?? '')
@@ -267,7 +310,15 @@
             toastTimer = setTimeout(() => {
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
-            }, 2200);
+            }, 2400);
+        }
+
+        function getTopicFromRoom(code, deptFilter = 'all') {
+            const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+            const base = `hp-stock-picker-${clean || 'hp-studio-01'}`;
+            if (deptFilter === 'hardlines') return `${base}-hardlines`;
+            if (deptFilter === 'clothing') return `${base}-clothing`;
+            return base;
         }
 
         function resolveItemFloor(item) {
@@ -284,11 +335,6 @@
             if (v.includes('ravenclaw')) return 'bg-sky-950/90 text-sky-300 border-sky-700/70';
             if (v.includes('hufflepuff')) return 'bg-amber-950/90 text-amber-300 border-amber-700/70';
             return 'bg-slate-800 text-slate-300 border-slate-700';
-        }
-
-        function getTopicFromRoom(code) {
-            const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-            return `hp-stock-picker-${clean || 'hp-studio-01'}`;
         }
 
         // Group any multi-size clothing lines for the same item into a single slot card
@@ -348,7 +394,7 @@
 
         function saveBoardState() {
             try {
-                localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify({
+                localStorage.setItem(getStorageKeyForDept(), JSON.stringify({
                     roomCode,
                     activeItems,
                     clearedHistory,
@@ -359,8 +405,12 @@
         }
 
         function loadBoardState() {
+            activeItems = [];
+            clearedHistory = [];
+            dismissedUids = new Set();
+            processedWaveIds = new Set();
             try {
-                const raw = localStorage.getItem(BOARD_STORAGE_KEY);
+                const raw = localStorage.getItem(getStorageKeyForDept());
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
                 if (parsed) {
@@ -387,7 +437,11 @@
 
             let addedCount = 0;
             const existingUids = new Set(activeItems.map(it => it.uid));
-            const consolidatedIncoming = consolidateClothingItems(payload.items);
+            const deptFilteredItems = payload.items.filter(it => {
+                if (boardDepartment === 'all') return true;
+                return (it.dept || 'hardlines') === boardDepartment;
+            });
+            const consolidatedIncoming = consolidateClothingItems(deptFilteredItems);
 
             consolidatedIncoming.forEach((rawItem, idx) => {
                 const uid = rawItem.uid || `${payload.waveId || Date.now()}::${idx}`;
@@ -413,8 +467,31 @@
             return addedCount;
         }
 
+        // Only lock slot numbers for items currently marked IN PROGRESS; all unmarked items flow smoothly into remaining slots
+        function syncStickySlots() {
+            const lockedSlots = new Set();
+            activeItems.forEach(it => {
+                if (it.inProgress && Number.isInteger(it.lockedSlot) && it.lockedSlot >= 1 && it.lockedSlot <= MAX_VISIBLE_SLOTS && !lockedSlots.has(it.lockedSlot)) {
+                    it.slotNum = it.lockedSlot;
+                    lockedSlots.add(it.lockedSlot);
+                } else {
+                    delete it.lockedSlot;
+                    delete it.slotNum;
+                }
+            });
+
+            const unpinnedItems = activeItems.filter(it => !it.slotNum);
+            let unpinnedCursor = 0;
+            for (let slot = 1; slot <= MAX_VISIBLE_SLOTS; slot++) {
+                if (lockedSlots.has(slot)) continue;
+                if (unpinnedCursor >= unpinnedItems.length) break;
+                unpinnedItems[unpinnedCursor].slotNum = slot;
+                unpinnedCursor++;
+            }
+        }
+
         async function fetchPicklistsFromCloud(manualTrigger = false) {
-            const topic = getTopicFromRoom(roomCode);
+            const topic = getTopicFromRoom(roomCode, boardDepartment);
             const statusText = document.getElementById('live-status-text');
             try {
                 const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
@@ -471,28 +548,132 @@
 
         function updateNumpadHud(flashDigit = '') {
             const display = document.getElementById('numpad-buffer-display');
-            if (!display) return;
-            display.textContent = flashDigit || '1–9';
+            if (display) display.textContent = flashDigit || '1–9';
+        }
+
+        // Apply active screen glow & badge based on NumLock state (ON = Hard Lines sky glow, OFF = Clothing purple glow)
+        function applyNumLockVisualState(isNumLockOn) {
+            lastDetectedNumLockState = !!isNumLockOn;
+            const body = document.body;
+            const badge = document.getElementById('numpad-active-screen-badge');
+            const hudPill = document.getElementById('numlock-mode-pill');
+
+            body.classList.remove('active-numpad-hardlines', 'active-numpad-clothing');
+
+            if (hudPill) {
+                if (isNumLockOn) {
+                    hudPill.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider';
+                    hudPill.textContent = 'NUM ON → HARD LINES';
+                } else {
+                    hudPill.className = 'px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-black uppercase tracking-wider';
+                    hudPill.textContent = 'NUM OFF → CLOTHING';
+                }
+            }
+
+            const isThisBoardActive =
+                boardDepartment === 'all' ||
+                (isNumLockOn && boardDepartment === 'hardlines') ||
+                (!isNumLockOn && boardDepartment === 'clothing');
+
+            if (isThisBoardActive) {
+                body.classList.add(isNumLockOn ? 'active-numpad-hardlines' : 'active-numpad-clothing');
+                if (badge) {
+                    badge.classList.remove('hidden');
+                    badge.className = isNumLockOn
+                        ? 'px-2 py-0.5 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-black uppercase tracking-wider'
+                        : 'px-2 py-0.5 rounded-lg bg-purple-500 text-white text-[10px] font-black uppercase tracking-wider';
+                    badge.textContent = 'ACTIVE KEYPAD';
+                }
+            } else if (badge) {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function updateDepartmentHeaderUI() {
+            const titleEl = document.getElementById('board-main-title');
+            const iconEl = document.getElementById('header-dept-icon');
+            const emptyHeading = document.getElementById('empty-board-heading');
+
+            document.querySelectorAll('.board-dept-btn').forEach(btn => {
+                const d = btn.dataset.boardDept;
+                const active = d === boardDepartment;
+                if (!active) {
+                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+                } else if (d === 'hardlines') {
+                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 shadow-sm';
+                } else if (d === 'clothing') {
+                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg bg-purple-500 text-white shadow-sm';
+                } else {
+                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm';
+                }
+            });
+
+            if (boardDepartment === 'hardlines') {
+                if (titleEl) titleEl.textContent = 'Hard Lines Pick Monitor';
+                if (emptyHeading) emptyHeading.textContent = 'Hard Lines Queue Clear — Ready';
+                if (iconEl) iconEl.className = 'w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center';
+            } else if (boardDepartment === 'clothing') {
+                if (titleEl) titleEl.textContent = 'Clothing Pick Monitor';
+                if (emptyHeading) emptyHeading.textContent = 'Clothing Queue Clear — Ready';
+                if (iconEl) iconEl.className = 'w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center';
+            } else {
+                if (titleEl) titleEl.textContent = 'Warehouse Pick Monitor';
+                if (emptyHeading) emptyHeading.textContent = 'Scan QR on Phone to Send Picklists';
+                if (iconEl) iconEl.className = 'w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center';
+            }
+
+            applyNumLockVisualState(lastDetectedNumLockState);
+        }
+
+        function setBoardDepartment(nextDept) {
+            boardDepartment = ['hardlines', 'clothing'].includes(nextDept) ? nextDept : 'all';
+            try {
+                const url = new URL(window.location.href);
+                if (boardDepartment === 'all') url.searchParams.delete('dept');
+                else url.searchParams.set('dept', boardDepartment);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+            loadBoardState();
+            updateDepartmentHeaderUI();
+            renderBoard();
+            fetchPicklistsFromCloud(false);
+        }
+
+        function executeNumpadAction(targetDept, actionType, slotNumber = 0) {
+            if (boardDepartment !== 'all' && boardDepartment !== targetDept) return;
+            if (actionType === 'undo') {
+                undoLastClearedItem();
+            } else if (actionType === 'slot' && slotNumber >= 1 && slotNumber <= MAX_VISIBLE_SLOTS) {
+                updateNumpadHud(String(slotNumber));
+                clearTimeout(digitPreviewTimer);
+                digitPreviewTimer = setTimeout(() => {
+                    updateNumpadHud();
+                }, 400);
+                clearSlotByDigit(slotNumber);
+            }
         }
 
         function undoLastClearedItem() {
             if (clearedHistory.length === 0) {
-                showToast('Nothing cleared yet to undo', true);
+                showToast('Nothing to undo', true);
                 return;
             }
-            const last = clearedHistory.pop();
-            delete last.clearedAt;
-            delete last.inProgress;
-            dismissedUids.delete(last.uid);
-            activeItems.unshift(last);
+            const restored = clearedHistory.pop();
+            delete restored.clearedAt;
+            delete restored.inProgress;
+            delete restored.lockedSlot;
+            delete restored.slotNum;
+            dismissedUids.delete(restored.uid);
+            activeItems.unshift(restored);
+            syncStickySlots();
             saveBoardState();
             renderBoard();
-            showToast(`Restored — ${last.name}`);
+            showToast(`Restored: ${restored.name}`);
         }
 
         function resetSessionClearedCount() {
             if (clearedHistory.length === 0) {
-                showToast('Session count is already 0', true);
+                showToast('Session cleared count is already 0', true);
                 return;
             }
             clearedHistory = [];
@@ -501,46 +682,49 @@
             showToast('Session cleared count reset to 0');
         }
 
-        // Clear item by its single-digit slot number (1–9) — 1st press marks "In Progress / Picking", 2nd press clears!
         function clearSlotByDigit(slotNumber) {
-            if (slotNumber < 1 || slotNumber > MAX_VISIBLE_SLOTS) {
-                showToast('Press keys 1–9 on your numpad', true);
-                return;
-            }
-            const target = activeItems[slotNumber - 1] || null;
-
-            if (!target) {
-                showToast(`Slot ${slotNumber} is currently empty`, true);
+            if (!Number.isInteger(slotNumber) || slotNumber < 1 || slotNumber > MAX_VISIBLE_SLOTS) return;
+            syncStickySlots();
+            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
+            if (!targetItem) {
+                showToast(`No item in slot #${slotNumber}`, true);
                 return;
             }
 
-            // 1st press: toggle In Progress / Picking state so warehouse staff know someone is grabbing it
-            if (!target.inProgress) {
-                target.inProgress = true;
+            // Two-press workflow:
+            // 1st press -> Mark card "IN PROGRESS / PICKING" & lock its current slot number until cleared
+            // 2nd press -> Clear card off the board; unmarked items flow into any open gaps
+            if (!targetItem.inProgress) {
+                targetItem.inProgress = true;
+                targetItem.lockedSlot = slotNumber;
                 saveBoardState();
                 renderBoard();
-                showToast(`#${slotNumber} In Progress — ${target.name}`, true);
+                showToast(`Picking #${slotNumber}: ${targetItem.name} (press ${slotNumber} again to clear)`);
                 return;
             }
 
-            // 2nd press: clear item off the board
-            const cardEl = document.querySelector(`[data-line-number="${slotNumber}"]`);
+            const cardEl = document.querySelector(`.fifo-item-card[data-line-number="${slotNumber}"]`);
             if (cardEl) cardEl.classList.add('clearing-card');
 
             setTimeout(() => {
-                activeItems = activeItems.filter(it => it.uid !== target.uid);
-                dismissedUids.add(target.uid);
-                delete target.inProgress;
-                clearedHistory.push({ ...target, clearedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+                const idxNow = activeItems.findIndex(it => it.uid === targetItem.uid);
+                if (idxNow === -1) return;
+                const [removed] = activeItems.splice(idxNow, 1);
+                delete removed.inProgress;
+                delete removed.lockedSlot;
+                delete removed.slotNum;
+                removed.clearedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                dismissedUids.add(removed.uid);
+                clearedHistory.push(removed);
+                syncStickySlots();
                 saveBoardState();
                 renderBoard();
-                showToast(`Cleared #${slotNumber} — ${target.name}`);
-            }, 150);
+                showToast(`Cleared #${slotNumber}: ${removed.name}`);
+            }, 160);
         }
 
         function renderSlotCard(item, slotNum) {
             const isClothing = item.dept === 'clothing';
-            const isArmed = pendingSlotDigit === String(slotNum);
             const isPicking = !!item.inProgress;
             const floorStr = resolveItemFloor(item);
             const floorPillClass = floorStr === 'First Floor'
@@ -548,13 +732,11 @@
                 : 'bg-indigo-950/90 border-indigo-700/70 text-indigo-300';
             const houseHint = item.variantLabel || (['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].find(h => item.name.toLowerCase().includes(h.toLowerCase())) || '');
 
-            const cardBorderClass = isArmed
-                ? 'border-amber-400 ring-2 ring-amber-400/40 bg-slate-900/95'
-                : (isPicking
-                    ? 'border-sky-400 bg-sky-950/40 in-progress-card'
-                    : (item.urgent
-                        ? 'border-rose-500/80 hover:border-rose-400 bg-slate-900/95 shadow-rose-950/30'
-                        : 'border-slate-800 hover:border-amber-500/70 bg-slate-900/95'));
+            const cardBorderClass = isPicking
+                ? 'border-sky-400 bg-sky-950/40 in-progress-card'
+                : (item.urgent
+                    ? 'border-rose-500/80 hover:border-rose-400 bg-slate-900/95 shadow-rose-950/30'
+                    : 'border-slate-800 hover:border-amber-500/70 bg-slate-900/95');
 
             const slotBadgeClass = isPicking
                 ? 'bg-sky-400 text-slate-950 shadow-sky-500/40'
@@ -647,14 +829,21 @@
                 return;
             }
 
-            const visibleItems = activeItems.slice(0, MAX_VISIBLE_SLOTS);
-            const queuedItems = activeItems.slice(MAX_VISIBLE_SLOTS);
+            syncStickySlots();
+            const slotMap = new Map();
+            activeItems.forEach(it => {
+                if (it.slotNum >= 1 && it.slotNum <= MAX_VISIBLE_SLOTS) {
+                    slotMap.set(it.slotNum, it);
+                }
+            });
+            const visibleCount = slotMap.size;
+            const queuedItems = activeItems.filter(it => !it.slotNum);
 
             emptyState.classList.add('hidden');
             grid.classList.remove('hidden');
             summaryBar.classList.remove('hidden');
 
-            remainingEl.textContent = visibleItems.length;
+            remainingEl.textContent = visibleCount;
             completedEl.textContent = clearedHistory.length;
 
             if (queuedItems.length > 0) {
@@ -669,7 +858,14 @@
                 overflowBar.classList.add('hidden');
             }
 
-            grid.innerHTML = visibleItems.map((item, idx) => renderSlotCard(item, idx + 1)).join('');
+            const slotsHtml = [];
+            for (let slotNum = 1; slotNum <= MAX_VISIBLE_SLOTS; slotNum++) {
+                const slotItem = slotMap.get(slotNum);
+                if (slotItem) {
+                    slotsHtml.push(renderSlotCard(slotItem, slotNum));
+                }
+            }
+            grid.innerHTML = slotsHtml.join('');
 
             grid.querySelectorAll('.fifo-item-card').forEach(card => {
                 card.addEventListener('click', () => {
@@ -710,8 +906,11 @@
                     const [restored] = clearedHistory.splice(idx, 1);
                     delete restored.clearedAt;
                     delete restored.inProgress;
+                    delete restored.lockedSlot;
+                    delete restored.slotNum;
                     dismissedUids.delete(restored.uid);
                     activeItems.unshift(restored);
+                    syncStickySlots();
                     saveBoardState();
                     renderBoard();
                     showToast(`Restored ${restored.name}`);
@@ -753,7 +952,16 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlDept = (params.get('dept') || '').toLowerCase();
+                if (urlDept === 'hardlines' || urlDept === 'clothing') {
+                    boardDepartment = urlDept;
+                }
+            } catch (e) {}
+
             loadBoardState();
+            updateDepartmentHeaderUI();
             updateNumpadHud();
             renderBoard();
             const defaultShopUrl = resolveDefaultShopFloorUrl();
@@ -762,6 +970,25 @@
             renderQrCodes(defaultShopUrl);
             fetchPicklistsFromCloud(false);
             startCountdownTimer();
+
+            document.querySelectorAll('.board-dept-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setBoardDepartment(btn.dataset.boardDept);
+                });
+            });
+
+            if (dualScreenChannel) {
+                dualScreenChannel.onmessage = (ev) => {
+                    const msg = ev && ev.data;
+                    if (!msg) return;
+                    if (msg.type === 'numlock_state') {
+                        applyNumLockVisualState(!!msg.numLockOn);
+                    } else if (msg.type === 'numpad_command') {
+                        applyNumLockVisualState(msg.targetDept === 'hardlines');
+                        executeNumpadAction(msg.targetDept, msg.actionType, msg.slotNumber);
+                    }
+                };
+            }
 
             document.getElementById('open-qr-modal-btn').addEventListener('click', () => {
                 document.getElementById('qr-modal-room-label').textContent = roomCode;
@@ -812,7 +1039,7 @@
                         { uid: `${nowId}-8`, floor: 'First Floor', zoneLabel: 'Robes', name: 'Ravenclaw Knitted School Cardigan', sizesBreakdown: [{ size: 'XS', qty: 1 }, { size: 'M', qty: 2 }, { size: 'XL', qty: 1 }], qtyLabel: 'x1 XS, x2 M, x1 XL', secondaryQty: '4 garments total', dept: 'clothing' }
                     ]
                 }, true);
-                showToast('Loaded demo wave (8 slots)!');
+                showToast('Loaded demo wave!');
             });
 
             document.getElementById('undo-clear-btn').addEventListener('click', () => {
@@ -827,27 +1054,59 @@
                 undoLastClearedItem();
             });
 
-            // Single-digit Numpad / Keyboard Listener (1–9 instant clear/picking; 0 / - / Backspace undo)
+            // Dual-Screen NumLock Numpad Listener:
+            // - NumLock ON (1–9, 0) -> Hard Lines Screen (sky-blue glow)
+            // - NumLock OFF (End/Down/PgDn/Left/5/Right/Home/Up/PgUp, Ins/0) -> Clothing Screen (purple glow)
             window.addEventListener('keydown', (e) => {
                 if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
 
-                if (e.key >= '1' && e.key <= '9') {
-                    e.preventDefault();
-                    const slotNum = Number(e.key);
-                    pendingSlotDigit = e.key;
-                    updateNumpadHud(e.key);
-                    clearTimeout(digitPreviewTimer);
-                    digitPreviewTimer = setTimeout(() => {
-                        pendingSlotDigit = '';
-                        updateNumpadHud();
-                    }, 350);
-                    clearSlotByDigit(slotNum);
+                const numLockOn = typeof e.getModifierState === 'function' ? e.getModifierState('NumLock') : true;
+
+                // If user pressed the physical NumLock key to switch active screen, update glow immediately across both windows
+                if (e.key === 'NumLock' || e.code === 'NumLock') {
+                    applyNumLockVisualState(numLockOn);
+                    if (dualScreenChannel) {
+                        dualScreenChannel.postMessage({ type: 'numlock_state', numLockOn });
+                    }
                     return;
                 }
 
-                if (e.key === '0' || e.key === 'Backspace' || e.key === '-') {
+                // 1. NumLock ON digits (1–9) -> Hard Lines Screen
+                if (e.key >= '1' && e.key <= '9') {
                     e.preventDefault();
-                    undoLastClearedItem();
+                    const slotNum = Number(e.key);
+                    applyNumLockVisualState(true);
+                    if (dualScreenChannel) {
+                        dualScreenChannel.postMessage({ type: 'numpad_command', targetDept: 'hardlines', actionType: 'slot', slotNumber: slotNum });
+                    }
+                    executeNumpadAction('hardlines', 'slot', slotNum);
+                    return;
+                }
+
+                // 2. NumLock OFF navigation keys on numpad (End=1, Down=2, PgDn=3, Left=4, 5=5, Right=6, Home=7, Up=8, PgUp=9) -> Clothing Screen
+                const offSlot = (e.code && e.code.startsWith('Numpad') && !numLockOn && NUMLOCK_OFF_CODE_MAP[e.code])
+                    || (!numLockOn && NUMLOCK_OFF_KEY_MAP[e.key])
+                    || (e.key === 'Clear' ? 5 : 0);
+
+                if (offSlot >= 1 && offSlot <= 9) {
+                    e.preventDefault();
+                    applyNumLockVisualState(false);
+                    if (dualScreenChannel) {
+                        dualScreenChannel.postMessage({ type: 'numpad_command', targetDept: 'clothing', actionType: 'slot', slotNumber: offSlot });
+                    }
+                    executeNumpadAction('clothing', 'slot', offSlot);
+                    return;
+                }
+
+                // 3. Undo key (0 / Ins / - / Backspace) routes to whichever screen NumLock currently selects
+                if (e.key === '0' || e.key === 'Insert' || e.code === 'Numpad0' || e.key === 'Backspace' || e.key === '-') {
+                    e.preventDefault();
+                    const targetDept = numLockOn ? 'hardlines' : 'clothing';
+                    applyNumLockVisualState(numLockOn);
+                    if (dualScreenChannel) {
+                        dualScreenChannel.postMessage({ type: 'numpad_command', targetDept, actionType: 'undo' });
+                    }
+                    executeNumpadAction(targetDept, 'undo');
                 }
             });
         });
