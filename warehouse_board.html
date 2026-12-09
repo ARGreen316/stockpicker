@@ -1342,14 +1342,15 @@
         }
 
         function resolveDefaultShopFloorUrl() {
+            const cleanRoom = String(roomCode || 'HP-STUDIO-01').trim().toUpperCase();
             try {
                 const loc = window.location;
                 if (loc && loc.protocol && loc.protocol.startsWith('http') && loc.pathname) {
                     const basePath = loc.pathname.replace(/[^/]*$/, '');
-                    return `${loc.origin}${basePath}shop_floor_live.html`;
+                    return `${loc.origin}${basePath}shop_floor_live.html?room=${encodeURIComponent(cleanRoom)}`;
                 }
             } catch (e) {}
-            return 'https://github.com';
+            return `https://github.com?room=${encodeURIComponent(cleanRoom)}`;
         }
 
         function renderQrCodes(targetUrl) {
@@ -1445,6 +1446,9 @@
             document.getElementById('room-code-input').addEventListener('change', (e) => {
                 roomCode = e.target.value.trim().toUpperCase() || 'HP-STUDIO-01';
                 e.target.value = roomCode;
+                const updatedUrl = resolveDefaultShopFloorUrl();
+                if (qrUrlInput) qrUrlInput.value = updatedUrl;
+                renderQrCodes(updatedUrl);
                 saveBoardState();
                 renderBoard();
                 fetchPicklistsFromCloud(true);

@@ -774,6 +774,14 @@
                     if (parsed && typeof parsed.replaceMode === 'boolean') liveReplaceMode = parsed.replaceMode;
                 }
             } catch (e) {}
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlRoom = (params.get('room') || '').trim().toUpperCase();
+                if (urlRoom) {
+                    liveRoomCode = urlRoom;
+                    saveLiveRoomPrefs();
+                }
+            } catch (e) {}
             updateRecallButtonVisibility();
         }
 
