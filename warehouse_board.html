@@ -106,8 +106,13 @@
                 <div id="numpad-hud" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800">
                     <span id="numlock-mode-pill" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider">NUM ON → HARD LINES</span>
                     <span id="numpad-buffer-display" class="min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
-                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">Toggle NumLock for Clothing</span>
+                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">* or / then 1–9 = OOS</span>
                 </div>
+
+                <button id="open-oos-drawer-btn" type="button" title="View & manage Out of Stock items/sizes synced to Shop Floor" class="px-3 py-2.5 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-700/70 text-xs font-extrabold text-rose-200 transition-colors flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span>OOS (<span id="oos-count-badge">0</span>)</span>
+                </button>
 
                 <button id="undo-clear-btn" type="button" disabled title="Undo last cleared item (or press 0 / Ins / - / Backspace)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-extrabold text-slate-200 transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -155,7 +160,7 @@
                 </button>
             </div>
             <div class="text-xs font-bold text-slate-400">
-                Numpad <span class="text-sky-300">1–9</span>: <span class="text-slate-200">1st press = Picking</span> · <span class="text-emerald-300">2nd press = Clear</span> · <span class="text-slate-200">0 / - / Backspace</span> Undo
+                Numpad <span class="text-sky-300">1–9</span>: <span class="text-slate-200">1st = Picking</span> · <span class="text-emerald-300">2nd = Clear</span> · <span class="text-rose-300">* or / then 1–9</span> = OOS · <span class="text-slate-200">0</span> Undo
             </div>
         </div>
 
@@ -217,6 +222,46 @@
         </div>
     </div>
 
+    <!-- Modal: Numpad Clothing Size OOS Selector (triggered when * or / + slot# is pressed on a multi-size Clothing card) -->
+    <div id="clothing-oos-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-rose-500/80 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 bg-rose-950/50 border-b border-rose-800/70 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-rose-300">Numpad Out-of-Stock Selector</span>
+                    <h2 id="clothing-oos-modal-title" class="text-base font-black text-white truncate">Garment Name</h2>
+                </div>
+                <button id="close-clothing-oos-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-300">Press the <strong class="text-rose-300">number key</strong> on your keypad for the out-of-stock size, or press <strong class="text-amber-300">0</strong> if the entire rail is empty:</p>
+                <div id="clothing-oos-options-list" class="space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-Over Drawer: Live Warehouse Out-of-Stock (OOS) Board -->
+    <div id="oos-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-md bg-slate-900 border-l border-rose-800/60 h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-black text-rose-300">Warehouse Out-of-Stock List</h2>
+                    <p class="text-xs text-slate-400">Synced live to all shop-floor phones · Tap Restocked when replenished</p>
+                </div>
+                <button id="close-oos-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div id="oos-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-2">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-4 border-t border-slate-800">
+                <button id="clear-all-oos-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 hover:border-rose-700 text-slate-200 hover:text-rose-200 text-xs font-black transition-colors">
+                    Clear All OOS Flags (All Restocked)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Slide-Over Drawer: Recently Cleared Log (for selective Undo) -->
     <div id="cleared-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end">
         <div class="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl">
@@ -248,6 +293,7 @@
 
     <script>
         const BOARD_STORAGE_KEY_PREFIX = 'hp_warehouse_monitor_fifo_v3';
+        const OOS_STORAGE_KEY = 'hp_warehouse_live_oos_v1';
         const DUAL_SCREEN_CHANNEL_NAME = 'hp_warehouse_dual_screen_sync_v1';
         const REFRESH_INTERVAL_SECONDS = 60;
         const MAX_VISIBLE_SLOTS = 9;
@@ -270,9 +316,12 @@
         let roomCode = 'HP-STUDIO-01';
         let activeItems = [];
         let clearedHistory = [];
+        let oosRegistry = {}; // key -> { key, name, dept, size, zoneLabel, flaggedAt }
         let dismissedUids = new Set();
         let processedWaveIds = new Set();
-        let pendingSlotDigit = '';
+        let oosArmTimer = null;
+        let armedOosDept = null; // 'hardlines' | 'clothing' | null
+        let activeClothingOosTarget = null; // { uid, slotNumber, item, options: [{ digit, size, qty }] }
         let digitPreviewTimer = null;
         let secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
         let countdownInterval = null;
@@ -405,6 +454,7 @@
                     dismissedUids: Array.from(dismissedUids).slice(-400),
                     processedWaveIds: Array.from(processedWaveIds).slice(-100)
                 }));
+                localStorage.setItem(OOS_STORAGE_KEY, JSON.stringify(oosRegistry));
             } catch (e) {}
         }
 
@@ -413,6 +463,13 @@
             clearedHistory = [];
             dismissedUids = new Set();
             processedWaveIds = new Set();
+            try {
+                const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
+                if (rawOos) {
+                    const parsedOos = JSON.parse(rawOos);
+                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
+                }
+            } catch (e) {}
             try {
                 const raw = localStorage.getItem(getStorageKeyForDept());
                 if (!raw) return;
@@ -425,6 +482,73 @@
                     if (Array.isArray(parsed.processedWaveIds)) processedWaveIds = new Set(parsed.processedWaveIds);
                 }
             } catch (e) {}
+        }
+
+        // Parse simple quantity label (e.g., "x4", "1 Box + x4", "2 Inners") to merge duplicate unpicked arrivals
+        function extractUnitQtyFromCard(card) {
+            if (card.secondaryQty) {
+                const m = String(card.secondaryQty).match(/(\d+)\s+units?\s+total/i);
+                if (m) return parseInt(m[1], 10) || 0;
+            }
+            const mSimple = String(card.qtyLabel || '').trim().match(/^x\s*(\d+)$/i);
+            if (mSimple) return parseInt(mSimple[1], 10) || 0;
+            return 0;
+        }
+
+        function mergeDuplicateIncomingItem(existing, incoming) {
+            if (incoming.urgent) existing.urgent = true;
+            if (incoming.note && !String(existing.note || '').includes(incoming.note)) {
+                existing.note = existing.note ? `${existing.note}; ${incoming.note}` : incoming.note;
+            }
+
+            // Combine destination zones cleanly (e.g., "Diagon Alley + Robes")
+            const existingZones = String(existing.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
+            const incomingZones = String(incoming.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
+            const mergedZones = [...new Set([...existingZones, ...incomingZones])];
+            existing.zoneLabel = mergedZones.join(' + ');
+
+            if (existing.dept === 'clothing') {
+                const parseSizes = (card) => {
+                    if (Array.isArray(card.sizesBreakdown) && card.sizesBreakdown.length > 0) {
+                        return card.sizesBreakdown.map(s => ({ size: String(s.size).toUpperCase(), qty: Number(s.qty) || 0 }));
+                    }
+                    const out = [];
+                    const rx = /x\s*(\d+)\s*([a-z0-9-]+)/gi;
+                    let m;
+                    while ((m = rx.exec(String(card.qtyLabel || ''))) !== null) {
+                        out.push({ size: m[2].toUpperCase(), qty: parseInt(m[1], 10) || 0 });
+                    }
+                    return out;
+                };
+                const baseSizes = parseSizes(existing);
+                const addSizes = parseSizes(incoming);
+                addSizes.forEach(ps => {
+                    const found = baseSizes.find(x => x.size === ps.size);
+                    if (found) found.qty += ps.qty;
+                    else baseSizes.push({ ...ps });
+                });
+                if (baseSizes.length > 0) {
+                    existing.sizesBreakdown = baseSizes;
+                    const totalGarments = baseSizes.reduce((s, x) => s + x.qty, 0);
+                    existing.qtyLabel = baseSizes.map(s => `x${s.qty} ${s.size}`).join(', ');
+                    existing.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
+                    existing.recentlyUpdatedBadge = `+${addSizes.reduce((s, x) => s + x.qty, 0)} ADDED`;
+                }
+                return;
+            }
+
+            // Hard Lines quantity merging
+            const prevUnits = extractUnitQtyFromCard(existing);
+            const addUnits = extractUnitQtyFromCard(incoming);
+            if (prevUnits > 0 && addUnits > 0) {
+                const combinedUnits = prevUnits + addUnits;
+                existing.qtyLabel = `x${combinedUnits}`;
+                existing.secondaryQty = '';
+                existing.recentlyUpdatedBadge = `+${addUnits} ADDED`;
+            } else {
+                existing.qtyLabel = `${existing.qtyLabel} + ${incoming.qtyLabel}`;
+                existing.recentlyUpdatedBadge = 'UPDATED';
+            }
         }
 
         function ingestWavePayload(payload, isReplacement = false) {
@@ -452,6 +576,24 @@
                 if (dismissedUids.has(uid) || existingUids.has(uid)) return;
                 existingUids.add(uid);
                 const normalizedItem = { ...rawItem, uid };
+
+                // Smart Quantity Merge: if the same product is already on the board AND NOT yet marked Picking (inProgress),
+                // merge into that existing card instead of taking up a second slot!
+                const unpickedMatch = activeItems.find(it =>
+                    !it.inProgress &&
+                    (it.dept || 'hardlines') === (normalizedItem.dept || 'hardlines') &&
+                    String(it.name || '').trim().toLowerCase() === String(normalizedItem.name || '').trim().toLowerCase()
+                );
+
+                if (unpickedMatch) {
+                    mergeDuplicateIncomingItem(unpickedMatch, normalizedItem);
+                    if (normalizedItem.urgent) {
+                        activeItems = [unpickedMatch, ...activeItems.filter(it => it.uid !== unpickedMatch.uid)];
+                    }
+                    addedCount++;
+                    return;
+                }
+
                 if (normalizedItem.urgent) {
                     activeItems.unshift(normalizedItem);
                 } else {
@@ -503,16 +645,27 @@
                 const text = await res.text();
                 const lines = text.trim().split(/\r?\n/).filter(Boolean);
                 let newItemsTotal = 0;
+                let oosUpdated = false;
 
                 lines.forEach(line => {
                     try {
                         const envelope = JSON.parse(line);
                         if (envelope && envelope.event === 'message' && envelope.message) {
-                            const wavePayload = JSON.parse(envelope.message);
-                            newItemsTotal += ingestWavePayload(wavePayload, false);
+                            const parsedMsg = JSON.parse(envelope.message);
+                            if (parsedMsg && parsedMsg.type === 'oos_sync' && parsedMsg.oosRegistry) {
+                                oosRegistry = parsedMsg.oosRegistry;
+                                oosUpdated = true;
+                            } else {
+                                newItemsTotal += ingestWavePayload(parsedMsg, false);
+                            }
                         }
                     } catch (err) {}
                 });
+
+                if (oosUpdated) {
+                    saveBoardState();
+                    renderBoard();
+                }
 
                 if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
                 secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
@@ -526,6 +679,208 @@
             } catch (e) {
                 if (statusText) statusText.textContent = 'RETRYING';
                 if (manualTrigger) showToast('Could not reach sync server — check internet', true);
+            }
+        }
+
+        async function broadcastOosRegistry() {
+            saveBoardState();
+            renderBoard();
+            const payload = JSON.stringify({
+                type: 'oos_sync',
+                updatedAt: new Date().toISOString(),
+                oosRegistry
+            });
+            const topics = [
+                getTopicFromRoom(roomCode, 'all'),
+                getTopicFromRoom(roomCode, 'hardlines'),
+                getTopicFromRoom(roomCode, 'clothing')
+            ];
+            try {
+                await Promise.all(topics.map(t =>
+                    fetch(`https://ntfy.sh/${encodeURIComponent(t)}`, {
+                        method: 'POST',
+                        headers: { 'Title': `OOS Sync (${roomCode})` },
+                        body: payload
+                    })
+                ));
+            } catch (e) {}
+        }
+
+        function armOosNumpadMode(targetDept) {
+            armedOosDept = targetDept;
+            clearTimeout(oosArmTimer);
+            const display = document.getElementById('numpad-buffer-display');
+            const hud = document.getElementById('numpad-hud');
+            if (display) {
+                display.textContent = 'OOS 1–9';
+                display.className = 'min-w-[4.5rem] text-center text-base font-black tracking-wider text-rose-400 tabular-nums animate-pulse';
+            }
+            if (hud) {
+                hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-rose-950/70 border-2 border-rose-500';
+            }
+            oosArmTimer = setTimeout(() => {
+                disarmOosNumpadMode();
+            }, 3500);
+        }
+
+        function disarmOosNumpadMode() {
+            armedOosDept = null;
+            clearTimeout(oosArmTimer);
+            const display = document.getElementById('numpad-buffer-display');
+            const hud = document.getElementById('numpad-hud');
+            if (display) {
+                display.textContent = '1–9';
+                display.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums';
+            }
+            if (hud) {
+                hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800';
+            }
+        }
+
+        function recordItemOrSizeOos(item, sizeLabel = '') {
+            const cleanName = String(item.name || '').trim();
+            const dept = item.dept || 'hardlines';
+            const szUpper = String(sizeLabel || '').trim().toUpperCase();
+            const key = `${dept}::${cleanName.toLowerCase()}::${szUpper}`;
+            oosRegistry[key] = {
+                key,
+                name: cleanName,
+                dept,
+                size: szUpper,
+                zoneLabel: item.zoneLabel || '',
+                flaggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+        }
+
+        function removeBoardCardAsHandled(targetItem, slotNumber, toastMsg) {
+            const cardEl = document.querySelector(`.fifo-item-card[data-line-number="${slotNumber}"]`);
+            if (cardEl) cardEl.classList.add('clearing-card');
+
+            setTimeout(() => {
+                const idxNow = activeItems.findIndex(it => it.uid === targetItem.uid);
+                if (idxNow === -1) return;
+                const [removed] = activeItems.splice(idxNow, 1);
+                delete removed.inProgress;
+                delete removed.lockedSlot;
+                delete removed.slotNum;
+                removed.clearedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                dismissedUids.add(removed.uid);
+                clearedHistory.push(removed);
+                syncStickySlots();
+                broadcastOosRegistry();
+                showToast(toastMsg, true);
+            }, 150);
+        }
+
+        function triggerOosOnSlot(slotNumber) {
+            disarmOosNumpadMode();
+            syncStickySlots();
+            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
+            if (!targetItem) {
+                showToast(`No item in slot #${slotNumber}`, true);
+                return;
+            }
+
+            // Hard Lines: immediately flag OOS, clear off board, and broadcast to shop floor
+            if ((targetItem.dept || 'hardlines') !== 'clothing') {
+                recordItemOrSizeOos(targetItem, '');
+                removeBoardCardAsHandled(targetItem, slotNumber, `OUT OF STOCK: ${targetItem.name}`);
+                return;
+            }
+
+            // Clothing: check sizes on the card
+            const sizes = Array.isArray(targetItem.sizesBreakdown) && targetItem.sizesBreakdown.length > 0
+                ? targetItem.sizesBreakdown
+                : (() => {
+                    const out = [];
+                    const rx = /x\s*(\d+)\s*([a-z0-9-]+)/gi;
+                    let m;
+                    while ((m = rx.exec(String(targetItem.qtyLabel || ''))) !== null) {
+                        out.push({ size: m[2].toUpperCase(), qty: parseInt(m[1], 10) || 0 });
+                    }
+                    return out;
+                })();
+
+            if (sizes.length <= 1) {
+                const onlySz = sizes[0] ? sizes[0].size : '';
+                recordItemOrSizeOos(targetItem, onlySz);
+                removeBoardCardAsHandled(targetItem, slotNumber, `OUT OF STOCK: ${targetItem.name}${onlySz ? ' (' + onlySz + ')' : ''}`);
+                return;
+            }
+
+            // Multiple sizes on this clothing card -> open numpad size selector ([1] S, [2] M, [0] ALL SIZES)
+            const options = sizes.slice(0, 9).map((s, idx) => ({
+                digit: idx + 1,
+                size: s.size,
+                qty: s.qty
+            }));
+            activeClothingOosTarget = {
+                uid: targetItem.uid,
+                slotNumber,
+                item: targetItem,
+                options
+            };
+
+            document.getElementById('clothing-oos-modal-title').textContent = targetItem.name;
+            const listEl = document.getElementById('clothing-oos-options-list');
+            listEl.innerHTML = options.map(opt => `
+                <button type="button" data-oos-digit="${opt.digit}" class="clothing-oos-choice-btn w-full p-3 rounded-2xl bg-slate-950 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500 flex items-center justify-between transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-black text-sm flex items-center justify-center">${opt.digit}</span>
+                        <span class="text-sm font-black text-white">Size ${escapeHtml(opt.size)}</span>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-black">x${opt.qty} requested</span>
+                </button>
+            `).join('') + `
+                <button type="button" data-oos-digit="0" class="clothing-oos-choice-btn w-full p-3 rounded-2xl bg-rose-950/60 hover:bg-rose-900 border border-rose-700 flex items-center justify-between transition-colors mt-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">0</span>
+                        <span class="text-sm font-black text-rose-200">ALL SIZES OUT OF STOCK</span>
+                    </div>
+                    <span class="text-xs font-bold text-rose-300">Clear entire card</span>
+                </button>
+            `;
+
+            listEl.querySelectorAll('.clothing-oos-choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    resolveClothingOosChoice(Number(btn.dataset.oosDigit));
+                });
+            });
+
+            document.getElementById('clothing-oos-modal').classList.remove('hidden');
+        }
+
+        function resolveClothingOosChoice(digit) {
+            const ctx = activeClothingOosTarget;
+            document.getElementById('clothing-oos-modal').classList.add('hidden');
+            activeClothingOosTarget = null;
+            if (!ctx) return;
+
+            const targetItem = activeItems.find(it => it.uid === ctx.uid);
+            if (!targetItem) return;
+
+            if (digit === 0) {
+                ctx.options.forEach(opt => recordItemOrSizeOos(targetItem, opt.size));
+                removeBoardCardAsHandled(targetItem, ctx.slotNumber, `ALL SIZES OOS: ${targetItem.name}`);
+                return;
+            }
+
+            const chosen = ctx.options.find(o => o.digit === digit);
+            if (!chosen) return;
+
+            recordItemOrSizeOos(targetItem, chosen.size);
+            const remaining = (targetItem.sizesBreakdown || []).filter(s => s.size !== chosen.size);
+
+            if (remaining.length === 0) {
+                removeBoardCardAsHandled(targetItem, ctx.slotNumber, `OOS (${chosen.size}): ${targetItem.name}`);
+            } else {
+                targetItem.sizesBreakdown = remaining;
+                const totalRem = remaining.reduce((s, x) => s + x.qty, 0);
+                targetItem.qtyLabel = remaining.map(s => `x${s.qty} ${s.size}`).join(', ');
+                targetItem.secondaryQty = `${totalRem} garment${totalRem === 1 ? '' : 's'} total`;
+                targetItem.note = targetItem.note ? `${targetItem.note}; ${chosen.size} OOS` : `${chosen.size} OOS`;
+                broadcastOosRegistry();
+                showToast(`Flagged ${targetItem.name} (${chosen.size}) Out of Stock!`, true);
             }
         }
 
@@ -645,9 +1000,33 @@
 
         function executeNumpadAction(targetDept, actionType, slotNumber = 0) {
             if (boardDepartment !== 'all' && boardDepartment !== targetDept) return;
+
+            // If the Clothing Size OOS selector modal is currently open, route digit presses straight to it
+            if (activeClothingOosTarget) {
+                if (actionType === 'undo') {
+                    resolveClothingOosChoice(0);
+                } else if (actionType === 'slot') {
+                    resolveClothingOosChoice(slotNumber);
+                }
+                return;
+            }
+
+            if (actionType === 'arm_oos') {
+                armOosNumpadMode(targetDept);
+                return;
+            }
+
             if (actionType === 'undo') {
+                if (armedOosDept) {
+                    disarmOosNumpadMode();
+                    return;
+                }
                 undoLastClearedItem();
             } else if (actionType === 'slot' && slotNumber >= 1 && slotNumber <= MAX_VISIBLE_SLOTS) {
+                if (armedOosDept === targetDept) {
+                    triggerOosOnSlot(slotNumber);
+                    return;
+                }
                 updateNumpadHud(String(slotNumber));
                 clearTimeout(digitPreviewTimer);
                 digitPreviewTimer = setTimeout(() => {
@@ -763,6 +1142,7 @@
                     <div class="min-w-0 flex-1 space-y-2">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             ${isPicking ? `<span class="px-2.5 py-0.5 rounded-lg bg-sky-400 text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider animate-pulse">PICKING · PRESS ${slotNum} TO CLEAR</span>` : ''}
+                            ${item.recentlyUpdatedBadge ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] sm:text-xs font-black uppercase tracking-wider">${escapeHtml(item.recentlyUpdatedBadge)}</span>` : ''}
                             ${item.urgent ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider animate-pulse">URGENT</span>` : ''}
                             <span class="px-2 py-0.5 rounded-lg border text-[11px] sm:text-xs font-black uppercase tracking-wider ${floorPillClass}">
                                 ${escapeHtml(floorStr)}
@@ -821,8 +1201,11 @@
             document.getElementById('empty-room-label').textContent = roomCode;
             clearedBadgeEl.textContent = clearedHistory.length;
             undoBtn.disabled = clearedHistory.length === 0;
+            const oosBadgeEl = document.getElementById('oos-count-badge');
+            if (oosBadgeEl) oosBadgeEl.textContent = Object.keys(oosRegistry).length;
 
             renderClearedDrawer();
+            renderOosDrawer();
 
             if (activeItems.length === 0) {
                 grid.innerHTML = '';
@@ -922,6 +1305,42 @@
             });
         }
 
+        function renderOosDrawer() {
+            const listEl = document.getElementById('oos-drawer-list');
+            if (!listEl) return;
+            const entries = Object.values(oosRegistry);
+
+            if (entries.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No items or clothing sizes flagged Out of Stock right now.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = entries.map(entry => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-rose-900/60 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white truncate">
+                            ${escapeHtml(entry.name)}
+                            ${entry.size ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">${escapeHtml(entry.size)}</span>` : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(entry.zoneLabel || entry.dept)} · Flagged ${escapeHtml(entry.flaggedAt || '')}</div>
+                    </div>
+                    <button type="button" data-restock-key="${escapeHtml(entry.key)}" class="restock-oos-btn px-2.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0 transition-colors">
+                        Restocked
+                    </button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.restock-oos-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = btn.dataset.restockKey;
+                    const item = oosRegistry[k];
+                    delete oosRegistry[k];
+                    broadcastOosRegistry();
+                    showToast(`Marked "${item ? item.name : 'item'}" Restocked!`);
+                });
+            });
+        }
+
         function resolveDefaultShopFloorUrl() {
             try {
                 const loc = window.location;
@@ -993,6 +1412,23 @@
                     }
                 };
             }
+
+            document.getElementById('open-oos-drawer-btn').addEventListener('click', () => {
+                renderOosDrawer();
+                document.getElementById('oos-drawer').classList.remove('hidden');
+            });
+            document.getElementById('close-oos-drawer-btn').addEventListener('click', () => {
+                document.getElementById('oos-drawer').classList.add('hidden');
+            });
+            document.getElementById('clear-all-oos-btn').addEventListener('click', () => {
+                oosRegistry = {};
+                broadcastOosRegistry();
+                showToast('Cleared all Out-of-Stock flags!');
+            });
+            document.getElementById('close-clothing-oos-btn').addEventListener('click', () => {
+                activeClothingOosTarget = null;
+                document.getElementById('clothing-oos-modal').classList.add('hidden');
+            });
 
             document.getElementById('open-qr-modal-btn').addEventListener('click', () => {
                 document.getElementById('qr-modal-room-label').textContent = roomCode;
@@ -1178,6 +1614,18 @@
                     if (dualScreenChannel) {
                         dualScreenChannel.postMessage({ type: 'numlock_state', numLockOn });
                     }
+                    return;
+                }
+
+                // 0. Prefix key (* or / or .) arms Out-of-Stock mode for the active screen
+                if (e.key === '*' || e.key === '/' || e.key === '.' || ['NumpadMultiply', 'NumpadDivide', 'NumpadDecimal'].includes(e.code)) {
+                    e.preventDefault();
+                    const targetDept = numLockOn ? 'hardlines' : 'clothing';
+                    applyNumLockVisualState(numLockOn);
+                    if (dualScreenChannel) {
+                        dualScreenChannel.postMessage({ type: 'numpad_command', targetDept, actionType: 'arm_oos' });
+                    }
+                    executeNumpadAction(targetDept, 'arm_oos');
                     return;
                 }
 

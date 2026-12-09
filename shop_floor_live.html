@@ -102,6 +102,11 @@
                         <span>Recall Last</span>
                     </button>
 
+                    <button id="open-oos-drawer-btn" type="button" title="View Warehouse Out-of-Stock Items & Clothing Sizes" class="px-2.5 py-2 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-700/70 text-xs font-extrabold text-rose-200 transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        <span>OOS (<span id="oos-count-badge">0</span>)</span>
+                    </button>
+
                     <!-- Overflow Menu -->
                     <div class="relative">
                         <button id="open-more-menu-btn" type="button" title="Live & Catalog Tools" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition-colors flex items-center justify-center">
@@ -412,11 +417,33 @@
         Sent!
     </div>
 
+    <!-- Slide-Over Drawer: Live Warehouse Out-of-Stock (OOS) Sizes & Items -->
+    <div id="oos-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-md bg-slate-900 border-l border-rose-800/60 h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-black text-rose-300">Warehouse Out-of-Stock Board</h2>
+                    <p class="text-xs text-slate-400">Live sizes &amp; items currently empty in the warehouse</p>
+                </div>
+                <button id="close-oos-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div id="oos-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-2">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-4 border-t border-slate-800 flex items-center justify-between gap-2">
+                <button id="sync-oos-now-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black">
+                    Refresh OOS Status
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEY = 'hp_shop_floor_live_poc_v1';
         const MASTER_SHARED_STORAGE_KEY = 'stock_picker_beta_catalog_v3';
         const LIVE_ROOM_STORAGE_KEY = 'hp_warehouse_live_room_v1';
         const LAST_WAVE_STORAGE_KEY = 'hp_shop_floor_last_wave_v1';
+        const OOS_STORAGE_KEY = 'hp_warehouse_live_oos_v1';
 
         const SIZE_SETS = {
             adult: { keys: ['xs', 's', 'm', 'l', 'xl', 'xxl'], labels: { xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: 'XXL' } },
@@ -455,6 +482,7 @@
 
         let catalog = [];
         let sectionFloors = {};
+        let oosRegistry = {}; // key -> { key, name, dept, size, zoneLabel, flaggedAt }
         let liveRoomCode = 'HP-STUDIO-01';
         let liveReplaceMode = false;
         let activeDepartment = 'hardlines';
@@ -670,6 +698,13 @@
         }
 
         function loadState() {
+            try {
+                const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
+                if (rawOos) {
+                    const parsedOos = JSON.parse(rawOos);
+                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
+                }
+            } catch (e) {}
             try {
                 const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(MASTER_SHARED_STORAGE_KEY);
                 if (raw) {
@@ -996,14 +1031,12 @@
             };
 
             try {
-                // Route simultaneously to combined channel + dedicated Hard Lines & Clothing monitor channels
                 await Promise.all([
                     postWaveToTopic(getTopicFromRoom(liveRoomCode, 'all'), itemsToSend),
                     postWaveToTopic(getTopicFromRoom(liveRoomCode, 'hardlines'), hardlinesItems),
                     postWaveToTopic(getTopicFromRoom(liveRoomCode, 'clothing'), clothingItems)
                 ]);
 
-                // Save snapshot for Recall Last button before clearing phone quantities
                 try {
                     const snapshotEntries = catalog
                         .filter(i => getItemTotalQty(i) > 0)
@@ -1024,7 +1057,6 @@
                     }));
                 } catch (snapErr) {}
 
-                // Auto-clear shop-floor quantities after sending so phone is ready for next wave
                 catalog.forEach(item => {
                     if (item.department === 'clothing') {
                         item.sizes = createEmptySizesMap(getItemSizeConfig(item).sizeType);
@@ -1106,8 +1138,118 @@
             });
         }
 
+        function isProductOrSizeOos(item, sizeLabel = '') {
+            const dept = item.department || 'hardlines';
+            const fullName = getWarehouseDisplayName(item).trim().toLowerCase();
+            const rawName = String(item.name || '').trim().toLowerCase();
+            const szUpper = String(sizeLabel || '').trim().toUpperCase();
+            return !!(
+                oosRegistry[`${dept}::${fullName}::${szUpper}`] ||
+                oosRegistry[`${dept}::${rawName}::${szUpper}`]
+            );
+        }
+
+        async function fetchLiveOosStatus(manualTrigger = false) {
+            const topic = getTopicFromRoom(liveRoomCode, 'all');
+            try {
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const text = await res.text();
+                const lines = text.trim().split(/\r?\n/).filter(Boolean);
+                let foundOosPayload = false;
+
+                lines.forEach(line => {
+                    try {
+                        const envelope = JSON.parse(line);
+                        if (envelope && envelope.event === 'message' && envelope.message) {
+                            const parsed = JSON.parse(envelope.message);
+                            if (parsed && parsed.type === 'oos_sync' && parsed.oosRegistry) {
+                                oosRegistry = parsed.oosRegistry;
+                                foundOosPayload = true;
+                            }
+                        }
+                    } catch (err) {}
+                });
+
+                if (foundOosPayload) {
+                    localStorage.setItem(OOS_STORAGE_KEY, JSON.stringify(oosRegistry));
+                    updateHeaderAndBars();
+                    renderMain();
+                    renderOosDrawer();
+                }
+                if (manualTrigger) {
+                    showToast(`Synced OOS list (${Object.keys(oosRegistry).length} flagged)`);
+                }
+            } catch (e) {
+                if (manualTrigger) showToast('Could not reach OOS sync server');
+            }
+        }
+
+        async function markOosRestockedFromPhone(oosKey) {
+            const entry = oosRegistry[oosKey];
+            delete oosRegistry[oosKey];
+            localStorage.setItem(OOS_STORAGE_KEY, JSON.stringify(oosRegistry));
+            updateHeaderAndBars();
+            renderMain();
+            renderOosDrawer();
+            showToast(`Marked "${entry ? entry.name : 'item'}" Restocked!`);
+
+            const payload = JSON.stringify({
+                type: 'oos_sync',
+                updatedAt: new Date().toISOString(),
+                oosRegistry
+            });
+            const topics = [
+                getTopicFromRoom(liveRoomCode, 'all'),
+                getTopicFromRoom(liveRoomCode, 'hardlines'),
+                getTopicFromRoom(liveRoomCode, 'clothing')
+            ];
+            try {
+                await Promise.all(topics.map(t =>
+                    fetch(`https://ntfy.sh/${encodeURIComponent(t)}`, {
+                        method: 'POST',
+                        headers: { 'Title': `OOS Sync (${liveRoomCode})` },
+                        body: payload
+                    })
+                ));
+            } catch (e) {}
+        }
+
+        function renderOosDrawer() {
+            const listEl = document.getElementById('oos-drawer-list');
+            if (!listEl) return;
+            const entries = Object.values(oosRegistry);
+            if (entries.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No items or clothing sizes flagged Out of Stock right now.</p>`;
+                return;
+            }
+            listEl.innerHTML = entries.map(entry => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-rose-900/60 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white truncate">
+                            ${escapeHtml(entry.name)}
+                            ${entry.size ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">${escapeHtml(entry.size)}</span>` : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(entry.zoneLabel || entry.dept)} · Flagged ${escapeHtml(entry.flaggedAt || '')}</div>
+                    </div>
+                    <button type="button" data-phone-restock-key="${escapeHtml(entry.key)}" class="phone-restock-btn px-2.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0">
+                        Restocked
+                    </button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.phone-restock-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    markOosRestockedFromPhone(btn.dataset.phoneRestockKey);
+                });
+            });
+        }
+
         function updateHeaderAndBars() {
             document.getElementById('header-room-badge').textContent = liveRoomCode;
+            const oosBadge = document.getElementById('oos-count-badge');
+            if (oosBadge) oosBadge.textContent = Object.keys(oosRegistry).length;
+            renderOosDrawer();
 
             const hlBtn = document.getElementById('dept-hardlines-btn');
             const clBtn = document.getElementById('dept-clothing-btn');
@@ -1263,12 +1405,20 @@
                         const displayItemName = cleanRedundantHouseName(item.name, groupName);
                         if (item.department === 'clothing') {
                             const totalGarmentQty = getItemTotalQty(item);
-                            const { keys, labels } = getItemSizeConfig(item);
+                            const { sizeType, keys, labels } = getItemSizeConfig(item);
                             const sizeSteppersHtml = keys.map(sz => {
                                 const val = Number((item.sizes && item.sizes[sz]) || 0);
+                                const isSzOos = isProductOrSizeOos(item, labels[sz]);
                                 return `
-                                    <div class="flex flex-col items-center p-1.5 rounded-xl border ${val > 0 ? 'bg-purple-950/40 border-purple-500/60' : 'bg-slate-950/80 border-slate-800/80'}">
-                                        <span class="text-[10px] font-black uppercase ${val > 0 ? 'text-purple-300' : 'text-slate-400'}">${labels[sz]}</span>
+                                    <div class="flex flex-col items-center p-1.5 rounded-xl border ${
+                                        isSzOos
+                                            ? 'bg-rose-950/50 border-rose-600/80'
+                                            : (val > 0 ? 'bg-purple-950/40 border-purple-500/60' : 'bg-slate-950/80 border-slate-800/80')
+                                    }">
+                                        <div class="flex items-center gap-1">
+                                            <span class="text-[10px] font-black uppercase ${isSzOos ? 'line-through text-rose-300' : (val > 0 ? 'text-purple-300' : 'text-slate-400')}">${labels[sz]}</span>
+                                            ${isSzOos ? `<span class="px-1 rounded bg-rose-600 text-white text-[8px] font-black">OOS</span>` : ''}
+                                        </div>
                                         <div class="flex items-center gap-1 mt-1">
                                             <button type="button" data-cloth-dec="${item.id}" data-size="${sz}" class="cloth-dec-btn w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">-</button>
                                             <input type="number" min="0" data-cloth-input="${item.id}" data-size="${sz}" value="${val}" class="cloth-qty-input w-7 text-center bg-transparent text-xs font-extrabold ${val > 0 ? 'text-white' : 'text-slate-500'} focus:outline-none">
@@ -1281,8 +1431,11 @@
                             rowsHtml += `
                                 <div class="p-3 rounded-xl border transition-all ${totalGarmentQty > 0 ? 'bg-slate-900 border-purple-500/50' : 'bg-slate-900/60 border-slate-800/80'} space-y-2.5">
                                     <div class="flex items-start justify-between gap-2">
-                                        <div class="flex items-start gap-1.5 min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
                                             <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(displayItemName)}</span>
+                                            <button type="button" data-empty-peg-id="${item.id}" title="Auto-fill standard rail replenishment curve (skips OOS sizes) & mark Urgent" class="empty-peg-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500 border border-amber-500/50 text-amber-300 hover:text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors">
+                                                Empty Peg
+                                            </button>
                                             <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
                                                 item.urgent
                                                     ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
@@ -1291,7 +1444,7 @@
                                         </div>
                                         ${totalGarmentQty > 0 ? `<span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[11px] font-extrabold tabular-nums shrink-0">${totalGarmentQty} total</span>` : ''}
                                     </div>
-                                    <div class="grid ${keys.length === 3 ? 'grid-cols-3' : (keys.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6')} gap-1.5">
+                                    <div class="grid ${keys.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6'} gap-1.5">
                                         ${sizeSteppersHtml}
                                     </div>
                                 </div>
@@ -1300,6 +1453,7 @@
                             const qty = Number(item.qty) || 0;
                             const extraBoxes = Number(item.extraBoxes) || 0;
                             const isSelected = qty > 0 || extraBoxes > 0;
+                            const isItemOos = isProductOrSizeOos(item, '');
                             const { singular } = getSubUnitTerms(item.name);
                             const quickInnerBtn = item.innerQty > 0
                                 ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.innerQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-700/70 text-sky-300 text-[10px] font-extrabold tabular-nums">+${escapeHtml(singular)} (${item.innerQty})</button>`
@@ -1316,11 +1470,14 @@
 
                             rowsHtml += `
                                 <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border transition-all ${
-                                    isSelected ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80'
+                                    isItemOos
+                                        ? 'bg-rose-950/35 border-rose-600/70'
+                                        : (isSelected ? 'bg-slate-900 border-sky-500/50' : 'bg-slate-900/60 border-slate-800/80')
                                 }">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-start gap-1.5 min-w-0">
-                                            <span class="text-xs sm:text-sm font-bold text-white leading-snug break-words">${escapeHtml(displayItemName)}</span>
+                                            <span class="text-xs sm:text-sm font-bold ${isItemOos ? 'text-rose-200' : 'text-white'} leading-snug break-words">${escapeHtml(displayItemName)}</span>
+                                            ${isItemOos ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">WAREHOUSE OOS</span>` : ''}
                                             <button type="button" data-urgent-id="${item.id}" title="Mark Urgent Empty Peg" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
                                                 item.urgent
                                                     ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
@@ -1409,6 +1566,43 @@
                     saveState();
                     renderMain();
                     showToast(item.urgent ? `Marked "${item.name}" URGENT!` : `Removed URGENT tag from "${item.name}"`);
+                });
+            });
+            container.querySelectorAll('.empty-peg-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = catalog.find(i => i.id === btn.dataset.emptyPegId);
+                    if (!item || item.department !== 'clothing') return;
+                    const { sizeType, keys, labels } = getItemSizeConfig(item);
+                    const standardCurve = sizeType === 'adult'
+                        ? { xs: 1, s: 2, m: 3, l: 3, xl: 2, xxl: 1 }
+                        : Object.fromEntries(keys.map(k => [k, 2]));
+
+                    if (!item.sizes) item.sizes = createEmptySizesMap(sizeType);
+                    let filledTotal = 0;
+                    let skippedOos = [];
+
+                    keys.forEach(sz => {
+                        if (isProductOrSizeOos(item, labels[sz])) {
+                            item.sizes[sz] = 0;
+                            skippedOos.push(labels[sz]);
+                        } else {
+                            const qtyToSet = standardCurve[sz] || 2;
+                            item.sizes[sz] = qtyToSet;
+                            filledTotal += qtyToSet;
+                        }
+                    });
+
+                    item.urgent = true;
+                    saveState();
+                    renderTabs();
+                    updateHeaderAndBars();
+                    renderMain();
+
+                    if (skippedOos.length > 0) {
+                        showToast(`Empty Peg filled (${filledTotal} pcs, Urgent) · Skipped OOS: ${skippedOos.join(', ')}`);
+                    } else {
+                        showToast(`Empty Peg filled (${filledTotal} pcs) & marked URGENT!`);
+                    }
                 });
             });
             container.querySelectorAll('.inc-qty-btn').forEach(btn => {
@@ -1644,6 +1838,19 @@
             updateHeaderAndBars();
             renderMain();
             if (!hasLocal) fetchGitCatalogIfAvailable(false);
+            fetchLiveOosStatus(false);
+            setInterval(() => fetchLiveOosStatus(false), 60000);
+
+            document.getElementById('open-oos-drawer-btn').addEventListener('click', () => {
+                renderOosDrawer();
+                document.getElementById('oos-drawer').classList.remove('hidden');
+            });
+            document.getElementById('close-oos-drawer-btn').addEventListener('click', () => {
+                document.getElementById('oos-drawer').classList.add('hidden');
+            });
+            document.getElementById('sync-oos-now-btn').addEventListener('click', () => {
+                fetchLiveOosStatus(true);
+            });
 
             // Floor & Dept Filters
             document.querySelectorAll('.floor-filter-btn').forEach(btn => {
