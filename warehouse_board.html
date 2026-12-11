@@ -637,34 +637,50 @@
         }
 
         async function fetchPicklistsFromCloud(manualTrigger = false) {
-            const topic = getTopicFromRoom(roomCode, boardDepartment);
+            const deptTopic = getTopicFromRoom(roomCode, boardDepartment);
+            const masterOosTopic = getTopicFromRoom(roomCode, 'all');
             const statusText = document.getElementById('live-status-text');
             try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const text = await res.text();
-                const lines = text.trim().split(/\r?\n/).filter(Boolean);
+                const topicsToPoll = deptTopic === masterOosTopic ? [deptTopic] : [deptTopic, masterOosTopic];
+                const responses = await Promise.all(
+                    topicsToPoll.map(t => fetch(`https://ntfy.sh/${encodeURIComponent(t)}/json?poll=1&since=24h`, { cache: 'no-store' }))
+                );
+                if (!responses[0].ok) throw new Error(`HTTP ${responses[0].status}`);
+
                 let newItemsTotal = 0;
-                let oosUpdated = false;
+                let latestOosPayload = null;
+                let latestOosTime = 0;
 
-                lines.forEach(line => {
-                    try {
-                        const envelope = JSON.parse(line);
-                        if (envelope && envelope.event === 'message' && envelope.message) {
-                            const parsedMsg = JSON.parse(envelope.message);
-                            if (parsedMsg && parsedMsg.type === 'oos_sync' && parsedMsg.oosRegistry) {
-                                oosRegistry = parsedMsg.oosRegistry;
-                                oosUpdated = true;
-                            } else {
-                                newItemsTotal += ingestWavePayload(parsedMsg, false);
+                for (const res of responses) {
+                    if (!res.ok) continue;
+                    const text = await res.text();
+                    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+                    lines.forEach(line => {
+                        try {
+                            const envelope = JSON.parse(line);
+                            if (envelope && envelope.event === 'message' && envelope.message) {
+                                const parsedMsg = JSON.parse(envelope.message);
+                                if (parsedMsg && parsedMsg.type === 'oos_sync' && parsedMsg.oosRegistry) {
+                                    const msgTime = parsedMsg.updatedAt ? Date.parse(parsedMsg.updatedAt) : (envelope.time ? envelope.time * 1000 : 0);
+                                    if (msgTime >= latestOosTime) {
+                                        latestOosTime = msgTime;
+                                        latestOosPayload = parsedMsg.oosRegistry;
+                                    }
+                                } else {
+                                    newItemsTotal += ingestWavePayload(parsedMsg, false);
+                                }
                             }
-                        }
-                    } catch (err) {}
-                });
+                        } catch (err) {}
+                    });
+                }
 
-                if (oosUpdated) {
+                if (latestOosPayload !== null) {
+                    oosRegistry = latestOosPayload;
                     saveBoardState();
                     renderBoard();
+                } else if (Object.keys(oosRegistry).length > 0) {
+                    // Ensure any locally preserved OOS flags are re-shared if channel history expired
+                    broadcastOosRegistry();
                 }
 
                 if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
