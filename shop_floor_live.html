@@ -2,7 +2,14 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shop Floor Live">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230284c7'/%3E%3Cpath d='M34 40h60v36H34zM52 88h24M64 76v12' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230284c7'/%3E%3Cpath d='M34 40h60v36H34zM52 88h24M64 76v12' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
     <title>Shop Floor Live Sender (PoC) — Stock Picker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,18 +122,18 @@
                                 <span>Paste Team Picklist</span>
                             </button>
                             <div class="my-1 border-t border-slate-800"></div>
-                            <button id="menu-add-product-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center gap-2.5">
-                                <span>+ Add Product to Master</span>
-                            </button>
-                            <button id="menu-delete-product-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-rose-300 hover:bg-slate-800 flex items-center gap-2.5">
-                                <span>Delete Product from Master</span>
-                            </button>
+                            <a id="menu-open-catalog-mgr-link" href="./catalog_manager.html" target="_blank" class="w-full px-4 py-2.5 text-left text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center gap-2.5">
+                                <span>Manage Products (Live) ↗</span>
+                            </a>
                             <div class="my-1 border-t border-slate-800"></div>
                             <button id="menu-recall-wave-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Recall Last Sent Wave</span>
                             </button>
                             <button id="menu-live-room-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-sky-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Warehouse Screen Room</span>
+                            </button>
+                            <button id="menu-install-app-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center gap-2.5">
+                                <span>📲 Add App to Home Screen</span>
                             </button>
                             <a href="./warehouse_board.html" target="_blank" class="w-full px-4 py-2.5 text-left text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-2.5">
                                 <span>Open Warehouse Monitor ↗</span>
@@ -225,43 +232,69 @@
         </div>
     </div>
 
+    <!-- Modal: Add to Home Screen Guide -->
+    <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-emerald-300">Install on Store Phone / iPad</h2>
+                <button id="close-install-app-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-slate-300 leading-relaxed">
+                <p>Pin <strong class="text-white">Shop Floor Live</strong> to the home screen so it opens full-screen without browser bars:</p>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                    <div class="font-extrabold text-sky-300">Android (Chrome / Edge):</div>
+                    <div>Tap the browser <strong class="text-white">⋮</strong> menu in the top corner → tap <strong class="text-white">Add to Home screen</strong> or <strong class="text-white">Install app</strong>.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                    <div class="font-extrabold text-amber-300">iPhone / iPad (Safari):</div>
+                    <div>Tap the <strong class="text-white">Share</strong> button at the bottom → scroll down and tap <strong class="text-white">Add to Home Screen</strong>.</div>
+                </div>
+                <div class="flex justify-end pt-1">
+                    <button type="button" id="done-install-app-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Got It</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Paste Team Picklist -->
-    <div id="whatsapp-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="whatsapp-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <h2 class="text-base font-extrabold text-indigo-400">Paste Team Picklist</h2>
                 <button id="close-whatsapp-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
             <form id="whatsapp-parse-form" class="p-5 space-y-4">
-                <textarea id="whatsapp-paste-input" rows="6" required placeholder="DIAGON ALLEY:&#10;DA SNOWGLOBE X 17&#10;X20 snitch keyrings" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Paste typed stock list below</label>
+                    <textarea id="whatsapp-paste-input" rows="6" required placeholder="DIAGON ALLEY:&#10;DA SNOWGLOBE X 17&#10;X20 snitch keyrings" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+                </div>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input type="checkbox" id="whatsapp-clear-existing" checked class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-indigo-500">
+                    <input type="checkbox" id="whatsapp-clear-existing" checked class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-indigo-500 focus:ring-indigo-500">
                     <span class="text-xs text-slate-300">Clear previous quantities before importing</span>
                 </label>
-                <div class="flex justify-end gap-2">
+                <div class="pt-1 flex items-center justify-end gap-2">
                     <button type="button" id="cancel-whatsapp-modal-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">Load Queue</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">Load Into Queue</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal: Live Warehouse Screen Room Setup -->
+    <!-- Modal: Warehouse Screen Room Setup -->
     <div id="live-room-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h2 class="text-base font-extrabold text-sky-300">Warehouse Live Screen Room</h2>
+                <h2 class="text-base font-extrabold text-sky-300">Warehouse Screen Room</h2>
                 <button id="close-live-room-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
             <form id="live-room-form" class="p-5 space-y-4">
                 <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Room Code</label>
-                    <input id="live-room-code-input" type="text" required placeholder="HP-STUDIO-01" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-black uppercase tracking-wider text-amber-300 focus:outline-none focus:border-sky-500">
-                    <p class="text-[11px] text-slate-400 mt-1">Matches the Room Code on <code class="text-sky-300">warehouse_board.html</code>.</p>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Room Code (must match warehouse monitor)</label>
+                    <input id="live-room-code-input" type="text" required value="HP-STUDIO-01" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-black uppercase tracking-wider text-amber-300 focus:outline-none focus:border-sky-500">
                 </div>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                     <input type="checkbox" id="live-room-replace-cb" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-sky-500">
-                    <span class="text-xs text-slate-300">Replace existing queue on warehouse screen when sending</span>
+                    <span class="text-xs text-slate-300">Replace existing board items instead of appending</span>
                 </label>
                 <div class="flex justify-end gap-2">
                     <button type="button" id="cancel-live-room-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
@@ -336,88 +369,6 @@
         </div>
     </div>
 
-    <!-- Modal: Add Product to Master Catalog -->
-    <div id="master-add-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-                <h2 class="text-base font-extrabold text-emerald-300">Add Product to Master List</h2>
-                <button id="close-master-add-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-            </div>
-            <form id="master-add-form" class="p-5 space-y-3.5 overflow-y-auto">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Department</label>
-                        <select id="master-add-dept" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-                            <option value="hardlines">Hard Lines</option>
-                            <option value="clothing">Clothing</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subsection / House</label>
-                        <input id="master-add-group" type="text" placeholder="General, Gryffindor..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
-                    </div>
-                </div>
-                <label class="flex items-center gap-2.5 cursor-pointer select-none p-2 rounded-xl bg-purple-950/30 border border-purple-700/50">
-                    <input type="checkbox" id="master-add-all-houses" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-purple-500 focus:ring-purple-500">
-                    <span class="text-xs font-bold text-purple-300">Create for all 4 Houses (Gryffindor, Slytherin, Ravenclaw &amp; Hufflepuff)</span>
-                </label>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Store Zone(s)</label>
-                    <div id="master-add-zones" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 max-h-36 overflow-y-auto"></div>
-                </div>
-                <div id="master-add-sizetype-wrap" class="hidden">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Clothing Size Range</label>
-                    <select id="master-add-sizetype" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-purple-300 focus:outline-none focus:border-purple-500">
-                        <option value="adult">Adult (XS – XXL)</option>
-                        <option value="robes">Robes (XXXXS – XXL)</option>
-                        <option value="kids">Kids (3-4Y – 13-14Y)</option>
-                        <option value="baby">Baby (0-3M, 3-6M, 6-9M)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product Name(s) — one per line</label>
-                    <textarea id="master-add-names" rows="3" required placeholder="e.g. Chocolate Frog" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"></textarea>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">SKU / Barcode</label>
-                        <input id="master-add-sku" type="text" placeholder="Optional" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600">
-                    </div>
-                    <div id="master-add-inner-wrap">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Inner / Pack</label>
-                        <input id="master-add-inner" type="number" min="0" placeholder="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600">
-                    </div>
-                    <div id="master-add-box-wrap">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Box Qty</label>
-                        <input id="master-add-box" type="number" min="0" placeholder="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600">
-                    </div>
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-1">
-                    <button type="button" id="cancel-master-add-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Save to Master List</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Delete Product from Master Catalog -->
-    <div id="master-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-                <h2 class="text-base font-extrabold text-rose-300">Delete Product from Master List</h2>
-                <button id="close-master-delete-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-            </div>
-            <div class="p-4 border-b border-slate-800 shrink-0">
-                <input id="master-delete-search" type="search" placeholder="Search item to remove from master list..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
-            </div>
-            <div id="master-delete-list" class="flex-1 overflow-y-auto p-4 space-y-1.5"></div>
-            <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between shrink-0">
-                <span class="text-[11px] text-slate-400">Saves automatically to browser &amp; JSON export</span>
-                <button type="button" id="done-master-delete-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Done</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notification -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl border border-emerald-400/30">
         Sent!
@@ -450,6 +401,7 @@
         const LIVE_ROOM_STORAGE_KEY = 'hp_warehouse_live_room_v1';
         const LAST_WAVE_STORAGE_KEY = 'hp_shop_floor_last_wave_v1';
         const OOS_STORAGE_KEY = 'hp_warehouse_live_oos_v1';
+        const LIVE_CATALOG_PATCH_KEY = 'hp_live_catalog_patch_v1';
 
         const SIZE_SETS = {
             adult: { keys: ['xs', 's', 'm', 'l', 'xl', 'xxl'], labels: { xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL', xxl: 'XXL' } },
@@ -489,6 +441,7 @@
         let catalog = [];
         let sectionFloors = {};
         let oosRegistry = {}; // key -> { key, name, dept, size, zoneLabel, flaggedAt }
+        let liveCatalogPatch = { updatedAt: 0, addedItems: [], removedKeys: [] };
         let liveRoomCode = 'HP-STUDIO-01';
         let liveReplaceMode = false;
         let activeDepartment = 'hardlines';
@@ -728,15 +681,100 @@
         async function fetchGitCatalogIfAvailable(manual = false) {
             try {
                 const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) {
-                    if (manual) showToast('No catalog.json found in repo');
-                    return;
+                if (res.ok) {
+                    const data = await res.json();
+                    applyImportedCatalog(data);
                 }
-                const data = await res.json();
-                applyImportedCatalog(data);
-                if (manual) showToast('Synced latest catalog.json!');
+            } catch (e) {}
+            await syncLiveCatalogPatchFromCloud(manual);
+        }
+
+        function buildCatalogFingerprint(item) {
+            const dept = item.department === 'clothing' ? 'clothing' : 'hardlines';
+            const sec = item.sectionId === 'quidditch' ? 'qudditch' : (item.sectionId || 'qudditch');
+            const grp = String(item.group || 'General').trim().toLowerCase();
+            const nm = String(item.name || '').trim().toLowerCase();
+            return `${dept}::${sec}::${grp}::${nm}`;
+        }
+
+        function applyLiveCatalogPatch(patch) {
+            if (!patch || typeof patch !== 'object') return;
+            liveCatalogPatch = {
+                updatedAt: Number(patch.updatedAt) || Date.now(),
+                addedItems: Array.isArray(patch.addedItems) ? patch.addedItems : [],
+                removedKeys: Array.isArray(patch.removedKeys) ? patch.removedKeys : []
+            };
+            try {
+                localStorage.setItem(LIVE_CATALOG_PATCH_KEY, JSON.stringify(liveCatalogPatch));
+            } catch (e) {}
+
+            const removedSet = new Set(liveCatalogPatch.removedKeys);
+            if (removedSet.size > 0) {
+                catalog = catalog.filter(it => !removedSet.has(buildCatalogFingerprint(it)));
+            }
+
+            const existingFps = new Set(catalog.map(it => buildCatalogFingerprint(it)));
+            liveCatalogPatch.addedItems.forEach((raw, idx) => {
+                const fp = buildCatalogFingerprint(raw);
+                if (removedSet.has(fp) || existingFps.has(fp)) return;
+                existingFps.add(fp);
+                const dept = raw.department === 'clothing' ? 'clothing' : 'hardlines';
+                const sizeType = dept === 'clothing' ? (raw.sizeType || inferSizeTypeFromText(raw.name)) : undefined;
+                catalog.push({
+                    id: raw.id || `${dept === 'clothing' ? 'cloth' : 'item'}-live-${Date.now()}-${idx}`,
+                    department: dept,
+                    sizeType,
+                    sectionId: raw.sectionId === 'quidditch' ? 'qudditch' : (raw.sectionId || 'qudditch'),
+                    group: raw.group || 'General',
+                    aisle: raw.aisle || '',
+                    sku: raw.sku || '',
+                    name: String(raw.name || 'New Item'),
+                    sizes: dept === 'clothing' ? createEmptySizesMap(sizeType) : undefined,
+                    qty: 0,
+                    extraBoxes: 0,
+                    note: '',
+                    urgent: false,
+                    innerQty: Number(raw.innerQty) || 0,
+                    boxQty: Number(raw.boxQty) || 0
+                });
+            });
+
+            saveState();
+            renderTabs();
+            updateHeaderAndBars();
+            renderMain();
+        }
+
+        async function syncLiveCatalogPatchFromCloud(manual = false) {
+            const clean = String(liveRoomCode || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+            const topic = `hp-stock-picker-${clean || 'hp-studio-01'}-catalog`;
+            try {
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const text = await res.text();
+                const lines = text.trim().split('\n').filter(Boolean);
+                let newestPatch = null;
+                lines.forEach(line => {
+                    try {
+                        const env = JSON.parse(line);
+                        if (env && env.message) {
+                            const parsed = JSON.parse(env.message);
+                            if (parsed && parsed.type === 'catalog_patch' && parsed.patch) {
+                                if (!newestPatch || (parsed.patch.updatedAt || 0) >= (newestPatch.updatedAt || 0)) {
+                                    newestPatch = parsed.patch;
+                                }
+                            }
+                        }
+                    } catch (e) {}
+                });
+                if (newestPatch) {
+                    applyLiveCatalogPatch(newestPatch);
+                    if (manual) showToast('Synced latest products from Team Leaders!');
+                } else if (manual) {
+                    showToast('Catalog is up to date!');
+                }
             } catch (e) {
-                if (manual) showToast('Could not fetch catalog.json');
+                if (manual) showToast('Could not reach live catalog sync');
             }
         }
 
@@ -807,11 +845,12 @@
                     if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
                 }
             } catch (e) {}
-        }
-
-        function saveLiveRoomPrefs() {
             try {
-                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({ roomCode: liveRoomCode, replaceMode: liveReplaceMode }));
+                const rawPatch = localStorage.getItem(LIVE_CATALOG_PATCH_KEY);
+                if (rawPatch) {
+                    const parsedPatch = JSON.parse(rawPatch);
+                    if (parsedPatch && typeof parsedPatch === 'object') liveCatalogPatch = parsedPatch;
+                }
             } catch (e) {}
         }
 
@@ -1139,6 +1178,7 @@
 
         function updateHeaderAndBars() {
             const roomBadge = document.getElementById('header-room-badge');
+            const catalogMgrLink = document.getElementById('menu-open-catalog-mgr-link');
             const summaryText = document.getElementById('status-summary-text');
             const percentText = document.getElementById('status-percent-text');
             const progressBar = document.getElementById('progress-bar');
@@ -1148,6 +1188,7 @@
             const secFilterLabel = document.getElementById('secondary-filter-label');
 
             if (roomBadge) roomBadge.textContent = liveRoomCode;
+            if (catalogMgrLink) catalogMgrLink.href = `./catalog_manager.html?room=${encodeURIComponent(liveRoomCode)}`;
             if (percentText) percentText.textContent = `Target: ${liveRoomCode}`;
 
             document.querySelectorAll('.floor-filter-btn').forEach(btn => {
@@ -1880,8 +1921,13 @@
             updateHeaderAndBars();
             renderOosDrawer();
             updateRecallButtonVisibility();
-            renderMain();
+            if (liveCatalogPatch && ((liveCatalogPatch.addedItems && liveCatalogPatch.addedItems.length > 0) || (liveCatalogPatch.removedKeys && liveCatalogPatch.removedKeys.length > 0))) {
+                applyLiveCatalogPatch(liveCatalogPatch);
+            } else {
+                renderMain();
+            }
             if (!hasLocal) fetchGitCatalogIfAvailable(false);
+            else syncLiveCatalogPatchFromCloud(false);
             pollWarehouseOosFromCloud(false);
 
             // Department & Floor Switchers
@@ -2026,36 +2072,45 @@
             document.getElementById('menu-live-room-btn').addEventListener('click', openRoomSetup);
             document.getElementById('close-live-room-btn').addEventListener('click', () => roomModal.classList.add('hidden'));
             document.getElementById('cancel-live-room-btn').addEventListener('click', () => roomModal.classList.add('hidden'));
-            document.getElementById('live-room-form').addEventListener('submit', (e) => {
+
+            const installAppModal = document.getElementById('install-app-modal');
+            document.getElementById('menu-install-app-btn')?.addEventListener('click', () => {
+                moreDrop.classList.add('hidden');
+                installAppModal.classList.remove('hidden');
+            });
+            document.getElementById('close-install-app-btn')?.addEventListener('click', () => installAppModal.classList.add('hidden'));
+            document.getElementById('done-install-app-btn')?.addEventListener('click', () => installAppModal.classList.add('hidden'));
+
+            document.getElementById('live-room-form')?.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const val = document.getElementById('live-room-code-input').value.trim().toUpperCase();
                 if (val) liveRoomCode = val;
-                liveReplaceMode = document.getElementById('live-room-replace-cb').checked;
+                liveReplaceMode = !!document.getElementById('live-room-replace-cb').checked;
                 saveLiveRoomPrefs();
                 updateHeaderAndBars();
-                pollWarehouseOosFromCloud(false);
                 roomModal.classList.add('hidden');
-                showToast(`Room set to ${liveRoomCode}`);
+                syncLiveCatalogPatchFromCloud(false);
+                pollWarehouseOosFromCloud(true);
             });
 
-            // Catalog JSON Tools
-            document.getElementById('menu-pull-git-btn').addEventListener('click', () => {
+            // JSON & Master Catalog Menu Handlers
+            document.getElementById('menu-pull-git-btn')?.addEventListener('click', () => {
                 moreDrop.classList.add('hidden');
                 fetchGitCatalogIfAvailable(true);
             });
-            document.getElementById('menu-export-json-btn').addEventListener('click', () => {
+            document.getElementById('menu-export-json-btn')?.addEventListener('click', () => {
                 moreDrop.classList.add('hidden');
                 exportMasterCatalogJSON();
             });
             const tempJsonModal = document.getElementById('temp-json-modal');
-            document.getElementById('menu-temp-json-btn').addEventListener('click', () => {
+            document.getElementById('menu-temp-json-btn')?.addEventListener('click', () => {
                 moreDrop.classList.add('hidden');
                 document.getElementById('temp-json-textarea').value = '';
                 tempJsonModal.classList.remove('hidden');
             });
-            document.getElementById('close-temp-json-btn').addEventListener('click', () => tempJsonModal.classList.add('hidden'));
-            document.getElementById('cancel-temp-json-btn').addEventListener('click', () => tempJsonModal.classList.add('hidden'));
-            document.getElementById('temp-json-file-input').addEventListener('change', (e) => {
+            document.getElementById('close-temp-json-btn')?.addEventListener('click', () => tempJsonModal.classList.add('hidden'));
+            document.getElementById('cancel-temp-json-btn')?.addEventListener('click', () => tempJsonModal.classList.add('hidden'));
+            document.getElementById('temp-json-file-input')?.addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
@@ -2063,7 +2118,7 @@
                     try {
                         applyImportedCatalog(JSON.parse(ev.target.result));
                         tempJsonModal.classList.add('hidden');
-                        showToast('Loaded catalog.json!');
+                        showToast('Loaded catalog JSON!');
                     } catch (err) {
                         showToast('Invalid JSON file');
                     }
@@ -2071,7 +2126,7 @@
                 reader.readAsText(file);
                 e.target.value = '';
             });
-            document.getElementById('apply-temp-json-btn').addEventListener('click', () => {
+            document.getElementById('apply-temp-json-btn')?.addEventListener('click', () => {
                 const raw = document.getElementById('temp-json-textarea').value.trim();
                 if (!raw) return;
                 try {
@@ -2083,180 +2138,37 @@
                 }
             });
 
-            // Add Product to Master Catalog Modal
-            const masterAddModal = document.getElementById('master-add-modal');
-            const masterAddDept = document.getElementById('master-add-dept');
-            document.getElementById('menu-add-product-btn').addEventListener('click', () => {
-                moreDrop.classList.add('hidden');
-                masterAddDept.value = activeDepartment;
-                const isCloth = activeDepartment === 'clothing';
-                document.getElementById('master-add-sizetype-wrap').classList.toggle('hidden', !isCloth);
-                document.getElementById('master-add-inner-wrap').classList.toggle('hidden', isCloth);
-                document.getElementById('master-add-box-wrap').classList.toggle('hidden', isCloth);
-                document.getElementById('master-add-all-houses').checked = false;
-                document.getElementById('master-add-group').value = '';
-                document.getElementById('master-add-names').value = '';
-                document.getElementById('master-add-sku').value = '';
-                document.getElementById('master-add-inner').value = '';
-                document.getElementById('master-add-box').value = '';
-                const defaultSec = activeSection !== 'all' ? activeSection : 'qudditch';
-                document.getElementById('master-add-zones').innerHTML = STORE_SECTIONS.map(sec => `
-                    <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 cursor-pointer select-none px-1.5 py-1 rounded hover:bg-slate-900">
-                        <input type="checkbox" value="${sec.id}" ${sec.id === defaultSec ? 'checked' : ''} class="master-zone-cb w-3.5 h-3.5 rounded border-slate-700 bg-slate-950 text-emerald-500">
-                        <span class="truncate">${escapeHtml(sec.label)}</span>
-                    </label>
-                `).join('');
-                masterAddModal.classList.remove('hidden');
-            });
-            masterAddDept.addEventListener('change', () => {
-                const isCloth = masterAddDept.value === 'clothing';
-                document.getElementById('master-add-sizetype-wrap').classList.toggle('hidden', !isCloth);
-                document.getElementById('master-add-inner-wrap').classList.toggle('hidden', isCloth);
-                document.getElementById('master-add-box-wrap').classList.toggle('hidden', isCloth);
-            });
-            document.getElementById('close-master-add-btn').addEventListener('click', () => masterAddModal.classList.add('hidden'));
-            document.getElementById('cancel-master-add-btn').addEventListener('click', () => masterAddModal.classList.add('hidden'));
-            document.getElementById('master-add-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const dept = masterAddDept.value === 'clothing' ? 'clothing' : 'hardlines';
-                const checkedZones = Array.from(document.querySelectorAll('.master-zone-cb:checked')).map(cb => cb.value);
-                if (checkedZones.length === 0) {
-                    showToast('Select at least 1 Store Zone');
-                    return;
-                }
-                const grp = document.getElementById('master-add-group').value.trim() || 'General';
-                const allHouses = document.getElementById('master-add-all-houses').checked;
-                const groups = allHouses ? ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'] : [grp];
-                const sizeType = document.getElementById('master-add-sizetype').value || 'adult';
-                const sku = document.getElementById('master-add-sku').value.trim();
-                const innerQty = Math.max(0, parseInt(document.getElementById('master-add-inner').value, 10) || 0);
-                const boxQty = Math.max(0, parseInt(document.getElementById('master-add-box').value, 10) || 0);
-                const names = document.getElementById('master-add-names').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-                if (names.length === 0) return;
-
-                let added = 0;
-                checkedZones.forEach(secId => {
-                    groups.forEach(g => {
-                        names.forEach((rawN, idx) => {
-                            const cleanN = cleanRedundantHouseName(rawN, g);
-                            if (dept === 'clothing') {
-                                catalog.push({
-                                    id: `cloth-${Date.now()}-${secId}-${g}-${idx}`,
-                                    department: 'clothing',
-                                    sizeType,
-                                    sectionId: secId,
-                                    group: g,
-                                    sku,
-                                    name: cleanN,
-                                    sizes: createEmptySizesMap(sizeType)
-                                });
-                            } else {
-                                catalog.push({
-                                    id: `item-${Date.now()}-${secId}-${g}-${idx}`,
-                                    department: 'hardlines',
-                                    sectionId: secId,
-                                    group: g,
-                                    sku,
-                                    name: cleanN,
-                                    qty: 0,
-                                    extraBoxes: 0,
-                                    note: '',
-                                    innerQty,
-                                    boxQty
-                                });
-                            }
-                            expandedSections[secId] = true;
-                            expandedGroups[`${dept}::${secId}::${g}`] = true;
-                            added++;
-                        });
-                    });
-                });
-
-                activeDepartment = dept;
-                saveState();
-                renderTabs();
-                updateHeaderAndBars();
-                renderMain();
-                masterAddModal.classList.add('hidden');
-                showToast(`Added ${added} item${added === 1 ? '' : 's'} to master list!`);
-            });
-
-            // Delete Product from Master Catalog Modal
-            const masterDelModal = document.getElementById('master-delete-modal');
-            const masterDelSearch = document.getElementById('master-delete-search');
-            const renderMasterDeleteList = () => {
-                const q = masterDelSearch.value.trim().toLowerCase();
-                const matches = catalog.filter(it => !q || `${it.name} ${it.group || ''} ${it.sectionId}`.toLowerCase().includes(q)).slice(0, 80);
-                document.getElementById('master-delete-list').innerHTML = matches.map(it => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-white truncate">${escapeHtml(it.name)}</div>
-                            <div class="text-[10px] text-slate-400">${escapeHtml(it.sectionId)} · ${escapeHtml(it.group || 'General')}</div>
-                        </div>
-                        <button type="button" data-del-master-id="${escapeHtml(it.id)}" class="del-master-btn px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-extrabold shrink-0">Delete</button>
-                    </div>
-                `).join('') || '<p class="text-xs text-slate-500 text-center py-6">No matching items</p>';
-
-                document.querySelectorAll('.del-master-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        catalog = catalog.filter(i => i.id !== btn.dataset.delMasterId);
-                        saveState();
-                        renderTabs();
-                        updateHeaderAndBars();
-                        renderMain();
-                        renderMasterDeleteList();
-                        showToast('Deleted from master list');
-                    });
-                });
-            };
-            document.getElementById('menu-delete-product-btn').addEventListener('click', () => {
-                moreDrop.classList.add('hidden');
-                masterDelSearch.value = '';
-                renderMasterDeleteList();
-                masterDelModal.classList.remove('hidden');
-            });
-            masterDelSearch.addEventListener('input', renderMasterDeleteList);
-            document.getElementById('close-master-delete-btn').addEventListener('click', () => masterDelModal.classList.add('hidden'));
-            document.getElementById('done-master-delete-btn').addEventListener('click', () => masterDelModal.classList.add('hidden'));
-
             // Barcode / SKU Quick-Scanner
             const scannerModal = document.getElementById('scanner-modal');
             const scannerVideo = document.getElementById('scanner-video');
-            const scannerStatus = document.getElementById('scanner-status-banner');
-            const manualSkuInput = document.getElementById('manual-sku-input');
             let scannerStream = null;
-            let scannerLoopId = null;
+            let scannerRaf = null;
 
-            const stopCamera = () => {
-                if (scannerLoopId) { cancelAnimationFrame(scannerLoopId); scannerLoopId = null; }
-                if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+            const stopCameraScanner = () => {
+                if (scannerRaf) { cancelAnimationFrame(scannerRaf); scannerRaf = null; }
+                if (scannerStream) {
+                    scannerStream.getTracks().forEach(t => t.stop());
+                    scannerStream = null;
+                }
                 if (scannerVideo) scannerVideo.srcObject = null;
             };
 
-            const handleScan = (rawCode) => {
-                const code = String(rawCode || '').trim().toLowerCase();
-                if (!code) return;
-                const match = catalog.find(i => i.sku && String(i.sku).trim().toLowerCase() === code)
-                    || catalog.find(i => i.name.toLowerCase().includes(code));
-                stopCamera();
-                scannerModal.classList.add('hidden');
+            const matchAndIncrementSku = (codeStr) => {
+                const needle = String(codeStr || '').trim().toLowerCase();
+                if (!needle) return false;
+                const match = catalog.find(it =>
+                    String(it.sku || '').toLowerCase() === needle ||
+                    it.name.toLowerCase().includes(needle)
+                );
                 if (!match) {
-                    searchQuery = rawCode.trim();
-                    document.getElementById('search-input').value = searchQuery;
-                    renderMain();
-                    showToast(`Filtered search for "${rawCode.trim()}"`);
-                    return;
+                    showToast(`No item matching "${codeStr}"`);
+                    return false;
                 }
-                activeDepartment = match.department === 'clothing' ? 'clothing' : 'hardlines';
-                activeFloor = 'all';
-                activeSection = match.sectionId;
-                appMode = 'setup';
-                expandedSections[match.sectionId] = true;
-                expandedGroups[`${activeDepartment}::${match.sectionId}::${match.group || 'General'}`] = true;
                 if (match.department === 'clothing') {
-                    const { keys } = getItemSizeConfig(match);
-                    const sz = keys.includes('m') ? 'm' : keys[0];
-                    match.sizes[sz] = (Number(match.sizes[sz]) || 0) + 1;
+                    const cfg = getItemSizeConfig(match);
+                    const defSz = cfg.keys.includes('m') ? 'm' : cfg.keys[0];
+                    if (!match.sizes) match.sizes = createEmptySizesMap(cfg.sizeType);
+                    match.sizes[defSz] = (Number(match.sizes[defSz]) || 0) + 1;
                 } else {
                     match.qty = (Number(match.qty) || 0) + 1;
                 }
@@ -2264,47 +2176,52 @@
                 renderTabs();
                 updateHeaderAndBars();
                 renderMain();
-                showToast(`Scanned: +1 ${getWarehouseDisplayName(match)}`);
+                showToast(`+1 ${getWarehouseDisplayName(match)}`);
+                return true;
             };
 
-            document.getElementById('open-scanner-btn').addEventListener('click', async () => {
-                manualSkuInput.value = '';
+            document.getElementById('open-scanner-btn')?.addEventListener('click', async () => {
                 scannerModal.classList.remove('hidden');
-                setTimeout(() => manualSkuInput.focus(), 50);
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    scannerStatus.textContent = 'Camera unavailable — scan with USB reader or type SKU below';
-                    return;
-                }
-                try {
-                    scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-                    scannerVideo.srcObject = scannerStream;
-                    if ('BarcodeDetector' in window) {
-                        const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
-                        scannerStatus.textContent = 'Camera ready — hold barcode in front of lens';
-                        const loop = async () => {
-                            if (!scannerStream) return;
-                            try {
-                                const codes = await detector.detect(scannerVideo);
-                                if (codes && codes.length > 0 && codes[0].rawValue) {
-                                    handleScan(codes[0].rawValue);
-                                    return;
-                                }
-                            } catch (e) {}
-                            scannerLoopId = requestAnimationFrame(loop);
-                        };
-                        scannerLoopId = requestAnimationFrame(loop);
-                    }
-                } catch (err) {
-                    scannerStatus.textContent = 'Camera permission denied — type or scan SKU below';
+                const manualInput = document.getElementById('manual-sku-input');
+                manualInput.value = '';
+                setTimeout(() => manualInput.focus(), 60);
+
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    try {
+                        scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                        scannerVideo.srcObject = scannerStream;
+                        if ('BarcodeDetector' in window) {
+                            const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128', 'qr_code'] });
+                            const scanLoop = async () => {
+                                if (!scannerStream) return;
+                                try {
+                                    const barcodes = await detector.detect(scannerVideo);
+                                    if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                                        if (matchAndIncrementSku(barcodes[0].rawValue)) {
+                                            stopCameraScanner();
+                                            scannerModal.classList.add('hidden');
+                                            return;
+                                        }
+                                    }
+                                } catch (e) {}
+                                scannerRaf = requestAnimationFrame(scanLoop);
+                            };
+                            scannerRaf = requestAnimationFrame(scanLoop);
+                        }
+                    } catch (e) {}
                 }
             });
-            document.getElementById('close-scanner-modal-btn').addEventListener('click', () => {
-                stopCamera();
+            document.getElementById('close-scanner-modal-btn')?.addEventListener('click', () => {
+                stopCameraScanner();
                 scannerModal.classList.add('hidden');
             });
-            document.getElementById('manual-sku-form').addEventListener('submit', (e) => {
+            document.getElementById('manual-sku-form')?.addEventListener('submit', (e) => {
                 e.preventDefault();
-                handleScan(manualSkuInput.value);
+                const val = document.getElementById('manual-sku-input').value.trim();
+                if (val && matchAndIncrementSku(val)) {
+                    stopCameraScanner();
+                    scannerModal.classList.add('hidden');
+                }
             });
         });
     </script>
