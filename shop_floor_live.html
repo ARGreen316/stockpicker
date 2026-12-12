@@ -1394,7 +1394,7 @@
 
                             const quickBoxBtn = item.boxQty > 0
                                 ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box (${item.boxQty})</button>`
-                                : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold">+1 Box</button>`;
+                                : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box${extraBoxes > 0 ? ` (${extraBoxes})` : ''}</button>`;
                             const extraBoxesPill = extraBoxes > 0
                                 ? `<button type="button" data-dec-one-box-id="${item.id}" title="Tap to remove 1 Box" class="dec-one-box-btn px-2 py-1 rounded-lg bg-indigo-500/25 hover:bg-rose-950/80 border border-indigo-400/50 hover:border-rose-500/60 text-indigo-200 hover:text-rose-200 text-[10px] font-black tabular-nums">${extraBoxes} ${extraBoxes === 1 ? 'Box' : 'Boxes'} ×</button>`
                                 : '';
@@ -1575,7 +1575,7 @@
                     renderTabs();
                     updateHeaderAndBars();
                     renderMain();
-                    showToast(`Added +1 Box to "${item.name}"`);
+                    showToast(`${item.extraBoxes} ${item.extraBoxes === 1 ? 'Box' : 'Boxes'} queued for "${item.name}"`);
                 });
             });
             container.querySelectorAll('.dec-one-box-btn').forEach(btn => {
@@ -1831,25 +1831,50 @@
             const hlEntries = allEntries.filter(e => e.dept === 'hardlines');
             const clEntries = allEntries.filter(e => e.dept === 'clothing');
 
-            // Send 1 single POST to the main room topic (prevents ntfy.sh burst rate-limiting / HTTP 429)
-            const mainTopic = getTopicFromRoom(liveRoomCode, 'all');
-            const payloadBody = JSON.stringify({
-                type: 'picklist_wave',
-                waveId,
-                roomCode: liveRoomCode,
-                replaceExisting: liveReplaceMode,
-                sentAt,
-                items: toBoardItems(allEntries)
-            });
+            const posts = [];
+            if (hlEntries.length > 0) {
+                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'hardlines'))}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        type: 'picklist_wave',
+                        waveId: `${waveId}-hl`,
+                        roomCode: liveRoomCode,
+                        replaceExisting: liveReplaceMode,
+                        sentAt,
+                        items: toBoardItems(hlEntries)
+                    }),
+                    headers: { 'Title': `Hard Lines Wave (${liveRoomCode})` }
+                }));
+            }
+            if (clEntries.length > 0) {
+                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'clothing'))}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        type: 'picklist_wave',
+                        waveId: `${waveId}-cl`,
+                        roomCode: liveRoomCode,
+                        replaceExisting: liveReplaceMode,
+                        sentAt,
+                        items: toBoardItems(clEntries)
+                    }),
+                    headers: { 'Title': `Clothing Wave (${liveRoomCode})` }
+                }));
+            }
+            posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'all'))}`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    type: 'picklist_wave',
+                    waveId,
+                    roomCode: liveRoomCode,
+                    replaceExisting: liveReplaceMode,
+                    sentAt,
+                    items: toBoardItems(allEntries)
+                }),
+                headers: { 'Title': `Stock Wave (${liveRoomCode})` }
+            }));
 
             try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(mainTopic)}`, {
-                    method: 'POST',
-                    body: payloadBody
-                });
-                if (!res || !res.ok) {
-                    throw new Error(`HTTP ${res ? res.status : 'ERR'}`);
-                }
+                await Promise.all(posts);
 
                 // Save snapshot for Recall Last before clearing phone quantities
                 const snapshotItems = catalog
@@ -1892,8 +1917,7 @@
                 renderMain();
                 showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${liveRoomCode}!`);
             } catch (err) {
-                const detail = (err && err.message) ? ` (${err.message})` : '';
-                showToast(`Send failed${detail} — check Wi-Fi / mobile data`);
+                showToast('Network error sending to screen — check connection');
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
             }

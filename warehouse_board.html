@@ -304,7 +304,7 @@
         const SHARED_CLEAR_STATE_PREFIX = 'hp_warehouse_shared_clear_v1';
         const OOS_STORAGE_KEY = 'hp_warehouse_live_oos_v1';
         const DUAL_SCREEN_CHANNEL_NAME = 'hp_warehouse_dual_screen_sync_v1';
-        const REFRESH_INTERVAL_SECONDS = 10;
+        const REFRESH_INTERVAL_SECONDS = 60;
         const MAX_VISIBLE_SLOTS = 9;
 
         const FIRST_FLOOR_ZONES = ['minalima', 'scrib', 'robes', 'bear bunker', 'qudditch', 'quidditch', 'toys'];
@@ -454,6 +454,48 @@
             return m ? (parseInt(m[1], 10) || 0) : 0;
         }
 
+        function parseBoxesAndUnitsFromLabel(label) {
+            const str = String(label || '').trim();
+            if (!str) return null;
+            // Reject clothing size labels like "x2 S, x3 M"
+            if (/x\s*\d+\s*[a-z0-9-]+/i.test(str) && !/box/i.test(str)) return null;
+
+            let boxes = 0;
+            let units = 0;
+            let matchedAny = false;
+
+            const boxRegex = /(\d+)\s*box(?:es)?/gi;
+            let bm;
+            while ((bm = boxRegex.exec(str)) !== null) {
+                boxes += parseInt(bm[1], 10) || 0;
+                matchedAny = true;
+            }
+
+            const unitRegex = /(?:^|[+\s])x\s*(\d+)(?=$|[+\s])/gi;
+            let um;
+            while ((um = unitRegex.exec(str)) !== null) {
+                units += parseInt(um[1], 10) || 0;
+                matchedAny = true;
+            }
+
+            if (!matchedAny) return null;
+            // Verify the entire string consisted only of Box and xN parts joined by '+'
+            const stripped = str
+                .replace(/\d+\s*box(?:es)?/gi, '')
+                .replace(/x\s*\d+/gi, '')
+                .replace(/[+\s]/g, '');
+            if (stripped.length > 0) return null;
+
+            return { boxes, units };
+        }
+
+        function formatBoxesAndUnitsLabel(boxes, units) {
+            const parts = [];
+            if (boxes > 0) parts.push(`${boxes} ${boxes === 1 ? 'Box' : 'Boxes'}`);
+            if (units > 0) parts.push(`x${units}`);
+            return parts.length > 0 ? parts.join(' + ') : 'x0';
+        }
+
         function consolidateBoardItems(itemsList) {
             const step1 = [];
             const clothingMap = new Map();
@@ -574,9 +616,13 @@
                                 });
                                 existingHouse.qtyLabel = existingHouse.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
                             } else {
-                                const prevU = extractUnitQtyFromCard({ qtyLabel: existingHouse.qtyLabel });
-                                const addU = extractUnitQtyFromCard({ qtyLabel: entry.qtyLabel });
-                                existingHouse.qtyLabel = (prevU > 0 && addU > 0) ? `x${prevU + addU}` : `${existingHouse.qtyLabel} + ${entry.qtyLabel}`;
+                                const prevParsed = parseBoxesAndUnitsFromLabel(existingHouse.qtyLabel);
+                                const addParsed = parseBoxesAndUnitsFromLabel(entry.qtyLabel);
+                                if (prevParsed && addParsed) {
+                                    existingHouse.qtyLabel = formatBoxesAndUnitsLabel(prevParsed.boxes + addParsed.boxes, prevParsed.units + addParsed.units);
+                                } else {
+                                    existingHouse.qtyLabel = `${existingHouse.qtyLabel} + ${entry.qtyLabel}`;
+                                }
                             }
                         }
 
@@ -633,11 +679,12 @@
                     target.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
                 }
             } else {
-                const prevUnits = extractUnitQtyFromCard(target);
-                const addUnits = extractUnitQtyFromCard(incoming);
-                if (prevUnits > 0 && addUnits > 0) {
-                    const combined = prevUnits + addUnits;
-                    target.qtyLabel = `x${combined}`;
+                const prevParsed = parseBoxesAndUnitsFromLabel(target.qtyLabel);
+                const addParsed = parseBoxesAndUnitsFromLabel(incoming.qtyLabel);
+                if (prevParsed && addParsed) {
+                    const totalBoxes = prevParsed.boxes + addParsed.boxes;
+                    const totalUnits = prevParsed.units + addParsed.units;
+                    target.qtyLabel = formatBoxesAndUnitsLabel(totalBoxes, totalUnits);
                     target.secondaryQty = '';
                 } else if (incoming.qtyLabel && incoming.qtyLabel !== target.qtyLabel) {
                     target.qtyLabel = `${target.qtyLabel} + ${incoming.qtyLabel}`;
@@ -1687,34 +1734,12 @@
                 try { liveEventSource.close(); } catch (e) {}
                 liveEventSource = null;
             }
-            if (!('EventSource' in window)) return;
-            // Always listen to the unified room topic ('all') and filter by boardDepartment locally
-            const topic = getTopicFromRoom(roomCode, 'all');
             const statusText = document.getElementById('live-status-text');
-            try {
-                liveEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=10m`);
-                liveEventSource.onopen = () => {
-                    if (statusText) statusText.textContent = 'LIVE · INSTANT + 10S';
-                };
-                liveEventSource.onmessage = (ev) => {
-                    try {
-                        const env = JSON.parse(ev.data);
-                        if (env && env.event === 'message' && env.message) {
-                            const parsed = JSON.parse(env.message);
-                            const msgEpoch = Number(env.time) || 0;
-                            ingestWavePayload(parsed, msgEpoch);
-                        }
-                    } catch (e) {}
-                };
-                liveEventSource.onerror = () => {
-                    if (statusText) statusText.textContent = 'LIVE · 10S AUTO';
-                };
-            } catch (e) {}
+            if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
         }
 
         async function fetchPicklistsFromCloud(manual = false) {
-            // Poll the unified room topic ('all') so 1 phone POST feeds All, Hard Lines, and Clothing screens
-            const topic = getTopicFromRoom(roomCode, 'all');
+            const topic = getTopicFromRoom(roomCode, boardDepartment);
             const statusText = document.getElementById('live-status-text');
             try {
                 const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
@@ -1722,20 +1747,18 @@
                 const text = await res.text();
                 const lines = text.trim().split('\n').filter(Boolean);
                 let totalNew = 0;
-                let waveMsgsSeen = 0;
                 lines.forEach(line => {
                     try {
                         const env = JSON.parse(line);
                         if (env && env.message) {
-                            const parsed = typeof env.message === 'string' ? JSON.parse(env.message) : env.message;
-                            if (parsed && parsed.type === 'picklist_wave') waveMsgsSeen++;
+                            const parsed = JSON.parse(env.message);
                             const msgEpoch = Number(env.time) || 0;
                             totalNew += ingestWavePayload(parsed, msgEpoch);
                         }
                     } catch (e) {}
                 });
-                if (statusText) statusText.textContent = `LIVE · ${waveMsgsSeen} WAVES`;
-                if (manual && totalNew === 0) showToast(`Synced (${waveMsgsSeen} waves in room ${roomCode})`, true);
+                if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                if (manual && totalNew === 0) showToast('Board is up to date');
             } catch (err) {
                 if (statusText) statusText.textContent = 'OFFLINE / RETRYING';
                 if (manual) showToast('Could not reach cloud sync', true);
