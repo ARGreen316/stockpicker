@@ -1735,7 +1735,32 @@
                 liveEventSource = null;
             }
             const statusText = document.getElementById('live-status-text');
-            if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+            if (!('EventSource' in window)) {
+                if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                return;
+            }
+            const topic = getTopicFromRoom(roomCode, boardDepartment);
+            try {
+                liveEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=5m`);
+                liveEventSource.onopen = () => {
+                    if (statusText) statusText.textContent = 'LIVE · INSTANT';
+                };
+                liveEventSource.onmessage = (ev) => {
+                    try {
+                        const env = JSON.parse(ev.data);
+                        if (env && env.event === 'message' && env.message) {
+                            const parsed = JSON.parse(env.message);
+                            const msgEpoch = Number(env.time) || 0;
+                            ingestWavePayload(parsed, msgEpoch);
+                        }
+                    } catch (e) {}
+                };
+                liveEventSource.onerror = () => {
+                    if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                };
+            } catch (e) {
+                if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+            }
         }
 
         async function fetchPicklistsFromCloud(manual = false) {
@@ -1764,7 +1789,10 @@
                         }
                     } catch (e) {}
                 });
-                if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                if (statusText) {
+                    const isStreamOpen = liveEventSource && liveEventSource.readyState === 1;
+                    statusText.textContent = isStreamOpen ? 'LIVE · INSTANT' : 'LIVE · 1M AUTO';
+                }
                 if (manual && totalNew === 0) showToast('Board is up to date');
             } catch (err) {
                 if (statusText) statusText.textContent = 'OFFLINE / RETRYING';
