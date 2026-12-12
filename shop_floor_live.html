@@ -823,6 +823,15 @@
             showToast('Downloaded updated master catalog.json!');
         }
 
+        function saveLiveRoomPrefs() {
+            try {
+                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({
+                    roomCode: liveRoomCode,
+                    replaceMode: liveReplaceMode
+                }));
+            } catch (e) {}
+        }
+
         function loadLiveRoomPrefs() {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
@@ -1865,7 +1874,11 @@
             }));
 
             try {
-                await Promise.all(posts);
+                const responses = await Promise.all(posts);
+                const failed = responses.find(r => !r || !r.ok);
+                if (failed) {
+                    throw new Error(`HTTP ${failed.status}`);
+                }
 
                 // Save snapshot for Recall Last before clearing phone quantities
                 const snapshotItems = catalog

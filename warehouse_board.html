@@ -304,7 +304,7 @@
         const SHARED_CLEAR_STATE_PREFIX = 'hp_warehouse_shared_clear_v1';
         const OOS_STORAGE_KEY = 'hp_warehouse_live_oos_v1';
         const DUAL_SCREEN_CHANNEL_NAME = 'hp_warehouse_dual_screen_sync_v1';
-        const REFRESH_INTERVAL_SECONDS = 60;
+        const REFRESH_INTERVAL_SECONDS = 10;
         const MAX_VISIBLE_SLOTS = 9;
 
         const FIRST_FLOOR_ZONES = ['minalima', 'scrib', 'robes', 'bear bunker', 'qudditch', 'quidditch', 'toys'];
@@ -1693,7 +1693,7 @@
             try {
                 liveEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=10m`);
                 liveEventSource.onopen = () => {
-                    if (statusText) statusText.textContent = 'LIVE · INSTANT';
+                    if (statusText) statusText.textContent = 'LIVE · INSTANT + 10S';
                 };
                 liveEventSource.onmessage = (ev) => {
                     try {
@@ -1706,7 +1706,7 @@
                     } catch (e) {}
                 };
                 liveEventSource.onerror = () => {
-                    if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                    if (statusText) statusText.textContent = 'LIVE · 10S AUTO';
                 };
             } catch (e) {}
         }
