@@ -1560,6 +1560,34 @@
                         renderOosDrawer();
                     } else if (msg.type === 'numlock_state') {
                         updateNumLockVisualState(!!msg.isNumLockOn);
+                    } else if (msg.type === 'relay_numpad_action') {
+                        const targetDept = msg.targetDept;
+                        if (boardDepartment !== targetDept) return;
+
+                        if (activeClothingOosTarget) {
+                            if (msg.action === 'escape') {
+                                document.getElementById('clothing-oos-modal').classList.add('hidden');
+                                activeClothingOosTarget = null;
+                            } else if (typeof msg.digit === 'number') {
+                                resolveClothingOosChoice(msg.digit);
+                            }
+                            return;
+                        }
+
+                        if (msg.action === 'arm_oos') {
+                            armOosNumpadMode();
+                        } else if (msg.action === 'undo_or_disarm') {
+                            if (armedOosDept) disarmOosNumpadMode();
+                            else undoLastCleared();
+                        } else if (msg.action === 'slot' && typeof msg.slotNum === 'number') {
+                            const disp = document.getElementById('numpad-buffer-display');
+                            if (disp && !armedOosDept) {
+                                disp.textContent = `#${msg.slotNum}`;
+                                clearTimeout(digitPreviewTimer);
+                                digitPreviewTimer = setTimeout(() => { disp.textContent = '1–9'; }, 900);
+                            }
+                            handleSlotPress(msg.slotNum);
+                        }
                     }
                 };
             }
@@ -1682,6 +1710,19 @@
                     }
                 } catch (err) {}
 
+                // Determine if this focused window should relay the keypress to the other department window
+                const relayTargetDept = (boardDepartment === 'hardlines' && !isNumLockOn)
+                    ? 'clothing'
+                    : ((boardDepartment === 'clothing' && isNumLockOn) ? 'hardlines' : null);
+
+                const sendRelay = (payload) => {
+                    try {
+                        if (dualScreenChannel && relayTargetDept) {
+                            dualScreenChannel.postMessage({ type: 'relay_numpad_action', targetDept: relayTargetDept, ...payload });
+                        }
+                    } catch (err) {}
+                };
+
                 if (activeClothingOosTarget) {
                     if (e.key >= '0' && e.key <= '9') {
                         e.preventDefault();
@@ -1701,12 +1742,20 @@
 
                 if (e.key === '*' || e.key === '/' || e.key === '.' || e.code === 'NumpadMultiply' || e.code === 'NumpadDivide' || e.code === 'NumpadDecimal') {
                     e.preventDefault();
+                    if (relayTargetDept) {
+                        sendRelay({ action: 'arm_oos' });
+                        return;
+                    }
                     armOosNumpadMode();
                     return;
                 }
 
                 if (e.key === '0' || e.code === 'Numpad0' || e.key === 'Insert' || e.key === '-' || e.code === 'NumpadSubtract' || e.key === 'Backspace') {
                     e.preventDefault();
+                    if (relayTargetDept) {
+                        sendRelay({ action: 'undo_or_disarm' });
+                        return;
+                    }
                     if (armedOosDept) disarmOosNumpadMode();
                     else undoLastCleared();
                     return;
@@ -1722,10 +1771,11 @@
                 }
 
                 if (slotNum !== null) {
-                    if (boardDepartment === 'hardlines' && !isNumLockOn) return;
-                    if (boardDepartment === 'clothing' && isNumLockOn) return;
-
                     e.preventDefault();
+                    if (relayTargetDept) {
+                        sendRelay({ action: 'slot', slotNum });
+                        return;
+                    }
                     const disp = document.getElementById('numpad-buffer-display');
                     if (disp && !armedOosDept) {
                         disp.textContent = `#${slotNum}`;
