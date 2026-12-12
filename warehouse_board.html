@@ -1688,7 +1688,8 @@
                 liveEventSource = null;
             }
             if (!('EventSource' in window)) return;
-            const topic = getTopicFromRoom(roomCode, boardDepartment);
+            // Always listen to the unified room topic ('all') and filter by boardDepartment locally
+            const topic = getTopicFromRoom(roomCode, 'all');
             const statusText = document.getElementById('live-status-text');
             try {
                 liveEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=10m`);
@@ -1712,7 +1713,8 @@
         }
 
         async function fetchPicklistsFromCloud(manual = false) {
-            const topic = getTopicFromRoom(roomCode, boardDepartment);
+            // Poll the unified room topic ('all') so 1 phone POST feeds All, Hard Lines, and Clothing screens
+            const topic = getTopicFromRoom(roomCode, 'all');
             const statusText = document.getElementById('live-status-text');
             try {
                 const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });

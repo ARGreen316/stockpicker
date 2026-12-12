@@ -1831,50 +1831,24 @@
             const hlEntries = allEntries.filter(e => e.dept === 'hardlines');
             const clEntries = allEntries.filter(e => e.dept === 'clothing');
 
-            const posts = [];
-            if (hlEntries.length > 0) {
-                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'hardlines'))}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'picklist_wave',
-                        waveId: `${waveId}-hl`,
-                        roomCode: liveRoomCode,
-                        replaceExisting: liveReplaceMode,
-                        sentAt,
-                        items: toBoardItems(hlEntries)
-                    })
-                }));
-            }
-            if (clEntries.length > 0) {
-                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'clothing'))}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'picklist_wave',
-                        waveId: `${waveId}-cl`,
-                        roomCode: liveRoomCode,
-                        replaceExisting: liveReplaceMode,
-                        sentAt,
-                        items: toBoardItems(clEntries)
-                    })
-                }));
-            }
-            posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'all'))}`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    type: 'picklist_wave',
-                    waveId,
-                    roomCode: liveRoomCode,
-                    replaceExisting: liveReplaceMode,
-                    sentAt,
-                    items: toBoardItems(allEntries)
-                })
-            }));
+            // Send 1 single POST to the main room topic (prevents ntfy.sh burst rate-limiting / HTTP 429)
+            const mainTopic = getTopicFromRoom(liveRoomCode, 'all');
+            const payloadBody = JSON.stringify({
+                type: 'picklist_wave',
+                waveId,
+                roomCode: liveRoomCode,
+                replaceExisting: liveReplaceMode,
+                sentAt,
+                items: toBoardItems(allEntries)
+            });
 
             try {
-                const responses = await Promise.all(posts);
-                const failed = responses.find(r => !r || !r.ok);
-                if (failed) {
-                    throw new Error(`HTTP ${failed.status}`);
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(mainTopic)}`, {
+                    method: 'POST',
+                    body: payloadBody
+                });
+                if (!res || !res.ok) {
+                    throw new Error(`HTTP ${res ? res.status : 'ERR'}`);
                 }
 
                 // Save snapshot for Recall Last before clearing phone quantities
@@ -1918,7 +1892,8 @@
                 renderMain();
                 showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${liveRoomCode}!`);
             } catch (err) {
-                showToast('Network error sending to screen — check connection');
+                const detail = (err && err.message) ? ` (${err.message})` : '';
+                showToast(`Send failed${detail} — check Wi-Fi / mobile data`);
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
             }
