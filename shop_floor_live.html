@@ -1874,7 +1874,13 @@
             }));
 
             try {
-                await Promise.all(posts);
+                const responses = await Promise.all(posts);
+                if (responses.some(r => r.status === 429)) {
+                    throw new Error('Server rate-limited (429) — wait 10s and tap Send again');
+                }
+                if (responses.some(r => !r.ok)) {
+                    throw new Error('Cloud sync rejected request');
+                }
 
                 // Save snapshot for Recall Last before clearing phone quantities
                 const snapshotItems = catalog
@@ -1917,7 +1923,7 @@
                 renderMain();
                 showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${liveRoomCode}!`);
             } catch (err) {
-                showToast('Network error sending to screen — check connection');
+                showToast((err && err.message) ? err.message : 'Network error sending to screen — check connection');
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
             }

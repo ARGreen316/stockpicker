@@ -1741,9 +1741,16 @@
         async function fetchPicklistsFromCloud(manual = false) {
             const topic = getTopicFromRoom(roomCode, boardDepartment);
             const statusText = document.getElementById('live-status-text');
+            const sinceParam = manual ? '2h' : '15m';
             try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('Network response not ok');
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=${sinceParam}`, { cache: 'no-store' });
+                if (res.status === 429) {
+                    if (statusText) statusText.textContent = 'RATE LIMITED · RETRYING';
+                    secondsUntilNextSync = 90;
+                    if (manual) showToast('Cloud busy (429) — retrying in 90s', true);
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const text = await res.text();
                 const lines = text.trim().split('\n').filter(Boolean);
                 let totalNew = 0;
@@ -1768,7 +1775,7 @@
         async function fetchOosUpdatesFromCloud() {
             const topic = getTopicFromRoom(roomCode, 'all');
             try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=30m`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const text = await res.text();
                 const lines = text.trim().split('\n').filter(Boolean);
