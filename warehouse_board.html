@@ -1720,18 +1720,20 @@
                 const text = await res.text();
                 const lines = text.trim().split('\n').filter(Boolean);
                 let totalNew = 0;
+                let waveMsgsSeen = 0;
                 lines.forEach(line => {
                     try {
                         const env = JSON.parse(line);
                         if (env && env.message) {
-                            const parsed = JSON.parse(env.message);
+                            const parsed = typeof env.message === 'string' ? JSON.parse(env.message) : env.message;
+                            if (parsed && parsed.type === 'picklist_wave') waveMsgsSeen++;
                             const msgEpoch = Number(env.time) || 0;
                             totalNew += ingestWavePayload(parsed, msgEpoch);
                         }
                     } catch (e) {}
                 });
-                if (statusText && !liveEventSource) statusText.textContent = 'LIVE · 1M AUTO';
-                if (manual && totalNew === 0) showToast('Board is up to date');
+                if (statusText) statusText.textContent = `LIVE · ${waveMsgsSeen} WAVES`;
+                if (manual && totalNew === 0) showToast(`Synced (${waveMsgsSeen} waves in room ${roomCode})`, true);
             } catch (err) {
                 if (statusText) statusText.textContent = 'OFFLINE / RETRYING';
                 if (manual) showToast('Could not reach cloud sync', true);

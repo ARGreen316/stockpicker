@@ -1842,8 +1842,7 @@
                         replaceExisting: liveReplaceMode,
                         sentAt,
                         items: toBoardItems(hlEntries)
-                    }),
-                    headers: { 'Title': `Hard Lines Wave (${liveRoomCode})` }
+                    })
                 }));
             }
             if (clEntries.length > 0) {
@@ -1856,8 +1855,7 @@
                         replaceExisting: liveReplaceMode,
                         sentAt,
                         items: toBoardItems(clEntries)
-                    }),
-                    headers: { 'Title': `Clothing Wave (${liveRoomCode})` }
+                    })
                 }));
             }
             posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'all'))}`, {
@@ -1869,8 +1867,7 @@
                     replaceExisting: liveReplaceMode,
                     sentAt,
                     items: toBoardItems(allEntries)
-                }),
-                headers: { 'Title': `Stock Wave (${liveRoomCode})` }
+                })
             }));
 
             try {
