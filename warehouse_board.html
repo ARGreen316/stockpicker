@@ -45,35 +45,18 @@
         .in-progress-card {
             animation: pickingGlow 1.8s ease-in-out infinite;
         }
+        @keyframes waveArriveFlash {
+            0% { background-color: rgba(16, 185, 129, 0.32); }
+            100% { background-color: #020617; }
+        }
+        body.wave-flash {
+            animation: waveArriveFlash 0.65s ease-out;
+        }
         body.active-numpad-hardlines {
             box-shadow: inset 0 0 0 5px #38bdf8, inset 0 0 42px rgba(56, 189, 248, 0.28);
         }
         body.active-numpad-clothing {
             box-shadow: inset 0 0 0 5px #c084fc, inset 0 0 42px rgba(192, 132, 252, 0.28);
-        }
-        @keyframes waveArrivalFlash {
-            0% { background-color: rgba(16, 185, 129, 0.26); }
-            100% { background-color: #020617; }
-        }
-        body.wave-arrived-flash {
-            animation: waveArrivalFlash 0.9s ease-out;
-        }
-        @media print {
-            body > *:not(#printable-poster-sheet) {
-                display: none !important;
-            }
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-                overflow: visible !important;
-                height: auto !important;
-            }
-            #printable-poster-sheet {
-                display: block !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                padding: 20px !important;
-            }
         }
     </style>
 </head>
@@ -99,7 +82,7 @@
                         <div class="flex items-center gap-2 text-xs text-slate-400">
                             <span id="live-status-pill" class="inline-flex items-center gap-1.5 text-emerald-400 font-bold">
                                 <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span id="live-status-text">LIVE · 1M AUTO</span>
+                                <span id="live-status-text">LIVE · INSTANT</span>
                             </span>
                             <span>·</span>
                             <span id="next-sync-countdown" class="font-bold text-slate-300 tabular-nums">Next check: 01:00</span>
@@ -128,7 +111,7 @@
                 <div id="numpad-hud" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800">
                     <span id="numlock-mode-pill" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider">NUM ON → HARD LINES</span>
                     <span id="numpad-buffer-display" class="min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
-                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">* or / + 1–9 = OOS · - + 1–9 = Unpick</span>
+                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">* or / then 1–9 = OOS · - then 1–9 = Unpick</span>
                 </div>
 
                 <button id="open-oos-drawer-btn" type="button" title="View & manage Out of Stock items/sizes synced to Shop Floor" class="px-3 py-2.5 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-700/70 text-xs font-extrabold text-rose-200 transition-colors flex items-center gap-1.5">
@@ -144,13 +127,12 @@
                 </button>
             </div>
 
-            <!-- Right: QR Code, Demo & Manual Sync Actions -->
+            <!-- Right: Chime Toggle, QR Code, Demo & Manual Sync Actions -->
             <div class="flex items-center gap-2">
-                <button id="toggle-chime-btn" type="button" title="Toggle incoming wave audio chime" class="px-3 py-2.5 rounded-xl bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-700/70 text-xs font-extrabold text-emerald-300 transition-colors flex items-center gap-1.5">
-                    <span id="chime-icon-label">🔔</span>
-                    <span id="chime-status-label" class="hidden sm:inline">Chime On</span>
+                <button id="toggle-chime-btn" type="button" title="Toggle incoming wave sound alert" class="px-3 py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/70 text-xs font-extrabold text-emerald-300 transition-colors">
+                    🔔 Chime On
                 </button>
-                <button id="open-qr-modal-btn" type="button" title="Show Shop Floor QR Code & Printable Posters" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-amber-300 transition-colors flex items-center gap-1.5">
+                <button id="open-qr-modal-btn" type="button" title="Show Shop Floor QR Code & Printable Signs" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-amber-300 transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h6v6H3V4zm12 0h6v6h-6V4zM3 14h6v6H3v-6zm12 2h2m4 0h-2m-2 4h4v-4"></path>
                     </svg>
@@ -191,9 +173,7 @@
         </div>
 
         <!-- Unified 3x3 Single-Digit Grid (Slots 1–9 filling full screen height & ultrawide width) -->
-        <div id="fifo-arrival-grid" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-3.5 sm:gap-4">
-            <!-- Populated dynamically via JS -->
-        </div>
+        <div id="fifo-arrival-grid" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-3.5 sm:gap-4"></div>
 
         <!-- Queued Overflow Preview Strip -->
         <div id="queued-overflow-bar" class="hidden shrink-0 mt-3 px-4 py-2.5 rounded-2xl bg-slate-900/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300">
@@ -226,11 +206,11 @@
         </footer>
     </main>
 
-    <!-- Modal: Shop Floor Live App QR Code -->
+    <!-- Modal: Shop Floor Live App QR Code & Printable Rollout Posters -->
     <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h2 class="text-base font-black text-amber-300">Shop Floor Live App QR Code</h2>
+                <h2 class="text-base font-black text-amber-300">Shop Floor QR &amp; Printable Signs</h2>
                 <button id="close-qr-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
             <div class="p-6 flex flex-col items-center text-center space-y-4">
@@ -245,19 +225,16 @@
                     <input id="qr-target-url-input" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-sky-300 focus:outline-none focus:border-amber-500">
                 </div>
                 <div class="w-full grid grid-cols-2 gap-2 pt-1">
-                    <button id="print-qr-poster-btn" type="button" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-colors">
+                    <button id="print-qr-poster-btn" type="button" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-colors">
                         🖨️ Print QR Poster
                     </button>
-                    <button id="print-numpad-legend-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-black transition-colors">
+                    <button id="print-numpad-legend-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-black transition-colors">
                         🖨️ Print Numpad Card
                     </button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Print-Only Laminated Poster / Cheat-Sheet Container -->
-    <div id="printable-poster-sheet" class="hidden"></div>
 
     <!-- Modal: Numpad Clothing Size / House OOS Selector -->
     <div id="clothing-oos-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -270,10 +247,8 @@
                 <button id="close-clothing-oos-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
             <div class="p-5 space-y-3">
-                <p class="text-xs text-slate-300">Press the <strong class="text-rose-300">number key</strong> on your keypad for the out-of-stock option, or press <strong class="text-amber-300">0</strong> if the entire bay is empty:</p>
-                <div id="clothing-oos-options-list" class="space-y-2">
-                    <!-- Populated dynamically -->
-                </div>
+                <p class="text-xs text-slate-300">Press the <strong class="text-rose-300">number key</strong> on your keypad for the out-of-stock option, or press <strong class="text-amber-300">0</strong> if the entire bay/rail is empty:</p>
+                <div id="clothing-oos-options-list" class="space-y-2"></div>
             </div>
         </div>
     </div>
@@ -288,12 +263,32 @@
                 </div>
                 <button id="close-oos-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
-            <div id="oos-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-2">
-                <!-- Populated dynamically -->
-            </div>
+            <div id="oos-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
             <div class="p-4 border-t border-slate-800">
                 <button id="clear-all-oos-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 hover:border-rose-700 text-slate-200 hover:text-rose-200 text-xs font-black transition-colors">
                     Clear All OOS Flags (All Restocked)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-Over Drawer: Recently Cleared Log -->
+    <div id="cleared-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Cleared This Session</h2>
+                    <p class="text-xs text-slate-400">Restore any item mistakenly cleared off the board</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="drawer-reset-count-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-800/70 text-[11px] font-extrabold text-rose-300">Reset Count</button>
+                    <button id="close-cleared-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+                </div>
+            </div>
+            <div id="cleared-history-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+            <div class="p-4 border-t border-slate-800">
+                <button id="drawer-undo-latest-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">
+                    Restore Most Recent Cleared Item
                 </button>
             </div>
         </div>
@@ -326,7 +321,7 @@
             Home: 7, ArrowUp: 8, PageUp: 9
         };
 
-        let boardDepartment = 'all'; // 'all' | 'hardlines' | 'clothing'
+        let boardDepartment = 'all';
         let roomCode = 'HP-STUDIO-01';
         let activeItems = [];
         let clearedHistory = [];
@@ -342,6 +337,7 @@
         let digitPreviewTimer = null;
         let secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
         let countdownInterval = null;
+        let liveEventSource = null;
         let lastDetectedNumLockState = true;
         let chimeEnabled = true;
         let dualScreenChannel = null;
@@ -352,13 +348,40 @@
             }
         } catch (e) {}
 
+        function playWaveArrivalAlert() {
+            document.body.classList.remove('wave-flash');
+            void document.body.offsetWidth;
+            document.body.classList.add('wave-flash');
+
+            if (!chimeEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.12 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.34);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.36);
+                });
+            } catch (e) {}
+        }
+
         function getStorageKeyForDept() {
             return `${BOARD_STORAGE_KEY_PREFIX}_${boardDepartment}`;
         }
 
-        function getSharedClearStateKey() {
-            const cleanRoom = String(roomCode || 'HP-STUDIO-01').trim().toUpperCase();
-            return `${SHARED_CLEAR_STATE_PREFIX}_${cleanRoom}`;
+        function getSharedClearKeyForRoom(code = roomCode) {
+            const clean = String(code || 'HP-STUDIO-01').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '-');
+            return `${SHARED_CLEAR_STATE_PREFIX}_${clean || 'HP-STUDIO-01'}`;
         }
 
         function escapeHtml(str) {
@@ -427,8 +450,7 @@
 
         function extractUnitQtyFromCard(item) {
             if (!item || !item.qtyLabel) return 0;
-            const str = String(item.qtyLabel);
-            const m = str.match(/x\s*(\d+)/i);
+            const m = String(item.qtyLabel).trim().match(/^x\s*(\d+)$/i);
             return m ? (parseInt(m[1], 10) || 0) : 0;
         }
 
@@ -488,6 +510,7 @@
 
             step1.forEach(item => {
                 if (!item) return;
+
                 const subEntries = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0
                     ? item.houseBreakdown.map(hb => ({
                         ...item,
@@ -541,18 +564,20 @@
                                 qtyLabel: entry.qtyLabel,
                                 sizesBreakdown: entry.sizesBreakdown
                             });
-                        } else if (dept === 'clothing' && Array.isArray(entry.sizesBreakdown)) {
-                            if (!existingHouse.sizesBreakdown) existingHouse.sizesBreakdown = [];
-                            entry.sizesBreakdown.forEach(sb => {
-                                const f = existingHouse.sizesBreakdown.find(x => x.size === sb.size);
-                                if (f) f.qty += sb.qty;
-                                else existingHouse.sizesBreakdown.push({ ...sb });
-                            });
-                            existingHouse.qtyLabel = existingHouse.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
                         } else {
-                            const prevU = extractUnitQtyFromCard({ qtyLabel: existingHouse.qtyLabel });
-                            const addU = extractUnitQtyFromCard({ qtyLabel: entry.qtyLabel });
-                            existingHouse.qtyLabel = (prevU > 0 && addU > 0) ? `x${prevU + addU}` : `${existingHouse.qtyLabel} + ${entry.qtyLabel}`;
+                            if (dept === 'clothing' && Array.isArray(entry.sizesBreakdown)) {
+                                if (!existingHouse.sizesBreakdown) existingHouse.sizesBreakdown = [];
+                                entry.sizesBreakdown.forEach(sb => {
+                                    const f = existingHouse.sizesBreakdown.find(x => x.size === sb.size);
+                                    if (f) f.qty += sb.qty;
+                                    else existingHouse.sizesBreakdown.push({ ...sb });
+                                });
+                                existingHouse.qtyLabel = existingHouse.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
+                            } else {
+                                const prevU = extractUnitQtyFromCard({ qtyLabel: existingHouse.qtyLabel });
+                                const addU = extractUnitQtyFromCard({ qtyLabel: entry.qtyLabel });
+                                existingHouse.qtyLabel = (prevU > 0 && addU > 0) ? `x${prevU + addU}` : `${existingHouse.qtyLabel} + ${entry.qtyLabel}`;
+                            }
                         }
 
                         if (existing.houseBreakdown.length > 1) {
@@ -579,19 +604,60 @@
             return result;
         }
 
+        function mergeDuplicateIncomingItem(target, incoming) {
+            if (!target || !incoming) return;
+            if (incoming.urgent) target.urgent = true;
+
+            const existingZones = String(target.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
+            const incomingZones = String(incoming.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
+            target.zoneLabel = [...new Set([...existingZones, ...incomingZones])].join(' + ');
+
+            if (incoming.note && !String(target.note || '').includes(incoming.note)) {
+                target.note = target.note ? `${target.note}; ${incoming.note}` : incoming.note;
+            }
+
+            if ((target.dept || 'hardlines') === 'clothing') {
+                const map = new Map();
+                const addSizes = (list) => {
+                    (list || []).forEach(sb => {
+                        const sz = String(sb.size || '').toUpperCase();
+                        map.set(sz, (map.get(sz) || 0) + (Number(sb.qty) || 0));
+                    });
+                };
+                addSizes(target.sizesBreakdown);
+                addSizes(incoming.sizesBreakdown);
+                if (map.size > 0) {
+                    target.sizesBreakdown = Array.from(map.entries()).map(([size, qty]) => ({ size, qty }));
+                    const totalGarments = target.sizesBreakdown.reduce((s, x) => s + x.qty, 0);
+                    target.qtyLabel = target.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
+                    target.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
+                }
+            } else {
+                const prevUnits = extractUnitQtyFromCard(target);
+                const addUnits = extractUnitQtyFromCard(incoming);
+                if (prevUnits > 0 && addUnits > 0) {
+                    const combined = prevUnits + addUnits;
+                    target.qtyLabel = `x${combined}`;
+                    target.secondaryQty = '';
+                } else if (incoming.qtyLabel && incoming.qtyLabel !== target.qtyLabel) {
+                    target.qtyLabel = `${target.qtyLabel} + ${incoming.qtyLabel}`;
+                }
+            }
+        }
+
         function saveSharedClearState() {
             try {
-                localStorage.setItem(getSharedClearStateKey(), JSON.stringify({
+                localStorage.setItem(getSharedClearKeyForRoom(), JSON.stringify({
                     ignoreWavesBeforeEpoch,
-                    dismissedUids: Array.from(dismissedUids).slice(-800),
-                    processedWaveIds: Array.from(processedWaveIds).slice(-400)
+                    dismissedUids: Array.from(dismissedUids).slice(-500),
+                    processedWaveIds: Array.from(processedWaveIds).slice(-250)
                 }));
             } catch (e) {}
         }
 
         function loadSharedClearState() {
             try {
-                const raw = localStorage.getItem(getSharedClearStateKey());
+                const raw = localStorage.getItem(getSharedClearKeyForRoom());
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
                 if (parsed) {
@@ -609,15 +675,16 @@
         }
 
         function saveBoardState() {
+            saveSharedClearState();
             try {
                 localStorage.setItem(getStorageKeyForDept(), JSON.stringify({
                     roomCode,
                     activeItems,
                     clearedHistory: clearedHistory.slice(0, 60),
-                    dismissedUids: Array.from(dismissedUids).slice(-800),
-                    processedWaveIds: Array.from(processedWaveIds).slice(-400)
+                    dismissedUids: Array.from(dismissedUids).slice(-500),
+                    processedWaveIds: Array.from(processedWaveIds).slice(-250),
+                    ignoreWavesBeforeEpoch
                 }));
-                saveSharedClearState();
             } catch (e) {}
         }
 
@@ -635,7 +702,6 @@
                     if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
                 }
             } catch (e) {}
-
             try {
                 const raw = localStorage.getItem(getStorageKeyForDept());
                 if (raw) {
@@ -646,6 +712,7 @@
                         if (Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
                         if (Array.isArray(parsed.dismissedUids)) parsed.dismissedUids.forEach(u => dismissedUids.add(u));
                         if (Array.isArray(parsed.processedWaveIds)) parsed.processedWaveIds.forEach(w => processedWaveIds.add(w));
+                        if (typeof parsed.ignoreWavesBeforeEpoch === 'number') ignoreWavesBeforeEpoch = parsed.ignoreWavesBeforeEpoch;
                     }
                 }
             } catch (e) {}
@@ -659,41 +726,7 @@
             } catch (e) {}
         }
 
-        async function broadcastOosRegistry() {
-            saveOosRegistry();
-            renderOosDrawer();
-            const topic = getTopicFromRoom(roomCode, 'all');
-            try {
-                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'oos_sync',
-                        roomCode,
-                        updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        oosRegistry
-                    }),
-                    headers: { 'Title': `OOS Sync (${roomCode})` }
-                });
-            } catch (e) {}
-        }
-
-        function recordItemOrSizeOos(item, sizeLabel = '') {
-            const dept = item.dept || 'hardlines';
-            const cleanName = String(item.name || '').trim();
-            const cleanSize = String(sizeLabel || '').trim().toUpperCase();
-            const key = `${dept}::${cleanName.toLowerCase()}::${cleanSize}`;
-            oosRegistry[key] = {
-                key,
-                name: cleanName,
-                dept,
-                size: cleanSize,
-                zoneLabel: item.zoneLabel || '',
-                flaggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            };
-            broadcastOosRegistry();
-        }
-
-        function renderOosDrawer() {
+        function updateOosBadgeAndDrawer() {
             const badge = document.getElementById('oos-count-badge');
             const listEl = document.getElementById('oos-drawer-list');
             const entries = Object.values(oosRegistry || {});
@@ -706,7 +739,7 @@
             }
 
             listEl.innerHTML = entries.map(entry => `
-                <div class="p-3 rounded-2xl bg-rose-950/30 border border-rose-700/60 flex items-center justify-between gap-2.5">
+                <div class="p-3 rounded-2xl bg-rose-950/35 border border-rose-700/60 flex items-center justify-between gap-2.5">
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">OOS</span>
@@ -717,7 +750,7 @@
                             ${entry.dept === 'clothing' ? 'Clothing' : 'Hard Lines'}${entry.zoneLabel ? ` · ${escapeHtml(entry.zoneLabel)}` : ''}${entry.flaggedAt ? ` · ${escapeHtml(entry.flaggedAt)}` : ''}
                         </div>
                     </div>
-                    <button type="button" data-restock-key="${escapeHtml(entry.key)}" class="restock-oos-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0">
+                    <button type="button" data-restock-key="${escapeHtml(entry.key)}" class="restock-oos-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0 transition-colors">
                         Restocked
                     </button>
                 </div>
@@ -725,18 +758,53 @@
 
             listEl.querySelectorAll('.restock-oos-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    delete oosRegistry[btn.dataset.restockKey];
+                    const k = btn.dataset.restockKey;
+                    delete oosRegistry[k];
                     broadcastOosRegistry();
                     showToast('Marked as Restocked!');
                 });
             });
         }
 
+        async function broadcastOosRegistry() {
+            saveOosRegistry();
+            updateOosBadgeAndDrawer();
+            const topic = getTopicFromRoom(roomCode, 'all');
+            const payload = JSON.stringify({
+                type: 'oos_sync',
+                roomCode,
+                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                oosRegistry
+            });
+            try {
+                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                    method: 'POST',
+                    body: payload,
+                    headers: { 'Title': `OOS Sync (${roomCode})` }
+                });
+            } catch (e) {}
+        }
+
+        function recordItemOrSizeOos(item, sizeLabel = '') {
+            const dept = item.dept || 'hardlines';
+            const cleanSize = String(sizeLabel || '').trim().toUpperCase();
+            const key = `${dept}::${String(item.name || '').trim().toLowerCase()}::${cleanSize}`;
+            oosRegistry[key] = {
+                key,
+                name: item.name,
+                dept,
+                size: cleanSize,
+                zoneLabel: item.zoneLabel || '',
+                flaggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            broadcastOosRegistry();
+        }
+
         function syncStickySlots() {
-            const visibleSlice = activeItems.slice(0, MAX_VISIBLE_SLOTS);
+            const visible = activeItems.slice(0, MAX_VISIBLE_SLOTS);
             const usedSlots = new Set();
 
-            visibleSlice.forEach(item => {
+            visible.forEach(item => {
                 if (item.inProgress && Number.isInteger(item.slotNum) && item.slotNum >= 1 && item.slotNum <= MAX_VISIBLE_SLOTS && !usedSlots.has(item.slotNum)) {
                     usedSlots.add(item.slotNum);
                 } else {
@@ -745,54 +813,31 @@
             });
 
             let nextSlot = 1;
-            visibleSlice.forEach(item => {
+            visible.forEach(item => {
                 if (item.slotNum == null) {
-                    while (usedSlots.has(nextSlot) && nextSlot <= MAX_VISIBLE_SLOTS) nextSlot++;
-                    if (nextSlot <= MAX_VISIBLE_SLOTS) {
-                        item.slotNum = nextSlot;
-                        usedSlots.add(nextSlot);
-                        nextSlot++;
-                    }
+                    while (usedSlots.has(nextSlot)) nextSlot++;
+                    item.slotNum = nextSlot;
+                    usedSlots.add(nextSlot);
+                    nextSlot++;
                 }
             });
 
             activeItems.slice(MAX_VISIBLE_SLOTS).forEach(item => {
                 item.slotNum = null;
-                item.inProgress = false;
             });
         }
 
-        function mergeDuplicateIncomingItem(target, incoming) {
-            if (incoming.urgent) target.urgent = true;
-            if (incoming.note && !String(target.note || '').includes(incoming.note)) {
-                target.note = target.note ? `${target.note}; ${incoming.note}` : incoming.note;
-            }
-            const z1 = String(target.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
-            const z2 = String(incoming.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
-            target.zoneLabel = [...new Set([...z1, ...z2])].join(' + ');
-
-            if ((target.dept || 'hardlines') === 'clothing' && Array.isArray(incoming.sizesBreakdown)) {
-                if (!Array.isArray(target.sizesBreakdown)) target.sizesBreakdown = [];
-                incoming.sizesBreakdown.forEach(sb => {
-                    const found = target.sizesBreakdown.find(x => x.size === sb.size);
-                    if (found) found.qty += sb.qty;
-                    else target.sizesBreakdown.push({ ...sb });
-                });
-                const total = target.sizesBreakdown.reduce((s, x) => s + (Number(x.qty) || 0), 0);
-                target.qtyLabel = target.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                target.secondaryQty = `${total} garment${total === 1 ? '' : 's'} total`;
-            } else {
-                const u1 = extractUnitQtyFromCard(target);
-                const u2 = extractUnitQtyFromCard(incoming);
-                if (u1 > 0 && u2 > 0) target.qtyLabel = `x${u1 + u2}`;
-                else target.qtyLabel = `${target.qtyLabel} + ${incoming.qtyLabel}`;
-            }
+        function getOrderedVisibleItems() {
+            syncStickySlots();
+            return activeItems
+                .slice(0, MAX_VISIBLE_SLOTS)
+                .sort((a, b) => (a.slotNum || 99) - (b.slotNum || 99));
         }
 
         function ingestWavePayload(payload, waveTimestampSec = 0) {
             if (!payload || payload.type !== 'picklist_wave' || !Array.isArray(payload.items)) return 0;
             if (payload.waveId && processedWaveIds.has(payload.waveId)) return 0;
-            if (waveTimestampSec > 0 && ignoreWavesBeforeEpoch > 0 && waveTimestampSec <= ignoreWavesBeforeEpoch) return 0;
+            if (waveTimestampSec > 0 && ignoreWavesBeforeEpoch > 0 && waveTimestampSec < (ignoreWavesBeforeEpoch - 15)) return 0;
 
             if (payload.waveId) processedWaveIds.add(payload.waveId);
 
@@ -842,160 +887,36 @@
 
             if (addedCount > 0) {
                 const timeLabel = payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const waveLabel = document.getElementById('last-wave-label');
-                if (waveLabel) waveLabel.textContent = `Last wave at ${timeLabel}`;
+                const waveLbl = document.getElementById('last-wave-label');
+                if (waveLbl) waveLbl.textContent = `Last wave at ${timeLabel}`;
                 saveBoardState();
                 renderBoard();
-                triggerWaveArrivalAlert(addedCount);
+                playWaveArrivalAlert();
             }
             return addedCount;
         }
 
-        function playIncomingWaveChime() {
-            if (!chimeEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const now = ctx.currentTime;
-                [587.33, 880].forEach((freq, idx) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-                    gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.42);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now + idx * 0.14);
-                    osc.stop(now + idx * 0.14 + 0.45);
+        function removeBoardCardAsHandled(targetItem, slotNumber, toastMsg) {
+            const cardEl = document.querySelector(`[data-card-uid="${CSS.escape(targetItem.uid)}"]`);
+            const finalizeRemove = () => {
+                activeItems = activeItems.filter(it => it.uid !== targetItem.uid);
+                if (targetItem.uid) dismissedUids.add(targetItem.uid);
+                clearedHistory.unshift({
+                    ...targetItem,
+                    inProgress: false,
+                    slotNum: null,
+                    clearedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 });
-            } catch (e) {}
-        }
-
-        function triggerWaveArrivalAlert(count) {
-            document.body.classList.remove('wave-arrived-flash');
-            void document.body.offsetWidth;
-            document.body.classList.add('wave-arrived-flash');
-            playIncomingWaveChime();
-            showToast(`New wave arrived (+${count} item${count === 1 ? '' : 's'})!`);
-        }
-
-        function printLaminatedSheet(type) {
-            const sheet = document.getElementById('printable-poster-sheet');
-            if (!sheet) return;
-            const qrSvg = buildSelfContainedQrSvg(getShopFloorUrlWithRoom());
-
-            if (type === 'qr') {
-                sheet.innerHTML = `
-                    <div style="max-width: 540px; margin: 0 auto; border: 4px solid #000; border-radius: 20px; padding: 28px; text-align: center; font-family: Inter, sans-serif;">
-                        <div style="font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;">Shop Floor Stock Replenishment</div>
-                        <h1 style="font-size: 28px; font-weight: 900; margin: 8px 0 4px;">Scan to Send Warehouse Picklist</h1>
-                        <div style="font-size: 15px; font-weight: 800; margin-bottom: 18px;">Room Code: <span style="border: 2px solid #000; padding: 2px 10px; border-radius: 8px;">${escapeHtml(roomCode)}</span></div>
-                        <div style="width: 240px; height: 240px; margin: 0 auto 18px; border: 3px solid #000; padding: 10px; border-radius: 16px;">
-                            ${qrSvg}
-                        </div>
-                        <div style="text-align: left; border-top: 2px solid #000; padding-top: 14px; font-size: 14px; line-height: 1.65; font-weight: 700;">
-                            <div>1. Point your phone camera at the QR code above.</div>
-                            <div>2. Tap <strong>+</strong> (or <strong>Empty Peg</strong> on Clothing) for items needed.</div>
-                            <div>3. Tap <strong>Send to Screen</strong> — items appear straight on the warehouse monitors!</div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                sheet.innerHTML = `
-                    <div style="max-width: 540px; margin: 0 auto; border: 4px solid #000; border-radius: 20px; padding: 26px; font-family: Inter, sans-serif;">
-                        <div style="text-align: center; border-bottom: 3px solid #000; padding-bottom: 12px; margin-bottom: 16px;">
-                            <div style="font-size: 12px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;">Warehouse Numpad Quick-Reference</div>
-                            <h1 style="font-size: 26px; font-weight: 900; margin: 4px 0 0;">Keypad Controls (Room ${escapeHtml(roomCode)})</h1>
-                        </div>
-                        <table style="width: 100%; border-collapse: collapse; font-size: 15px; font-weight: 800;">
-                            <tr style="border-bottom: 1px solid #ccc;">
-                                <td style="padding: 10px 8px; width: 36%;"><span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">1 – 9</span> (1st press)</td>
-                                <td style="padding: 10px 8px;">Mark item <strong>PICKING</strong> (locks slot number)</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #ccc;">
-                                <td style="padding: 10px 8px;"><span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">1 – 9</span> (2nd press)</td>
-                                <td style="padding: 10px 8px;"><strong>CLEAR</strong> picked item off the screen</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #ccc;">
-                                <td style="padding: 10px 8px;"><span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">-</span> then <span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">1 – 9</span></td>
-                                <td style="padding: 10px 8px;"><strong>UNPICK</strong> (cancel accidental Picking highlight)</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #ccc;">
-                                <td style="padding: 10px 8px;"><span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">*</span> or <span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">/</span> + <span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">1 – 9</span></td>
-                                <td style="padding: 10px 8px;">Flag <strong>OUT OF STOCK</strong> (syncs live to phones)</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #ccc;">
-                                <td style="padding: 10px 8px;"><span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">0</span></td>
-                                <td style="padding: 10px 8px;"><strong>UNDO</strong> last cleared card</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 10px 8px;"><span style="border: 2px solid #000; padding: 3px 9px; border-radius: 6px;">NumLock</span></td>
-                                <td style="padding: 10px 8px;"><strong>ON</strong> = Hard Lines Screen · <strong>OFF</strong> = Clothing Screen</td>
-                            </tr>
-                        </table>
-                    </div>
-                `;
-            }
-            window.print();
-        }
-
-        function removeBoardCardAsHandled(targetItem, slotNumber, toastText) {
-            if (targetItem.uid) dismissedUids.add(targetItem.uid);
-            clearedHistory.unshift({
-                ...targetItem,
-                inProgress: false,
-                slotNum: null,
-                clearedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            });
-            activeItems = activeItems.filter(it => it.uid !== targetItem.uid);
-            saveBoardState();
-            renderBoard();
-            if (toastText) showToast(toastText, true);
-        }
-
-        function handleSlotInteraction(slotNumber) {
-            syncStickySlots();
-            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
-            if (!targetItem) {
-                showToast(`No item in slot #${slotNumber}`, true);
-                return;
-            }
-
-            if (!targetItem.inProgress) {
-                targetItem.inProgress = true;
-                targetItem.slotNum = slotNumber;
                 saveBoardState();
                 renderBoard();
-                showToast(`#${slotNumber} PICKING: ${targetItem.name}`, true);
-                return;
+                showToast(toastMsg, true);
+            };
+            if (cardEl) {
+                cardEl.classList.add('clearing-card');
+                setTimeout(finalizeRemove, 180);
+            } else {
+                finalizeRemove();
             }
-
-            const cardEl = document.querySelector(`[data-slot-card="${slotNumber}"]`);
-            if (cardEl) cardEl.classList.add('clearing-card');
-
-            setTimeout(() => {
-                removeBoardCardAsHandled(targetItem, slotNumber, `Cleared #${slotNumber}: ${targetItem.name}`);
-            }, 140);
-        }
-
-        function unpickSlotInteraction(slotNumber) {
-            syncStickySlots();
-            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
-            if (!targetItem) {
-                showToast(`No item in slot #${slotNumber}`, true);
-                return;
-            }
-            if (!targetItem.inProgress) {
-                showToast(`#${slotNumber} is not highlighted`, true);
-                return;
-            }
-            targetItem.inProgress = false;
-            saveBoardState();
-            renderBoard();
-            showToast(`Un-highlighted #${slotNumber}: ${targetItem.name}`, true);
         }
 
         function triggerOosOnSlot(slotNumber) {
@@ -1042,9 +963,11 @@
                         <span class="text-xs font-bold text-rose-300">Clear entire card</span>
                     </button>
                 `;
+
                 listEl.querySelectorAll('.clothing-oos-choice-btn').forEach(btn => {
                     btn.addEventListener('click', () => resolveClothingOosChoice(Number(btn.dataset.oosDigit)));
                 });
+
                 document.getElementById('clothing-oos-modal').classList.remove('hidden');
                 return;
             }
@@ -1057,16 +980,16 @@
 
             const sizes = Array.isArray(targetItem.sizesBreakdown) ? targetItem.sizesBreakdown : [];
             if (sizes.length <= 1) {
-                const singleSize = sizes.length === 1 ? sizes[0].size : '';
-                recordItemOrSizeOos(targetItem, singleSize);
-                removeBoardCardAsHandled(targetItem, slotNumber, `OUT OF STOCK: ${targetItem.name}${singleSize ? ` (${singleSize})` : ''}`);
+                const sz = sizes[0] ? sizes[0].size : '';
+                recordItemOrSizeOos(targetItem, sz);
+                removeBoardCardAsHandled(targetItem, slotNumber, `OUT OF STOCK: ${targetItem.name}${sz ? ` (${sz})` : ''}`);
                 return;
             }
 
             const options = sizes.slice(0, 9).map((sb, idx) => ({
                 digit: idx + 1,
-                size: sb.size,
-                qty: sb.qty
+                size: String(sb.size).toUpperCase(),
+                qty: Number(sb.qty) || 0
             }));
             activeClothingOosTarget = {
                 mode: 'size',
@@ -1082,9 +1005,9 @@
                 <button type="button" data-oos-digit="${opt.digit}" class="clothing-oos-choice-btn w-full p-3 rounded-2xl bg-slate-950 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500 flex items-center justify-between transition-colors">
                     <div class="flex items-center gap-3">
                         <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-black text-sm flex items-center justify-center">${opt.digit}</span>
-                        <span class="text-sm font-black text-white">Size <span class="text-purple-300">${escapeHtml(opt.size)}</span></span>
+                        <span class="text-base font-black text-white uppercase">Size ${escapeHtml(opt.size)}</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-black">x${opt.qty}</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-black">x${opt.qty}</span>
                 </button>
             `).join('') + `
                 <button type="button" data-oos-digit="0" class="clothing-oos-choice-btn w-full p-3 rounded-2xl bg-rose-950/60 hover:bg-rose-900 border border-rose-700 flex items-center justify-between transition-colors mt-2">
@@ -1095,9 +1018,11 @@
                     <span class="text-xs font-bold text-rose-300">Clear entire card</span>
                 </button>
             `;
+
             listEl.querySelectorAll('.clothing-oos-choice-btn').forEach(btn => {
                 btn.addEventListener('click', () => resolveClothingOosChoice(Number(btn.dataset.oosDigit)));
             });
+
             document.getElementById('clothing-oos-modal').classList.remove('hidden');
         }
 
@@ -1165,14 +1090,15 @@
             if (!chosen) return;
 
             recordItemOrSizeOos(targetItem, chosen.size);
-            targetItem.sizesBreakdown = (targetItem.sizesBreakdown || []).filter(sb => sb.size !== chosen.size);
 
-            if (targetItem.sizesBreakdown.length === 0) {
+            const remainingSizes = (targetItem.sizesBreakdown || []).filter(sb => String(sb.size).toUpperCase() !== chosen.size);
+            if (remainingSizes.length === 0) {
                 removeBoardCardAsHandled(targetItem, ctx.slotNumber, `OOS: ${targetItem.name} (${chosen.size})`);
             } else {
-                const total = targetItem.sizesBreakdown.reduce((s, x) => s + x.qty, 0);
-                targetItem.qtyLabel = targetItem.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                targetItem.secondaryQty = `${total} garment${total === 1 ? '' : 's'} total`;
+                targetItem.sizesBreakdown = remainingSizes;
+                const totalGarments = remainingSizes.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+                targetItem.qtyLabel = remainingSizes.map(s => `x${s.qty} ${s.size}`).join(', ');
+                targetItem.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
                 targetItem.note = targetItem.note ? `${targetItem.note}; ${chosen.size} OOS` : `${chosen.size} OOS`;
                 saveBoardState();
                 renderBoard();
@@ -1180,201 +1106,173 @@
             }
         }
 
-        function undoLastCleared() {
-            if (clearedHistory.length === 0) {
-                showToast('Nothing to undo', true);
+        function handleSlotAction(slotNumber) {
+            if (armedUnpickDept === boardDepartment) {
+                unpickSlot(slotNumber);
                 return;
             }
-            const restored = clearedHistory.shift();
-            if (restored.uid) dismissedUids.delete(restored.uid);
-            delete restored.clearedAt;
-            restored.inProgress = false;
-            restored.slotNum = null;
-            activeItems.unshift(restored);
-            activeItems = consolidateBoardItems(activeItems);
+            if (armedOosDept === boardDepartment) {
+                triggerOosOnSlot(slotNumber);
+                return;
+            }
+            syncStickySlots();
+            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
+            if (!targetItem) {
+                showToast(`No item in slot #${slotNumber}`, true);
+                return;
+            }
+
+            if (!targetItem.inProgress) {
+                targetItem.inProgress = true;
+                saveBoardState();
+                renderBoard();
+                showToast(`#${slotNumber} Picking: ${targetItem.name}`);
+                return;
+            }
+
+            removeBoardCardAsHandled(targetItem, slotNumber, `Cleared #${slotNumber}: ${targetItem.name}`);
+        }
+
+        function unpickSlot(slotNumber) {
+            disarmUnpickNumpadMode();
+            syncStickySlots();
+            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
+            if (!targetItem) {
+                showToast(`No item in slot #${slotNumber}`, true);
+                return;
+            }
+            if (!targetItem.inProgress) {
+                showToast(`#${slotNumber} is not highlighted`, true);
+                return;
+            }
+            targetItem.inProgress = false;
             saveBoardState();
             renderBoard();
-            showToast(`Restored: ${restored.name}`, true);
+            showToast(`Un-highlighted #${slotNumber}: ${targetItem.name}`);
         }
 
-        function updateDepartmentHeaderTheme() {
-            const titleEl = document.getElementById('board-main-title');
-            const iconEl = document.getElementById('header-dept-icon');
-            const emptyHeadingEl = document.getElementById('empty-board-heading');
-
-            document.querySelectorAll('.board-dept-btn').forEach(btn => {
-                const isSelected = btn.dataset.boardDept === boardDepartment;
-                if (!isSelected) {
-                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
-                } else if (boardDepartment === 'hardlines') {
-                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 shadow-sm';
-                } else if (boardDepartment === 'clothing') {
-                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg bg-purple-500 text-white shadow-sm';
-                } else {
-                    btn.className = 'board-dept-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm';
-                }
-            });
-
-            if (boardDepartment === 'hardlines') {
-                titleEl.textContent = 'Hard Lines Pick Monitor';
-                iconEl.className = 'w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center';
-                emptyHeadingEl.textContent = 'Hard Lines Queue Clear — Ready';
-            } else if (boardDepartment === 'clothing') {
-                titleEl.textContent = 'Clothing Pick Monitor';
-                iconEl.className = 'w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center';
-                emptyHeadingEl.textContent = 'Clothing Queue Clear — Ready';
-            } else {
-                titleEl.textContent = 'Warehouse Pick Monitor';
-                iconEl.className = 'w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center';
-                emptyHeadingEl.textContent = 'Scan QR on Phone to Send Picklists';
-            }
-        }
-
-        function applyNumLockVisualHighlight(isNumLockOn, broadcast = true) {
-            lastDetectedNumLockState = !!isNumLockOn;
-            const pill = document.getElementById('numlock-mode-pill');
-            const activeBadge = document.getElementById('numpad-active-screen-badge');
-
-            if (isNumLockOn) {
-                pill.textContent = 'NUM ON → HARD LINES';
-                pill.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider';
-            } else {
-                pill.textContent = 'NUM OFF → CLOTHING';
-                pill.className = 'px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-black uppercase tracking-wider';
-            }
-
-            document.body.classList.remove('active-numpad-hardlines', 'active-numpad-clothing');
-            activeBadge.classList.add('hidden');
-
-            if (boardDepartment === 'hardlines' && isNumLockOn) {
-                document.body.classList.add('active-numpad-hardlines');
-                activeBadge.textContent = 'ACTIVE KEYPAD';
-                activeBadge.className = 'px-2 py-0.5 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-black uppercase tracking-wider';
-            } else if (boardDepartment === 'clothing' && !isNumLockOn) {
-                document.body.classList.add('active-numpad-clothing');
-                activeBadge.textContent = 'ACTIVE KEYPAD';
-                activeBadge.className = 'px-2 py-0.5 rounded-lg bg-purple-500 text-white text-[10px] font-black uppercase tracking-wider';
-            }
-
-            if (broadcast && dualScreenChannel) {
-                try {
-                    dualScreenChannel.postMessage({ type: 'numlock_state', isNumLockOn });
-                } catch (e) {}
-            }
-        }
-
-        function updateNumpadDisplay(text, mode = 'idle') {
-            const display = document.getElementById('numpad-buffer-display');
-            const hud = document.getElementById('numpad-hud');
-            if (!display || !hud) return;
-
-            if (mode === 'oos') {
-                display.textContent = text;
-                display.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-rose-400 tabular-nums';
-                hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-rose-950/60 border-2 border-rose-500';
-            } else if (mode === 'unpick') {
-                display.textContent = text;
-                display.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-300 tabular-nums';
-                hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-950/60 border-2 border-amber-400';
-            } else if (mode === 'active') {
-                display.textContent = text;
-                display.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-emerald-400 tabular-nums';
-                hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border-2 border-emerald-400';
-            } else {
-                display.textContent = '1–9';
-                display.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums';
-                hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800';
-            }
-        }
-
-        function armOosNumpadMode(deptScope = boardDepartment) {
+        function armOosNumpadMode(targetDept = boardDepartment) {
             disarmUnpickNumpadMode();
-            armedOosDept = deptScope;
-            updateNumpadDisplay('* OOS', 'oos');
+            armedOosDept = targetDept;
             clearTimeout(oosArmTimer);
-            oosArmTimer = setTimeout(() => disarmOosNumpadMode(), 5000);
+            const hudDisp = document.getElementById('numpad-buffer-display');
+            if (hudDisp && targetDept === boardDepartment) {
+                hudDisp.textContent = '* OOS';
+                hudDisp.className = 'min-w-[3.4rem] text-center text-base font-black tracking-wider text-rose-400 animate-pulse';
+            }
+            if (targetDept === boardDepartment) {
+                showToast('OOS MODE: Press 1–9 for out-of-stock slot (Esc to cancel)', true);
+            }
+            oosArmTimer = setTimeout(disarmOosNumpadMode, 5000);
         }
 
         function disarmOosNumpadMode() {
             armedOosDept = null;
             clearTimeout(oosArmTimer);
-            if (!armedUnpickDept) updateNumpadDisplay('1–9', 'idle');
+            const hudDisp = document.getElementById('numpad-buffer-display');
+            if (hudDisp) {
+                hudDisp.textContent = '1–9';
+                hudDisp.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums';
+            }
         }
 
-        function armUnpickNumpadMode(deptScope = boardDepartment) {
+        function armUnpickNumpadMode(targetDept = boardDepartment) {
             disarmOosNumpadMode();
-            armedUnpickDept = deptScope;
-            updateNumpadDisplay('- UNPICK', 'unpick');
+            armedUnpickDept = targetDept;
             clearTimeout(unpickArmTimer);
-            unpickArmTimer = setTimeout(() => disarmUnpickNumpadMode(), 5000);
+            const hudDisp = document.getElementById('numpad-buffer-display');
+            if (hudDisp && targetDept === boardDepartment) {
+                hudDisp.textContent = '- UNPICK';
+                hudDisp.className = 'min-w-[4.2rem] text-center text-sm font-black tracking-wider text-amber-300 animate-pulse';
+            }
+            if (targetDept === boardDepartment) {
+                showToast('UNPICK MODE: Press 1–9 to remove Picking highlight', true);
+            }
+            unpickArmTimer = setTimeout(disarmUnpickNumpadMode, 5000);
         }
 
         function disarmUnpickNumpadMode() {
             armedUnpickDept = null;
             clearTimeout(unpickArmTimer);
-            if (!armedOosDept) updateNumpadDisplay('1–9', 'idle');
+            const hudDisp = document.getElementById('numpad-buffer-display');
+            if (hudDisp && !armedOosDept) {
+                hudDisp.textContent = '1–9';
+                hudDisp.className = 'min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums';
+            }
         }
 
-        function flashDigitPreview(slotNumber) {
-            updateNumpadDisplay(`#${slotNumber}`, 'active');
-            clearTimeout(digitPreviewTimer);
-            digitPreviewTimer = setTimeout(() => {
-                if (armedOosDept) updateNumpadDisplay('* OOS', 'oos');
-                else if (armedUnpickDept) updateNumpadDisplay('- UNPICK', 'unpick');
-                else updateNumpadDisplay('1–9', 'idle');
-            }, 650);
+        function undoLastClear() {
+            if (clearedHistory.length === 0) return;
+            const restored = clearedHistory.shift();
+            if (restored.uid) dismissedUids.delete(restored.uid);
+            restored.inProgress = false;
+            restored.slotNum = null;
+            activeItems.unshift(restored);
+            saveBoardState();
+            renderBoard();
+            showToast(`Restored: ${restored.name}`);
+        }
+
+        function resetSessionClearedCount() {
+            clearedHistory = [];
+            saveBoardState();
+            renderBoard();
+            showToast('Session cleared count reset to 0');
         }
 
         function renderCardHtml(item, slotNumber) {
             const isClothing = item.dept === 'clothing';
+            const isPicking = !!item.inProgress;
             const floorName = resolveItemFloor(item);
             const floorBadge = floorName === 'First Floor'
-                ? `<span class="px-2 py-0.5 rounded-lg bg-teal-950/90 border border-teal-700/70 text-teal-300 text-xs font-extrabold">1st Floor</span>`
-                : `<span class="px-2 py-0.5 rounded-lg bg-indigo-950/90 border border-indigo-700/70 text-indigo-300 text-xs font-extrabold">RG</span>`;
+                ? `<span class="px-2.5 py-0.5 rounded-lg bg-teal-950/90 border border-teal-600/70 text-teal-300 text-xs font-black uppercase tracking-wider">First Floor</span>`
+                : `<span class="px-2.5 py-0.5 rounded-lg bg-indigo-950/90 border border-indigo-600/70 text-indigo-300 text-xs font-black uppercase tracking-wider">RG</span>`;
 
-            const isPicking = !!item.inProgress;
-            const statusText = isPicking
-                ? `PICKING · PRESS ${slotNumber} TO CLEAR`
-                : `PRESS ${slotNumber} TO START`;
+            const deptPill = boardDepartment === 'all'
+                ? (isClothing
+                    ? `<span class="px-2 py-0.5 rounded-md bg-purple-950/90 border border-purple-700/70 text-purple-300 text-[11px] font-black uppercase">Clothing</span>`
+                    : `<span class="px-2 py-0.5 rounded-md bg-sky-950/90 border border-sky-700/70 text-sky-300 text-[11px] font-black uppercase">Hard Lines</span>`)
+                : '';
 
-            let cardClasses = 'bg-slate-900 border-slate-800 hover:border-amber-500/70';
-            let badgeClasses = 'bg-amber-500 text-slate-950';
-            if (isPicking) {
-                cardClasses = 'in-progress-card bg-sky-950/55 border-sky-400';
-                badgeClasses = 'bg-sky-400 text-slate-950';
-            } else if (item.urgent) {
-                cardClasses = 'bg-rose-950/35 border-rose-500/80 hover:border-rose-400';
-                badgeClasses = 'bg-rose-500 text-white';
-            }
+            const slotBadgeStyle = isPicking
+                ? 'bg-sky-400 text-slate-950 ring-2 ring-sky-200'
+                : (item.urgent
+                    ? 'bg-rose-500 text-white'
+                    : (isClothing ? 'bg-purple-500 text-white' : 'bg-amber-400 text-slate-950'));
+
+            const cardBorderStyle = isPicking
+                ? 'border-sky-400 bg-sky-950/40 in-progress-card'
+                : (item.urgent
+                    ? 'border-rose-500/85 bg-rose-950/20 hover:border-rose-400'
+                    : 'border-slate-800 hover:border-amber-400/70');
 
             return `
                 <article
-                    data-slot-card="${slotNumber}"
-                    title="1st press: Mark Picking · 2nd press: Clear · * then ${slotNumber}: Out of Stock"
-                    class="slot-card relative group cursor-pointer rounded-3xl border-2 p-4 sm:p-5 transition-all active:scale-[0.99] shadow-xl flex items-center justify-between gap-3.5 h-full min-h-[124px] ${cardClasses}"
+                    data-card-uid="${escapeHtml(item.uid)}"
+                    data-slot-num="${slotNumber}"
+                    title="1st press = Highlight Picking · 2nd press = Clear"
+                    class="fifo-slot-card group cursor-pointer h-full min-h-[155px] p-4 sm:p-5 rounded-3xl bg-slate-900/95 border-2 transition-all flex items-center justify-between gap-4 shadow-xl ${cardBorderStyle}"
                 >
-                    <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${badgeClasses} font-black text-3xl sm:text-4xl flex items-center justify-center shrink-0 shadow-lg tabular-nums">
-                            ${slotNumber}
+                    <div class="flex items-center gap-4 min-w-0 flex-1">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center shrink-0 shadow-lg ${slotBadgeStyle}">
+                            <span class="text-[9px] font-black uppercase tracking-widest opacity-80">${isPicking ? 'PICK' : 'KEY'}</span>
+                            <span class="text-2xl sm:text-3xl font-black leading-none tabular-nums">${slotNumber}</span>
                         </div>
 
                         <div class="min-w-0 flex-1 space-y-1.5">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                ${isPicking
-                                    ? `<span class="px-2 py-0.5 rounded-lg bg-sky-400 text-slate-950 text-[10px] sm:text-xs font-black uppercase tracking-wider">${statusText}</span>
-                                       <button type="button" data-unpick-slot="${slotNumber}" class="unpick-card-btn px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/50 text-[10px] sm:text-xs font-black uppercase tracking-wider transition-colors">Unpick</button>`
-                                    : `<span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-400">${statusText}</span>`
-                                }
-                                ${item.urgent ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] sm:text-xs font-black uppercase tracking-wider">URGENT</span>` : ''}
+                                ${isPicking ? `<span class="px-2 py-0.5 rounded-md bg-sky-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">PICKING · PRESS ${slotNumber} TO CLEAR</span><button type="button" data-unpick-slot="${slotNumber}" class="unpick-card-btn px-2 py-0.5 rounded-md bg-amber-500/25 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-400/50 text-[10px] font-black uppercase tracking-wider transition-colors">Unpick</button>` : ''}
+                                ${deptPill}
                                 ${floorBadge}
-                                ${item.zoneLabel ? `<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(item.zoneLabel)}</span>` : ''}
+                                ${item.urgent ? `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider">URGENT</span>` : ''}
+                                <span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(item.zoneLabel)}</span>
                             </div>
 
                             <h3 class="text-lg sm:text-xl 2xl:text-2xl font-black text-white leading-tight line-clamp-2">
                                 ${escapeHtml(item.name)}
                             </h3>
 
-                            ${item.note ? `<p class="text-xs sm:text-sm font-semibold text-amber-200/90 truncate">Note: ${escapeHtml(item.note)}</p>` : ''}
+                            ${item.note ? `<div class="text-xs sm:text-sm font-bold text-amber-200/95 bg-amber-950/50 border border-amber-700/50 px-2.5 py-0.5 rounded-lg inline-block truncate max-w-full">Note: ${escapeHtml(item.note)}</div>` : ''}
                         </div>
                     </div>
 
@@ -1409,29 +1307,31 @@
             `;
         }
 
-        function getShopFloorUrlWithRoom() {
+        function getShopFloorAppUrl() {
             const customInput = document.getElementById('qr-target-url-input');
-            let baseUrl = '';
-            try {
-                baseUrl = new URL('./shop_floor_live.html', window.location.href).href;
-            } catch (e) {
-                baseUrl = 'https://argreen316.github.io/stockpicker/shop_floor_live.html';
-            }
-            if (customInput && customInput.value.trim()) {
-                baseUrl = customInput.value.trim();
-            } else if (customInput) {
-                customInput.value = baseUrl;
+            let baseUrl = customInput && customInput.value.trim() ? customInput.value.trim() : '';
+            if (!baseUrl) {
+                try {
+                    const loc = window.location.href || '';
+                    if (loc.startsWith('http://') || loc.startsWith('https://')) {
+                        baseUrl = new URL('./shop_floor_live.html', loc).toString();
+                    } else {
+                        baseUrl = 'https://argreen316.github.io/stockpicker/shop_floor_live.html';
+                    }
+                } catch (e) {
+                    baseUrl = 'https://argreen316.github.io/stockpicker/shop_floor_live.html';
+                }
             }
             try {
                 const u = new URL(baseUrl);
                 u.searchParams.set('room', roomCode);
                 return u.toString();
             } catch (e) {
-                return baseUrl;
+                return `https://argreen316.github.io/stockpicker/shop_floor_live.html?room=${encodeURIComponent(roomCode)}`;
             }
         }
 
-        // Standards-compliant QR Code Generator (Kazuhiko Arase QRCode Type 0 Auto-Sizing, Level L)
+        // Standards-compliant Self-Contained QR SVG Encoder (Zero external dependencies)
         function buildSelfContainedQrSvg(text) {
             const QRMath = {
                 glog(n) { if (n < 1) throw new Error('glog'); return QRMath.LOG_TABLE[n]; },
@@ -1547,177 +1447,268 @@
             for (let i = 0; i < ecCount; i++) for (let r = 0; r < blockCount; r++) finalBytes.push(ecdata[r][i]);
 
             const moduleCount = typeNumber * 4 + 17;
-            const modules = Array.from({ length: moduleCount }, () => Array(moduleCount).fill(null));
+            const makeMatrix = (maskPattern) => {
+                const m = Array.from({ length: moduleCount }, () => new Array(moduleCount).fill(null));
+                const placeFinder = (row, col) => {
+                    for (let r = -1; r <= 7; r++) {
+                        if (row + r <= -1 || moduleCount <= row + r) continue;
+                        for (let c = -1; c <= 7; c++) {
+                            if (col + c <= -1 || moduleCount <= col + c) continue;
+                            m[row + r][col + c] = (0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                                (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                                (2 <= r && r <= 4 && 2 <= c && c <= 4);
+                        }
+                    }
+                };
+                placeFinder(0, 0);
+                placeFinder(moduleCount - 7, 0);
+                placeFinder(0, moduleCount - 7);
 
-            const setupFinder = (row, col) => {
-                for (let r = -1; r <= 7; r++) {
-                    if (row + r <= -1 || moduleCount <= row + r) continue;
-                    for (let c = -1; c <= 7; c++) {
-                        if (col + c <= -1 || moduleCount <= col + c) continue;
-                        modules[row + r][col + c] = (0 <= r && r <= 6 && (c === 0 || c === 6)) ||
-                            (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
-                            (2 <= r && r <= 4 && 2 <= c && c <= 4);
+                const pos = ALIGN_POS[typeNumber];
+                for (let i = 0; i < pos.length; i++) {
+                    for (let j = 0; j < pos.length; j++) {
+                        const row = pos[i], col = pos[j];
+                        if (m[row][col] !== null) continue;
+                        for (let r = -2; r <= 2; r++) {
+                            for (let c = -2; c <= 2; c++) {
+                                m[row + r][col + c] = r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0);
+                            }
+                        }
                     }
                 }
+
+                for (let i = 8; i < moduleCount - 8; i++) {
+                    if (m[i][6] === null) m[i][6] = i % 2 === 0;
+                    if (m[6][i] === null) m[6][i] = i % 2 === 0;
+                }
+
+                const fmtBits = getBCHTypeInfo((1 << 3) | maskPattern);
+                for (let i = 0; i < 15; i++) {
+                    const mod = ((fmtBits >> i) & 1) === 1;
+                    if (i < 6) m[i][8] = mod;
+                    else if (i < 8) m[i + 1][8] = mod;
+                    else m[moduleCount - 15 + i][8] = mod;
+
+                    if (i < 8) m[8][moduleCount - i - 1] = mod;
+                    else if (i < 9) m[8][15 - i - 1 + 1] = mod;
+                    else m[8][15 - i - 1] = mod;
+                }
+                m[moduleCount - 8][8] = true;
+
+                if (typeNumber >= 7) {
+                    const verBits = getBCHTypeNumber(typeNumber);
+                    for (let i = 0; i < 18; i++) {
+                        const mod = ((verBits >> i) & 1) === 1;
+                        m[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
+                        m[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+                    }
+                }
+
+                let inc = -1, row = moduleCount - 1, bitIndex = 7, byteIndex = 0;
+                for (let col = moduleCount - 1; col > 0; col -= 2) {
+                    if (col === 6) col--;
+                    while (true) {
+                        for (let c = 0; c < 2; c++) {
+                            if (m[row][col - c] === null) {
+                                let dark = false;
+                                if (byteIndex < finalBytes.length) dark = ((finalBytes[byteIndex] >>> bitIndex) & 1) === 1;
+                                const r = row, cl = col - c;
+                                const mask = maskPattern === 0 ? (r + cl) % 2 === 0
+                                    : maskPattern === 1 ? r % 2 === 0
+                                    : maskPattern === 2 ? cl % 3 === 0
+                                    : maskPattern === 3 ? (r + cl) % 3 === 0
+                                    : maskPattern === 4 ? (Math.floor(r / 2) + Math.floor(cl / 3)) % 2 === 0
+                                    : maskPattern === 5 ? ((r * cl) % 2 + (r * cl) % 3) === 0
+                                    : maskPattern === 6 ? (((r * cl) % 2 + (r * cl) % 3) % 2) === 0
+                                    : (((r + cl) % 2 + (r * cl) % 3) % 2) === 0;
+                                if (mask) dark = !dark;
+                                m[row][col - c] = dark;
+                                bitIndex--;
+                                if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+                            }
+                        }
+                        row += inc;
+                        if (row < 0 || moduleCount <= row) { row -= inc; inc = -inc; break; }
+                    }
+                }
+                return m;
             };
-            setupFinder(0, 0);
-            setupFinder(moduleCount - 7, 0);
-            setupFinder(0, moduleCount - 7);
 
-            const pos = ALIGN_POS[typeNumber];
-            for (let i = 0; i < pos.length; i++) {
-                for (let j = 0; j < pos.length; j++) {
-                    const row = pos[i], col = pos[j];
-                    if (modules[row][col] !== null) continue;
-                    for (let r = -2; r <= 2; r++) {
-                        for (let c = -2; c <= 2; c++) {
-                            modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
-                        }
-                    }
-                }
-            }
-
-            for (let i = 8; i < moduleCount - 8; i++) {
-                if (modules[i][6] === null) modules[i][6] = (i % 2 === 0);
-                if (modules[6][i] === null) modules[6][i] = (i % 2 === 0);
-            }
-
-            if (typeNumber >= 7) {
-                const bits = getBCHTypeNumber(typeNumber);
-                for (let i = 0; i < 18; i++) {
-                    const mod = ((bits >> i) & 1) === 1;
-                    modules[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
-                    modules[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
-                }
-            }
-
-            const fmtBits = getBCHTypeInfo((1 << 3) | 0);
-            for (let i = 0; i < 15; i++) {
-                const mod = ((fmtBits >> i) & 1) === 1;
-                if (i < 6) modules[i][8] = mod;
-                else if (i < 8) modules[i + 1][8] = mod;
-                else modules[moduleCount - 15 + i][8] = mod;
-
-                if (i < 8) modules[8][moduleCount - i - 1] = mod;
-                else if (i < 9) modules[8][15 - i - 1 + 1] = mod;
-                else modules[8][15 - i - 1] = mod;
-            }
-            modules[moduleCount - 8][8] = true;
-
-            let inc = -1;
-            let row = moduleCount - 1;
-            let bitIndex = 7;
-            let byteIndex = 0;
-            for (let col = moduleCount - 1; col > 0; col -= 2) {
-                if (col === 6) col--;
-                while (true) {
-                    for (let c = 0; c < 2; c++) {
-                        if (modules[row][col - c] === null) {
-                            let dark = false;
-                            if (byteIndex < finalBytes.length) dark = (((finalBytes[byteIndex] >>> bitIndex) & 1) === 1);
-                            if ((row + col - c) % 2 === 0) dark = !dark;
-                            modules[row][col - c] = dark;
-                            bitIndex--;
-                            if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
-                        }
-                    }
-                    row += inc;
-                    if (row < 0 || moduleCount <= row) { row -= inc; inc = -inc; break; }
-                }
-            }
-
+            const matrix = makeMatrix(0);
+            const quiet = 4;
+            const totalDim = moduleCount + quiet * 2;
             let rects = '';
             for (let r = 0; r < moduleCount; r++) {
                 for (let c = 0; c < moduleCount; c++) {
-                    if (modules[r][c]) {
-                        rects += `<rect x="${c + 4}" y="${r + 4}" width="1" height="1" fill="#000000"/>`;
-                    }
+                    if (matrix[r][c]) rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1"/>`;
                 }
             }
-            return `<svg viewBox="0 0 ${moduleCount + 8} ${moduleCount + 8}" class="w-full h-full" shape-rendering="crispEdges"><rect width="${moduleCount + 8}" height="${moduleCount + 8}" fill="#ffffff"/>${rects}</svg>`;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalDim} ${totalDim}" shape-rendering="crispEdges" style="width:100%;height:100%;display:block;"><rect width="${totalDim}" height="${totalDim}" fill="#ffffff"/><g fill="#020617">${rects}</g></svg>`;
+        }
+
+        function renderQrIntoElement(el, url) {
+            if (!el) return;
+            el.innerHTML = buildSelfContainedQrSvg(url);
         }
 
         function renderQrCodes() {
-            const url = getShopFloorUrlWithRoom();
-            const svgMarkup = buildSelfContainedQrSvg(url);
-            const emptyBox = document.getElementById('empty-state-qr-box');
-            const modalBox = document.getElementById('modal-qr-box');
-            if (emptyBox) emptyBox.innerHTML = svgMarkup;
-            if (modalBox) modalBox.innerHTML = svgMarkup;
+            const url = getShopFloorAppUrl();
+            const urlInput = document.getElementById('qr-target-url-input');
+            if (urlInput && !urlInput.value) urlInput.value = url;
+            renderQrIntoElement(document.getElementById('empty-state-qr-box'), url);
+            renderQrIntoElement(document.getElementById('modal-qr-box'), url);
         }
 
         function renderBoard() {
-            updateDepartmentHeaderTheme();
-            syncStickySlots();
-
-            const roomInput = document.getElementById('room-code-input');
+            const roomInp = document.getElementById('room-code-input');
             const emptyRoom = document.getElementById('empty-room-label');
             const modalRoom = document.getElementById('qr-modal-room-label');
-            if (roomInput) roomInput.value = roomCode;
+            if (roomInp) roomInp.value = roomCode;
             if (emptyRoom) emptyRoom.textContent = roomCode;
             if (modalRoom) modalRoom.textContent = roomCode;
-
-            const undoBtn = document.getElementById('undo-clear-btn');
-            const clearedBadge = document.getElementById('cleared-count-badge');
-            const completedCount = document.getElementById('completed-lines-count');
-            if (undoBtn) undoBtn.disabled = clearedHistory.length === 0;
-            if (clearedBadge) clearedBadge.textContent = clearedHistory.length;
-            if (completedCount) completedCount.textContent = clearedHistory.length;
-
-            renderOosDrawer();
             renderQrCodes();
+            updateOosBadgeAndDrawer();
 
-            const summaryBar = document.getElementById('board-summary-bar');
-            const grid = document.getElementById('fifo-arrival-grid');
-            const overflowBar = document.getElementById('queued-overflow-bar');
-            const emptyState = document.getElementById('empty-board-state');
-
-            if (activeItems.length === 0) {
-                summaryBar.classList.add('hidden');
-                grid.classList.add('hidden');
-                overflowBar.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                return;
+            const titleEl = document.getElementById('board-main-title');
+            const emptyHeadingEl = document.getElementById('empty-board-heading');
+            if (boardDepartment === 'hardlines') {
+                titleEl.textContent = 'Hard Lines Pick Monitor';
+                emptyHeadingEl.textContent = 'Hard Lines Queue Clear — Ready';
+            } else if (boardDepartment === 'clothing') {
+                titleEl.textContent = 'Clothing Pick Monitor';
+                emptyHeadingEl.textContent = 'Clothing Queue Clear — Ready';
+            } else {
+                titleEl.textContent = 'Warehouse Pick Monitor';
+                emptyHeadingEl.textContent = 'Scan QR on Phone to Send Picklists';
             }
 
-            emptyState.classList.add('hidden');
-            summaryBar.classList.remove('hidden');
-            grid.classList.remove('hidden');
+            document.querySelectorAll('.board-dept-btn').forEach(btn => {
+                const isSelected = btn.dataset.boardDept === boardDepartment;
+                btn.className = isSelected
+                    ? 'board-dept-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm'
+                    : 'board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+            });
 
-            const visibleItems = activeItems.slice(0, MAX_VISIBLE_SLOTS);
-            const overflowItems = activeItems.slice(MAX_VISIBLE_SLOTS);
+            const totalActive = activeItems.length;
+            const visibleItems = getOrderedVisibleItems();
+            const queuedItems = activeItems.slice(MAX_VISIBLE_SLOTS);
+            const clearedCount = clearedHistory.length;
 
             document.getElementById('remaining-lines-count').textContent = visibleItems.length;
+            document.getElementById('completed-lines-count').textContent = clearedCount;
+            document.getElementById('cleared-count-badge').textContent = clearedCount;
+            document.getElementById('undo-clear-btn').disabled = clearedCount === 0;
+
             const queuedPill = document.getElementById('queued-lines-pill');
-            if (overflowItems.length > 0) {
+            const queuedCountEl = document.getElementById('queued-lines-count');
+            const overflowBar = document.getElementById('queued-overflow-bar');
+            const overflowText = document.getElementById('queued-overflow-text');
+
+            if (queuedItems.length > 0) {
                 queuedPill.classList.remove('hidden');
-                document.getElementById('queued-lines-count').textContent = overflowItems.length;
+                queuedCountEl.textContent = queuedItems.length;
                 overflowBar.classList.remove('hidden');
-                document.getElementById('queued-overflow-text').textContent =
-                    `Next up: ${overflowItems.slice(0, 4).map(it => `${it.name} (${it.qtyLabel})`).join(' · ')}${overflowItems.length > 4 ? ` +${overflowItems.length - 4} more` : ''}`;
+                const previewNames = queuedItems.slice(0, 6).map(it => `${it.name} (${it.qtyLabel})`).join('  ·  ');
+                overflowText.textContent = `Next in queue (+${queuedItems.length}): ${previewNames}${queuedItems.length > 6 ? ' ...' : ''}`;
             } else {
                 queuedPill.classList.add('hidden');
                 overflowBar.classList.add('hidden');
             }
 
-            const slotSortedVisible = [...visibleItems].sort((a, b) => (a.slotNum || 99) - (b.slotNum || 99));
-            grid.innerHTML = slotSortedVisible.map(item => renderCardHtml(item, item.slotNum)).join('');
+            const summaryBar = document.getElementById('board-summary-bar');
+            const gridEl = document.getElementById('fifo-arrival-grid');
+            const emptyState = document.getElementById('empty-board-state');
 
-            grid.querySelectorAll('.slot-card').forEach(card => {
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('.unpick-card-btn')) return;
-                    const slot = Number(card.dataset.slotCard);
-                    if (slot >= 1 && slot <= 9) handleSlotInteraction(slot);
+            if (totalActive === 0) {
+                summaryBar.classList.add('hidden');
+                gridEl.classList.add('hidden');
+                gridEl.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            summaryBar.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            gridEl.classList.remove('hidden');
+
+            gridEl.innerHTML = visibleItems.map(item => renderCardHtml(item, item.slotNum)).join('');
+
+            gridEl.querySelectorAll('.fifo-slot-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    handleSlotAction(Number(card.dataset.slotNum));
                 });
             });
-
-            grid.querySelectorAll('.unpick-card-btn').forEach(btn => {
+            gridEl.querySelectorAll('.unpick-card-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const slot = Number(btn.dataset.unpickSlot);
-                    if (slot >= 1 && slot <= 9) unpickSlotInteraction(slot);
+                    unpickSlot(Number(btn.dataset.unpickSlot));
                 });
             });
+        }
+
+        function renderClearedDrawer() {
+            const listEl = document.getElementById('cleared-history-list');
+            if (clearedHistory.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items cleared yet in this session.</p>`;
+                return;
+            }
+            listEl.innerHTML = clearedHistory.map((item, idx) => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-[11px] text-slate-400">${escapeHtml(item.zoneLabel)} · ${escapeHtml(item.qtyLabel)} · Cleared ${escapeHtml(item.clearedAt || '')}</div>
+                    </div>
+                    <button type="button" data-restore-idx="${idx}" class="restore-item-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-extrabold text-amber-300 shrink-0 transition-colors">
+                        Restore
+                    </button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.restore-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = Number(btn.dataset.restoreIdx);
+                    const [restored] = clearedHistory.splice(i, 1);
+                    if (restored) {
+                        if (restored.uid) dismissedUids.delete(restored.uid);
+                        restored.inProgress = false;
+                        restored.slotNum = null;
+                        activeItems.unshift(restored);
+                        saveBoardState();
+                        renderBoard();
+                        renderClearedDrawer();
+                        showToast(`Restored: ${restored.name}`);
+                    }
+                });
+            });
+        }
+
+        function startRealtimeStream() {
+            if (liveEventSource) {
+                try { liveEventSource.close(); } catch (e) {}
+                liveEventSource = null;
+            }
+            if (!('EventSource' in window)) return;
+            const topic = getTopicFromRoom(roomCode, boardDepartment);
+            const statusText = document.getElementById('live-status-text');
+            try {
+                liveEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=10m`);
+                liveEventSource.onopen = () => {
+                    if (statusText) statusText.textContent = 'LIVE · INSTANT';
+                };
+                liveEventSource.onmessage = (ev) => {
+                    try {
+                        const env = JSON.parse(ev.data);
+                        if (env && env.event === 'message' && env.message) {
+                            const parsed = JSON.parse(env.message);
+                            const msgEpoch = Number(env.time) || 0;
+                            ingestWavePayload(parsed, msgEpoch);
+                        }
+                    } catch (e) {}
+                };
+                liveEventSource.onerror = () => {
+                    if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                };
+            } catch (e) {}
         }
 
         async function fetchPicklistsFromCloud(manual = false) {
@@ -1739,12 +1730,47 @@
                         }
                     } catch (e) {}
                 });
-                if (statusText) statusText.textContent = 'LIVE · 1M AUTO';
+                if (statusText && !liveEventSource) statusText.textContent = 'LIVE · 1M AUTO';
                 if (manual && totalNew === 0) showToast('Board is up to date');
             } catch (err) {
                 if (statusText) statusText.textContent = 'OFFLINE / RETRYING';
                 if (manual) showToast('Could not reach cloud sync', true);
             }
+        }
+
+        async function fetchOosUpdatesFromCloud() {
+            const topic = getTopicFromRoom(roomCode, 'all');
+            try {
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const text = await res.text();
+                const lines = text.trim().split('\n').filter(Boolean);
+                let latestOos = null;
+                lines.forEach(line => {
+                    try {
+                        const env = JSON.parse(line);
+                        if (env && env.message) {
+                            const parsed = JSON.parse(env.message);
+                            if (parsed && parsed.type === 'oos_sync' && parsed.oosRegistry && typeof parsed.oosRegistry === 'object') {
+                                latestOos = parsed.oosRegistry;
+                            }
+                        }
+                    } catch (e) {}
+                });
+                if (latestOos) {
+                    const cloudKeys = Object.keys(latestOos);
+                    const localKeys = Object.keys(oosRegistry || {});
+                    if (cloudKeys.length === 0 && localKeys.length > 0) {
+                        broadcastOosRegistry();
+                    } else {
+                        oosRegistry = latestOos;
+                        saveOosRegistry();
+                        updateOosBadgeAndDrawer();
+                    }
+                } else if (Object.keys(oosRegistry || {}).length > 0) {
+                    broadcastOosRegistry();
+                }
+            } catch (e) {}
         }
 
         function startCountdownTimer() {
@@ -1755,6 +1781,7 @@
                 if (secondsUntilNextSync <= 0) {
                     secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
                     fetchPicklistsFromCloud(false);
+                    fetchOosUpdatesFromCloud();
                 }
                 const mm = String(Math.floor(secondsUntilNextSync / 60)).padStart(2, '0');
                 const ss = String(secondsUntilNextSync % 60).padStart(2, '0');
@@ -1763,37 +1790,201 @@
             }, 1000);
         }
 
-        function loadDemoWave() {
-            ingestWavePayload({
-                type: 'picklist_wave',
-                waveId: `demo-${Date.now()}`,
-                roomCode,
-                sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                items: [
-                    { uid: `demo-1-${Date.now()}`, dept: 'hardlines', name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: true, qtyLabel: 'x6' },
-                    { uid: `demo-2-${Date.now()}`, dept: 'hardlines', name: 'Slytherin PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: false, qtyLabel: 'x12' },
-                    { uid: `demo-3-${Date.now()}`, dept: 'hardlines', name: 'Elder Wand Interactive', zoneLabel: 'Ollivanders', floor: 'RG', urgent: false, qtyLabel: 'x5' },
-                    { uid: `demo-4-${Date.now()}`, dept: 'clothing', name: 'Gryffindor Sherpa Hoodie', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: false, sizesBreakdown: [{ size: 'M', qty: 2 }, { size: 'L', qty: 3 }], qtyLabel: 'x2 M, x3 L', secondaryQty: '5 garments total' }
-                ]
-            });
+        function applyNumLockVisualHighlight(isNumLockOn, broadcast = true) {
+            lastDetectedNumLockState = isNumLockOn;
+            const pill = document.getElementById('numlock-mode-pill');
+            const activeBadge = document.getElementById('numpad-active-screen-badge');
+            document.body.classList.remove('active-numpad-hardlines', 'active-numpad-clothing');
+
+            if (isNumLockOn) {
+                if (pill) {
+                    pill.textContent = 'NUM ON → HARD LINES';
+                    pill.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider';
+                }
+                if (boardDepartment === 'hardlines') {
+                    document.body.classList.add('active-numpad-hardlines');
+                    if (activeBadge) {
+                        activeBadge.textContent = 'ACTIVE KEYPAD';
+                        activeBadge.className = 'px-2 py-0.5 rounded-lg bg-sky-400 text-slate-950 text-[10px] font-black uppercase tracking-wider';
+                    }
+                } else if (activeBadge) {
+                    activeBadge.className = 'hidden';
+                }
+            } else {
+                if (pill) {
+                    pill.textContent = 'NUM OFF → CLOTHING';
+                    pill.className = 'px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-black uppercase tracking-wider';
+                }
+                if (boardDepartment === 'clothing') {
+                    document.body.classList.add('active-numpad-clothing');
+                    if (activeBadge) {
+                        activeBadge.textContent = 'ACTIVE KEYPAD';
+                        activeBadge.className = 'px-2 py-0.5 rounded-lg bg-purple-400 text-slate-950 text-[10px] font-black uppercase tracking-wider';
+                    }
+                } else if (activeBadge) {
+                    activeBadge.className = 'hidden';
+                }
+            }
+
+            if (broadcast && dualScreenChannel) {
+                try { dualScreenChannel.postMessage({ type: 'numlock_state', isNumLockOn }); } catch (e) {}
+            }
+        }
+
+        function resolveRelayedSlotNumber(e) {
+            if (/^[1-9]$/.test(e.key)) return Number(e.key);
+            if (e.code && Object.prototype.hasOwnProperty.call(NUMLOCK_OFF_CODE_MAP, e.code)) {
+                return NUMLOCK_OFF_CODE_MAP[e.code];
+            }
+            if (Object.prototype.hasOwnProperty.call(NUMLOCK_OFF_KEY_MAP, e.key)) {
+                return NUMLOCK_OFF_KEY_MAP[e.key];
+            }
+            return null;
+        }
+
+        function relayKeyEventToOtherWindow(e) {
+            if (!dualScreenChannel) return;
+            const targetDept = lastDetectedNumLockState ? 'hardlines' : 'clothing';
+
+            if (e.key === '*' || e.key === '/' || e.code === 'NumpadMultiply' || e.code === 'NumpadDivide') {
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'arm_oos' }); } catch (err) {}
+                return;
+            }
+            if (e.key === '-' || e.key === 'Backspace' || e.code === 'NumpadSubtract') {
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'arm_unpick' }); } catch (err) {}
+                return;
+            }
+            if (e.key === 'Escape') {
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'escape' }); } catch (err) {}
+                return;
+            }
+            if (e.key === '0' || e.key === 'Insert' || e.code === 'Numpad0' || e.code === 'NumpadDecimal' || e.key === '.') {
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'zero_or_undo' }); } catch (err) {}
+                return;
+            }
+            const slotNum = resolveRelayedSlotNumber(e);
+            if (slotNum !== null) {
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'slot', slotNum }); } catch (err) {}
+            }
+        }
+
+        if (dualScreenChannel) {
+            dualScreenChannel.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg) return;
+                if (msg.type === 'numlock_state') {
+                    applyNumLockVisualHighlight(!!msg.isNumLockOn, false);
+                    return;
+                }
+                if (msg.type === 'relay_keypad' && msg.targetDept === boardDepartment) {
+                    if (msg.action === 'arm_oos') {
+                        armOosNumpadMode(boardDepartment);
+                    } else if (msg.action === 'arm_unpick') {
+                        armUnpickNumpadMode(boardDepartment);
+                    } else if (msg.action === 'escape') {
+                        if (activeClothingOosTarget) {
+                            document.getElementById('clothing-oos-modal')?.classList.add('hidden');
+                            activeClothingOosTarget = null;
+                        }
+                        disarmOosNumpadMode();
+                        disarmUnpickNumpadMode();
+                    } else if (msg.action === 'zero_or_undo') {
+                        if (activeClothingOosTarget) {
+                            resolveClothingOosChoice(0);
+                        } else {
+                            undoLastClear();
+                        }
+                    } else if (msg.action === 'slot' && typeof msg.slotNum === 'number') {
+                        if (activeClothingOosTarget) {
+                            resolveClothingOosChoice(msg.slotNum);
+                        } else {
+                            handleSlotAction(msg.slotNum);
+                        }
+                    }
+                }
+            };
+        }
+
+        function printRolloutSheet(mode) {
+            const qrUrl = getShopFloorAppUrl();
+            const qrSvg = buildSelfContainedQrSvg(qrUrl);
+            const win = window.open('', '_blank', 'width=820,height=1000');
+            if (!win) {
+                showToast('Allow pop-ups to print posters', true);
+                return;
+            }
+
+            if (mode === 'qr') {
+                win.document.write(`<!DOCTYPE html><html><head><title>Shop Floor QR Poster (${escapeHtml(roomCode)})</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 0; padding: 36px; text-align: center; color: #0f172a; }
+                    .box { border: 5px solid #0f172a; border-radius: 28px; padding: 32px; max-width: 620px; margin: 0 auto; }
+                    h1 { font-size: 36px; font-weight: 900; margin: 0 0 8px; text-transform: uppercase; }
+                    .room { display: inline-block; background: #0f172a; color: #fff; font-size: 20px; font-weight: 900; padding: 6px 18px; border-radius: 12px; margin-bottom: 24px; }
+                    .qr { width: 320px; height: 320px; margin: 0 auto 24px; border: 4px solid #0f172a; border-radius: 20px; padding: 14px; }
+                    ol { text-align: left; max-width: 480px; margin: 0 auto; font-size: 20px; line-height: 1.65; font-weight: 700; }
+                </style></head><body>
+                    <div class="box">
+                        <h1>Shop Floor Stock Sender</h1>
+                        <div class="room">ROOM: ${escapeHtml(roomCode)}</div>
+                        <div class="qr">${qrSvg}</div>
+                        <ol>
+                            <li>Scan QR code with your phone camera</li>
+                            <li>Tap <strong>+</strong> (or <strong>Empty Peg</strong>) for stock needed</li>
+                            <li>Tap <strong>Send to Screen</strong> — goes live to Warehouse!</li>
+                        </ol>
+                    </div>
+                    <script>window.onload = () => { window.print(); };<\/script>
+                </body></html>`);
+            } else {
+                win.document.write(`<!DOCTYPE html><html><head><title>Warehouse Numpad Quick-Reference</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 0; padding: 32px; color: #0f172a; }
+                    .card { border: 4px solid #0f172a; border-radius: 22px; padding: 28px; max-width: 560px; margin: 0 auto; }
+                    h1 { font-size: 28px; font-weight: 900; margin: 0 0 18px; text-transform: uppercase; text-align: center; }
+                    .row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 2px solid #e2e8f0; font-size: 18px; }
+                    .row:last-child { border-bottom: none; }
+                    .key { min-width: 96px; text-align: center; background: #0f172a; color: #fff; font-weight: 900; padding: 8px 12px; border-radius: 10px; font-size: 18px; }
+                </style></head><body>
+                    <div class="card">
+                        <h1>Warehouse Numpad Controls</h1>
+                        <div class="row"><div class="key">1 – 9 (1st)</div><div><strong>Highlight "PICKING"</strong> (locks slot so nobody double-picks)</div></div>
+                        <div class="row"><div class="key">1 – 9 (2nd)</div><div><strong>Clear Completed Item</strong> off screen</div></div>
+                        <div class="row"><div class="key">- then 1–9</div><div><strong>Unpick</strong> (remove accidental Picking highlight)</div></div>
+                        <div class="row"><div class="key">* then 1–9</div><div><strong>Flag Out of Stock (OOS)</strong> → alerts all shop phones</div></div>
+                        <div class="row"><div class="key">0 / Ins</div><div><strong>Undo</strong> last cleared card</div></div>
+                        <div class="row"><div class="key">NumLock</div><div><strong>ON</strong> = Hard Lines Screen &nbsp;|&nbsp; <strong>OFF</strong> = Clothing Screen</div></div>
+                    </div>
+                    <script>window.onload = () => { window.print(); };<\/script>
+                </body></html>`);
+            }
+            win.document.close();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const deptParam = (urlParams.get('dept') || '').toLowerCase();
-            if (deptParam === 'hardlines' || deptParam === 'clothing' || deptParam === 'all') {
-                boardDepartment = deptParam;
-            }
-            const roomParam = urlParams.get('room');
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlDept = (params.get('dept') || '').toLowerCase();
+                if (urlDept === 'hardlines' || urlDept === 'clothing') boardDepartment = urlDept;
+            } catch (e) {}
+
             loadBoardState();
-            if (roomParam && roomParam.trim()) {
-                roomCode = roomParam.trim().toUpperCase();
-                loadSharedClearState();
-            }
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlRoom = params.get('room');
+                if (urlRoom && urlRoom.trim()) {
+                    roomCode = urlRoom.trim().toUpperCase();
+                    loadSharedClearState();
+                    saveBoardState();
+                }
+            } catch (e) {}
 
             renderBoard();
             applyNumLockVisualHighlight(true, false);
             fetchPicklistsFromCloud(false);
+            fetchOosUpdatesFromCloud();
+            startRealtimeStream();
             startCountdownTimer();
 
             document.querySelectorAll('.board-dept-btn').forEach(btn => {
@@ -1803,6 +1994,7 @@
                     renderBoard();
                     applyNumLockVisualHighlight(lastDetectedNumLockState, false);
                     fetchPicklistsFromCloud(false);
+                    startRealtimeStream();
                 });
             });
 
@@ -1814,64 +2006,32 @@
                     saveBoardState();
                     renderBoard();
                     fetchPicklistsFromCloud(true);
+                    fetchOosUpdatesFromCloud();
+                    startRealtimeStream();
                 }
             });
 
+            document.getElementById('toggle-chime-btn')?.addEventListener('click', (e) => {
+                chimeEnabled = !chimeEnabled;
+                e.currentTarget.textContent = chimeEnabled ? '🔔 Chime On' : '🔕 Muted';
+                e.currentTarget.className = chimeEnabled
+                    ? 'px-3 py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/70 text-xs font-extrabold text-emerald-300 transition-colors'
+                    : 'px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-400 transition-colors';
+            });
+
+            const qrModal = document.getElementById('qr-modal');
             document.getElementById('open-qr-modal-btn')?.addEventListener('click', () => {
                 renderQrCodes();
-                document.getElementById('qr-modal').classList.remove('hidden');
+                qrModal.classList.remove('hidden');
             });
-            document.getElementById('close-qr-modal-btn')?.addEventListener('click', () => {
-                document.getElementById('qr-modal').classList.add('hidden');
-            });
+            document.getElementById('close-qr-modal-btn')?.addEventListener('click', () => qrModal.classList.add('hidden'));
             document.getElementById('qr-target-url-input')?.addEventListener('input', renderQrCodes);
-            document.getElementById('print-qr-poster-btn')?.addEventListener('click', () => printLaminatedSheet('qr'));
-            document.getElementById('print-numpad-legend-btn')?.addEventListener('click', () => printLaminatedSheet('numpad'));
-
-            document.getElementById('toggle-chime-btn')?.addEventListener('click', () => {
-                chimeEnabled = !chimeEnabled;
-                const btn = document.getElementById('toggle-chime-btn');
-                const iconEl = document.getElementById('chime-icon-label');
-                const textEl = document.getElementById('chime-status-label');
-                if (chimeEnabled) {
-                    if (iconEl) iconEl.textContent = '🔔';
-                    if (textEl) textEl.textContent = 'Chime On';
-                    if (btn) btn.className = 'px-3 py-2.5 rounded-xl bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-700/70 text-xs font-extrabold text-emerald-300 transition-colors flex items-center gap-1.5';
-                    playIncomingWaveChime();
-                    showToast('Wave audio chime enabled');
-                } else {
-                    if (iconEl) iconEl.textContent = '🔕';
-                    if (textEl) textEl.textContent = 'Muted';
-                    if (btn) btn.className = 'px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-400 transition-colors flex items-center gap-1.5';
-                    showToast('Wave audio chime muted', true);
-                }
-            });
-
-            document.getElementById('load-demo-btn')?.addEventListener('click', loadDemoWave);
-            document.getElementById('refresh-cloud-btn')?.addEventListener('click', () => {
-                secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
-                fetchPicklistsFromCloud(true);
-            });
-            document.getElementById('clear-board-btn')?.addEventListener('click', () => {
-                activeItems.forEach(it => { if (it.uid) dismissedUids.add(it.uid); });
-                activeItems = [];
-                ignoreWavesBeforeEpoch = Math.floor(Date.now() / 1000);
-                saveBoardState();
-                renderBoard();
-                showToast('Board cleared!', true);
-            });
-
-            document.getElementById('undo-clear-btn')?.addEventListener('click', undoLastCleared);
-            document.getElementById('reset-session-count-btn')?.addEventListener('click', () => {
-                clearedHistory = [];
-                saveBoardState();
-                renderBoard();
-                showToast('Session count reset');
-            });
+            document.getElementById('print-qr-poster-btn')?.addEventListener('click', () => printRolloutSheet('qr'));
+            document.getElementById('print-numpad-legend-btn')?.addEventListener('click', () => printRolloutSheet('numpad'));
 
             const oosDrawer = document.getElementById('oos-drawer');
             document.getElementById('open-oos-drawer-btn')?.addEventListener('click', () => {
-                renderOosDrawer();
+                updateOosBadgeAndDrawer();
                 oosDrawer.classList.remove('hidden');
             });
             document.getElementById('close-oos-drawer-btn')?.addEventListener('click', () => oosDrawer.classList.add('hidden'));
@@ -1886,114 +2046,130 @@
                 activeClothingOosTarget = null;
             });
 
-            if (dualScreenChannel) {
-                dualScreenChannel.onmessage = (ev) => {
-                    const msg = ev.data;
-                    if (!msg) return;
-                    if (msg.type === 'numlock_state') {
-                        applyNumLockVisualHighlight(msg.isNumLockOn, false);
-                    } else if (msg.type === 'relay_numpad_action') {
-                        if (msg.targetDept && boardDepartment !== 'all' && boardDepartment !== msg.targetDept) return;
-                        if (msg.action === 'arm_oos') armOosNumpadMode(msg.targetDept);
-                        else if (msg.action === 'arm_unpick') armUnpickNumpadMode(msg.targetDept);
-                        else if (msg.action === 'undo') undoLastCleared();
-                        else if (msg.action === 'slot' && msg.slot >= 1 && msg.slot <= 9) {
-                            flashDigitPreview(msg.slot);
-                            if (armedOosDept) {
-                                triggerOosOnSlot(msg.slot);
-                            } else if (armedUnpickDept) {
-                                disarmUnpickNumpadMode();
-                                unpickSlotInteraction(msg.slot);
-                            } else {
-                                handleSlotInteraction(msg.slot);
-                            }
-                        }
-                    }
-                };
-            }
+            const clearedDrawer = document.getElementById('cleared-drawer');
+            document.getElementById('undo-clear-btn')?.addEventListener('click', () => {
+                renderClearedDrawer();
+                clearedDrawer.classList.remove('hidden');
+            });
+            document.getElementById('close-cleared-drawer-btn')?.addEventListener('click', () => clearedDrawer.classList.add('hidden'));
+            document.getElementById('drawer-undo-latest-btn')?.addEventListener('click', () => {
+                undoLastClear();
+                renderClearedDrawer();
+            });
+            document.getElementById('reset-session-count-btn')?.addEventListener('click', resetSessionClearedCount);
+            document.getElementById('drawer-reset-count-btn')?.addEventListener('click', () => {
+                resetSessionClearedCount();
+                renderClearedDrawer();
+            });
 
+            document.getElementById('refresh-cloud-btn')?.addEventListener('click', () => {
+                secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
+                fetchPicklistsFromCloud(true);
+                fetchOosUpdatesFromCloud();
+            });
+
+            document.getElementById('clear-board-btn')?.addEventListener('click', () => {
+                activeItems.forEach(it => { if (it.uid) dismissedUids.add(it.uid); });
+                activeItems = [];
+                ignoreWavesBeforeEpoch = Math.floor(Date.now() / 1000) - 5;
+                saveBoardState();
+                renderBoard();
+                showToast('Board cleared!', true);
+            });
+
+            document.getElementById('load-demo-btn')?.addEventListener('click', () => {
+                ingestWavePayload({
+                    type: 'picklist_wave',
+                    waveId: `demo-${Date.now()}`,
+                    roomCode,
+                    replaceExisting: false,
+                    sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    items: [
+                        { dept: 'hardlines', name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: true, qtyLabel: 'x6' },
+                        { dept: 'hardlines', name: 'Slytherin PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: false, qtyLabel: 'x12' },
+                        { dept: 'clothing', name: 'Gryffindor Sherpa Hoodie', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: true, sizesBreakdown: [{ size: 'S', qty: 2 }, { size: 'M', qty: 3 }, { size: 'L', qty: 2 }], qtyLabel: 'x2 S, x3 M, x2 L', secondaryQty: '7 garments total' },
+                        { dept: 'hardlines', name: 'Diagon Alley Christmas Snow Globe', zoneLabel: 'Diagon Alley', floor: 'RG', urgent: false, qtyLabel: '1 Box', secondaryQty: '12 units total' }
+                    ]
+                });
+            });
+
+            // Unified Dual-Screen USB Numpad Listener (with BroadcastChannel Key Relay across monitors)
             document.addEventListener('keydown', (e) => {
-                if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-
                 const isNumLockOn = e.getModifierState ? e.getModifierState('NumLock') : true;
-                applyNumLockVisualHighlight(isNumLockOn, true);
+                if (isNumLockOn !== lastDetectedNumLockState) {
+                    applyNumLockVisualHighlight(isNumLockOn, true);
+                }
+
+                const tag = (e.target && e.target.tagName) || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+                if (boardDepartment === 'hardlines' && !isNumLockOn) {
+                    e.preventDefault();
+                    relayKeyEventToOtherWindow(e);
+                    return;
+                }
+                if (boardDepartment === 'clothing' && isNumLockOn) {
+                    e.preventDefault();
+                    relayKeyEventToOtherWindow(e);
+                    return;
+                }
 
                 if (activeClothingOosTarget) {
                     let choiceDigit = null;
                     if (/^[0-9]$/.test(e.key)) choiceDigit = Number(e.key);
-                    else if (e.code === 'Numpad0' || e.key === 'Insert') choiceDigit = 0;
-                    else if (NUMLOCK_OFF_CODE_MAP[e.code]) choiceDigit = NUMLOCK_OFF_CODE_MAP[e.code];
-                    else if (NUMLOCK_OFF_KEY_MAP[e.key]) choiceDigit = NUMLOCK_OFF_KEY_MAP[e.key];
+                    else if (e.key === 'Insert' || e.code === 'Numpad0' || e.code === 'NumpadDecimal' || e.key === '.') choiceDigit = 0;
+                    else if (e.code && Object.prototype.hasOwnProperty.call(NUMLOCK_OFF_CODE_MAP, e.code)) choiceDigit = NUMLOCK_OFF_CODE_MAP[e.code];
+                    else if (Object.prototype.hasOwnProperty.call(NUMLOCK_OFF_KEY_MAP, e.key)) choiceDigit = NUMLOCK_OFF_KEY_MAP[e.key];
 
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        document.getElementById('clothing-oos-modal').classList.add('hidden');
+                        activeClothingOosTarget = null;
+                        return;
+                    }
                     if (choiceDigit !== null) {
                         e.preventDefault();
                         resolveClothingOosChoice(choiceDigit);
-                    } else if (e.key === 'Escape') {
-                        document.getElementById('clothing-oos-modal').classList.add('hidden');
-                        activeClothingOosTarget = null;
                     }
                     return;
                 }
 
                 if (e.key === 'Escape' && (armedOosDept || armedUnpickDept)) {
+                    e.preventDefault();
                     disarmOosNumpadMode();
                     disarmUnpickNumpadMode();
+                    showToast('Cancelled mode');
                     return;
                 }
-
-                const intendedDept = isNumLockOn ? 'hardlines' : 'clothing';
-                const isForThisScreen = boardDepartment === 'all' || boardDepartment === intendedDept;
 
                 if (e.key === '*' || e.key === '/' || e.code === 'NumpadMultiply' || e.code === 'NumpadDivide') {
                     e.preventDefault();
-                    if (isForThisScreen) {
-                        armOosNumpadMode(intendedDept);
-                    } else if (dualScreenChannel) {
-                        dualScreenChannel.postMessage({ type: 'relay_numpad_action', targetDept: intendedDept, action: 'arm_oos' });
-                    }
+                    armOosNumpadMode(boardDepartment);
                     return;
                 }
 
-                if (e.key === '-' || e.code === 'NumpadSubtract' || e.key === 'Backspace') {
+                if (e.key === '-' || e.key === 'Backspace' || e.code === 'NumpadSubtract') {
                     e.preventDefault();
-                    if (isForThisScreen) {
-                        armUnpickNumpadMode(intendedDept);
-                    } else if (dualScreenChannel) {
-                        dualScreenChannel.postMessage({ type: 'relay_numpad_action', targetDept: intendedDept, action: 'arm_unpick' });
-                    }
+                    armUnpickNumpadMode(boardDepartment);
                     return;
                 }
 
-                if (e.key === '0' || e.code === 'Numpad0' || e.key === 'Insert') {
+                if (e.key === '0' || e.key === 'Insert' || e.code === 'Numpad0' || e.code === 'NumpadDecimal' || e.key === '.') {
                     e.preventDefault();
-                    if (isForThisScreen) {
-                        undoLastCleared();
-                    } else if (dualScreenChannel) {
-                        dualScreenChannel.postMessage({ type: 'relay_numpad_action', targetDept: intendedDept, action: 'undo' });
-                    }
+                    undoLastClear();
                     return;
                 }
 
-                let slot = null;
-                if (/^[1-9]$/.test(e.key)) slot = Number(e.key);
-                else if (NUMLOCK_OFF_CODE_MAP[e.code]) slot = NUMLOCK_OFF_CODE_MAP[e.code];
-                else if (NUMLOCK_OFF_KEY_MAP[e.key]) slot = NUMLOCK_OFF_KEY_MAP[e.key];
-
-                if (slot !== null) {
+                const slotNum = resolveRelayedSlotNumber(e);
+                if (slotNum !== null) {
                     e.preventDefault();
-                    if (isForThisScreen) {
-                        flashDigitPreview(slot);
-                        if (armedOosDept) {
-                            triggerOosOnSlot(slot);
-                        } else if (armedUnpickDept) {
-                            disarmUnpickNumpadMode();
-                            unpickSlotInteraction(slot);
-                        } else {
-                            handleSlotInteraction(slot);
-                        }
-                    } else if (dualScreenChannel) {
-                        dualScreenChannel.postMessage({ type: 'relay_numpad_action', targetDept: intendedDept, action: 'slot', slot });
-                    }
+                    const hudDisp = document.getElementById('numpad-buffer-display');
+                    if (hudDisp) hudDisp.textContent = `#${slotNum}`;
+                    clearTimeout(digitPreviewTimer);
+                    digitPreviewTimer = setTimeout(() => {
+                        if (hudDisp && !armedOosDept && !armedUnpickDept) hudDisp.textContent = '1–9';
+                    }, 900);
+                    handleSlotAction(slotNum);
                 }
             });
         });
