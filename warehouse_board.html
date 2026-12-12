@@ -104,7 +104,7 @@
                 <div id="numpad-hud" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800">
                     <span id="numlock-mode-pill" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider">NUM ON → HARD LINES</span>
                     <span id="numpad-buffer-display" class="min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
-                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">* or / then 1–9 = OOS</span>
+                    <span class="text-[11px] text-slate-400 hidden 2xl:inline">* or / + 1–9 = OOS · - + 1–9 = Unpick</span>
                 </div>
 
                 <button id="open-oos-drawer-btn" type="button" title="View & manage Out of Stock items/sizes synced to Shop Floor" class="px-3 py-2.5 rounded-xl bg-rose-950/85 hover:bg-rose-900 border border-rose-700/70 text-xs font-extrabold text-rose-200 transition-colors flex items-center gap-1.5">
@@ -158,7 +158,7 @@
                 </button>
             </div>
             <div class="text-xs font-bold text-slate-400">
-                Numpad <span class="text-sky-300">1–9</span>: <span class="text-slate-200">1st = Picking</span> · <span class="text-emerald-300">2nd = Clear</span> · <span class="text-rose-300">* or / then 1–9</span> = OOS · <span class="text-slate-200">0</span> Undo
+                Numpad <span class="text-sky-300">1–9</span>: <span class="text-slate-200">1st = Picking</span> · <span class="text-emerald-300">2nd = Clear</span> · <span class="text-amber-300">- then 1–9</span> = Unpick · <span class="text-rose-300">* or / then 1–9</span> = OOS · <span class="text-slate-200">0</span> Undo
             </div>
         </div>
 
@@ -321,6 +321,8 @@
         let ignoreWavesBeforeEpoch = 0;
         let oosArmTimer = null;
         let armedOosDept = null;
+        let unpickArmTimer = null;
+        let armedUnpickDept = null;
         let activeClothingOosTarget = null;
         let digitPreviewTimer = null;
         let secondsUntilNextSync = REFRESH_INTERVAL_SECONDS;
@@ -964,7 +966,7 @@
             displayEl.textContent = text;
             clearTimeout(digitPreviewTimer);
             digitPreviewTimer = setTimeout(() => {
-                displayEl.textContent = armedOosDept ? '* OOS' : '1–9';
+                displayEl.textContent = armedOosDept ? '* OOS' : (armedUnpickDept ? '- UNPICK' : '1–9');
             }, 650);
         }
 
@@ -1007,6 +1009,7 @@
         }
 
         function armOosNumpadMode(deptScope = null) {
+            disarmUnpickNumpadMode();
             armedOosDept = deptScope || (boardDepartment === 'all' ? 'all' : boardDepartment);
             const hud = document.getElementById('numpad-hud');
             const displayEl = document.getElementById('numpad-buffer-display');
@@ -1024,6 +1027,46 @@
             const displayEl = document.getElementById('numpad-buffer-display');
             if (hud) hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800';
             if (displayEl) displayEl.textContent = '1–9';
+        }
+
+        function armUnpickNumpadMode(deptScope = null) {
+            disarmOosNumpadMode();
+            armedUnpickDept = deptScope || (boardDepartment === 'all' ? 'all' : boardDepartment);
+            const hud = document.getElementById('numpad-hud');
+            const displayEl = document.getElementById('numpad-buffer-display');
+            if (hud) hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-950/90 border-2 border-amber-400 animate-pulse';
+            if (displayEl) displayEl.textContent = '- UNPICK';
+            showToast('UNPICK MODE: Press slot 1–9 to cancel Picking highlight!', true);
+            clearTimeout(unpickArmTimer);
+            unpickArmTimer = setTimeout(() => disarmUnpickNumpadMode(), 5000);
+        }
+
+        function disarmUnpickNumpadMode() {
+            armedUnpickDept = null;
+            clearTimeout(unpickArmTimer);
+            const hud = document.getElementById('numpad-hud');
+            const displayEl = document.getElementById('numpad-buffer-display');
+            if (hud) hud.className = 'flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800';
+            if (displayEl) displayEl.textContent = '1–9';
+        }
+
+        function cancelPickingOnSlot(slotNumber) {
+            disarmUnpickNumpadMode();
+            if (!Number.isInteger(slotNumber) || slotNumber < 1 || slotNumber > MAX_VISIBLE_SLOTS) return;
+            syncStickySlots();
+            const targetItem = activeItems.find(it => it.slotNum === slotNumber);
+            if (!targetItem) {
+                showToast(`No item in slot #${slotNumber}`, true);
+                return;
+            }
+            if (!targetItem.inProgress) {
+                showToast(`Slot #${slotNumber} is not marked Picking`, true);
+                return;
+            }
+            targetItem.inProgress = false;
+            saveBoardState();
+            renderBoard();
+            showToast(`Un-highlighted #${slotNumber}: ${targetItem.name}`);
         }
 
         function removeBoardCardAsHandled(targetItem, slotNumber, toastMsg) {
@@ -1233,6 +1276,10 @@
         }
 
         function handleSlotPress(slotNumber) {
+            if (armedUnpickDept) {
+                cancelPickingOnSlot(slotNumber);
+                return;
+            }
             if (armedOosDept) {
                 triggerOosOnSlot(slotNumber);
                 return;
@@ -1321,7 +1368,7 @@
 
                         <div class="min-w-0 flex-1 space-y-1.5">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                ${isPicking ? `<span class="px-2 py-0.5 rounded-md bg-sky-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">PICKING · PRESS ${slotNumber} TO CLEAR</span>` : ''}
+                                ${isPicking ? `<span class="px-2 py-0.5 rounded-md bg-sky-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">PICKING · PRESS ${slotNumber} TO CLEAR</span><button type="button" data-unpick-slot="${slotNumber}" title="Cancel accidental Picking highlight" class="unpick-slot-btn px-2 py-0.5 rounded-md bg-slate-950/90 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/60 text-[11px] font-black uppercase tracking-wider transition-colors">Unpick</button>` : ''}
                                 ${item.urgent ? `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-black uppercase tracking-wider">URGENT</span>` : ''}
                                 <span class="px-2 py-0.5 rounded-md border text-[11px] font-black uppercase ${floorBadgeClass}">${escapeHtml(floorName)}</span>
                                 ${item.zoneLabel ? `<span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300/90">${escapeHtml(item.zoneLabel)}</span>` : ''}
@@ -1449,6 +1496,12 @@
 
             if (gridEl) {
                 gridEl.innerHTML = orderedVisible.map((item, idx) => item ? renderCardHtml(item, idx + 1) : '').join('');
+                gridEl.querySelectorAll('.unpick-slot-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        cancelPickingOnSlot(Number(btn.dataset.unpickSlot));
+                    });
+                });
                 gridEl.querySelectorAll('.clearable-card').forEach(card => {
                     card.addEventListener('click', () => handleSlotPress(Number(card.dataset.slotNumber)));
                 });
@@ -1640,6 +1693,8 @@
                         if (boardDepartment !== targetDept) return;
                         if (msg.isModalDigit && activeClothingOosTarget) {
                             resolveClothingOosChoice(msg.digit);
+                        } else if (msg.isUnpickPrefix) {
+                            armUnpickNumpadMode(targetDept);
                         } else if (msg.isOosPrefix) {
                             armOosNumpadMode(targetDept);
                         } else if (msg.isUndo) {
@@ -1749,23 +1804,32 @@
                     if (e.key >= '0' && e.key <= '9') choiceDigit = Number(e.key);
                     else if (NUMLOCK_OFF_CODE_MAP[e.code]) choiceDigit = NUMLOCK_OFF_CODE_MAP[e.code];
                     else if (NUMLOCK_OFF_KEY_MAP[e.key]) choiceDigit = NUMLOCK_OFF_KEY_MAP[e.key];
-                    else if (e.code === 'Numpad0' || e.key === 'Insert') choiceDigit = 0;
-
                     if (choiceDigit !== null) {
                         e.preventDefault();
-                        resolveClothingOosChoice(choiceDigit);
+                        if (isOtherDeptScreen && dualScreenChannel) {
+                            dualScreenChannel.postMessage({
+                                type: 'relay_numpad_action',
+                                targetDept: targetDeptForKey,
+                                isModalDigit: true,
+                                digit: choiceDigit
+                            });
+                        } else {
+                            resolveClothingOosChoice(choiceDigit);
+                        }
                     }
                     return;
                 }
 
-                if (e.key === 'Escape' && armedOosDept) {
+                if (e.key === 'Escape' && (armedOosDept || armedUnpickDept)) {
                     e.preventDefault();
                     disarmOosNumpadMode();
+                    disarmUnpickNumpadMode();
                     return;
                 }
 
+                const isUnpickPrefixKey = e.key === '-' || e.code === 'NumpadSubtract' || e.key === 'Backspace';
                 const isOosPrefixKey = e.key === '*' || e.key === '/' || e.code === 'NumpadMultiply' || e.code === 'NumpadDivide' || e.key === '.';
-                const isUndoKey = e.key === '0' || e.code === 'Numpad0' || e.key === 'Insert' || e.key === '-' || e.key === 'Backspace';
+                const isUndoKey = e.key === '0' || e.code === 'Numpad0' || e.key === 'Insert';
 
                 let slotNum = null;
                 if (e.key >= '1' && e.key <= '9') slotNum = Number(e.key);
@@ -1773,16 +1837,23 @@
                 else if (NUMLOCK_OFF_KEY_MAP[e.key]) slotNum = NUMLOCK_OFF_KEY_MAP[e.key];
 
                 if (isOtherDeptScreen) {
-                    if (dualScreenChannel && (isOosPrefixKey || isUndoKey || slotNum !== null)) {
+                    if (dualScreenChannel && (isUnpickPrefixKey || isOosPrefixKey || isUndoKey || slotNum !== null)) {
                         e.preventDefault();
                         dualScreenChannel.postMessage({
                             type: 'relay_numpad_action',
                             targetDept: targetDeptForKey,
+                            isUnpickPrefix: isUnpickPrefixKey,
                             isOosPrefix: isOosPrefixKey,
                             isUndo: isUndoKey,
                             slotNum
                         });
                     }
+                    return;
+                }
+
+                if (isUnpickPrefixKey) {
+                    e.preventDefault();
+                    armUnpickNumpadMode();
                     return;
                 }
 
