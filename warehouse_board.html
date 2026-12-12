@@ -136,7 +136,7 @@
                     <span>OOS (<span id="oos-count-badge">0</span>)</span>
                 </button>
 
-                <button id="undo-clear-btn" type="button" disabled title="Undo last cleared item (or press 0 / Ins / - / Backspace)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-extrabold text-slate-200 transition-colors flex items-center gap-1.5">
+                <button id="undo-clear-btn" type="button" disabled title="Undo last cleared item (or press 0 / Ins)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-extrabold text-slate-200 transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
                     </svg>
@@ -294,30 +294,6 @@
             <div class="p-4 border-t border-slate-800">
                 <button id="clear-all-oos-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 hover:border-rose-700 text-slate-200 hover:text-rose-200 text-xs font-black transition-colors">
                     Clear All OOS Flags (All Restocked)
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide-Over Drawer: Recently Cleared Log -->
-    <div id="cleared-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end">
-        <div class="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-extrabold text-white">Cleared This Session</h2>
-                    <p class="text-xs text-slate-400">Restore any item mistakenly cleared off the board</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button id="drawer-reset-count-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-800/70 text-[11px] font-extrabold text-rose-300">Reset Count</button>
-                    <button id="close-cleared-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-                </div>
-            </div>
-            <div id="cleared-history-list" class="flex-1 overflow-y-auto p-4 space-y-2">
-                <!-- Populated dynamically -->
-            </div>
-            <div class="p-4 border-t border-slate-800">
-                <button id="drawer-undo-latest-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">
-                    Restore Most Recent Cleared Item
                 </button>
             </div>
         </div>
@@ -507,7 +483,6 @@
                 }
             });
 
-            // Group multi-house variants of the same base product into one consolidated card
             const result = [];
             const houseGroupMap = new Map();
 
@@ -1456,102 +1431,210 @@
             }
         }
 
-        // Self-contained QR matrix & SVG generator (works 100% offline with zero CDN dependencies)
+        // Standards-compliant QR Code Generator (Kazuhiko Arase QRCode Type 0 Auto-Sizing, Level L)
         function buildSelfContainedQrSvg(text) {
-            const data = unescape(encodeURIComponent(String(text || 'HP-STUDIO-01')));
-            const size = 29; // Version 3 (29x29)
-            const grid = Array.from({ length: size }, () => Array(size).fill(null));
-            const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+            const QRMath = {
+                glog(n) { if (n < 1) throw new Error('glog'); return QRMath.LOG_TABLE[n]; },
+                gexp(n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return QRMath.EXP_TABLE[n]; },
+                EXP_TABLE: new Array(256),
+                LOG_TABLE: new Array(256)
+            };
+            for (let i = 0; i < 8; i++) QRMath.EXP_TABLE[i] = 1 << i;
+            for (let i = 8; i < 256; i++) QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+            for (let i = 0; i < 255; i++) QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
 
-            const placeFinder = (r0, c0) => {
+            function QRPolynomial(num, shift) {
+                let offset = 0;
+                while (offset < num.length && num[offset] === 0) offset++;
+                this.num = new Array(num.length - offset + shift);
+                for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+                for (let i = num.length - offset; i < this.num.length; i++) this.num[i] = 0;
+            }
+            QRPolynomial.prototype.get = function(i) { return this.num[i]; };
+            QRPolynomial.prototype.getLength = function() { return this.num.length; };
+            QRPolynomial.prototype.multiply = function(e) {
+                const num = new Array(this.getLength() + e.getLength() - 1).fill(0);
+                for (let i = 0; i < this.getLength(); i++) {
+                    for (let j = 0; j < e.getLength(); j++) {
+                        num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+                    }
+                }
+                return new QRPolynomial(num, 0);
+            };
+            QRPolynomial.prototype.mod = function(e) {
+                if (this.getLength() - e.getLength() < 0) return this;
+                const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+                const num = this.num.slice();
+                for (let i = 0; i < e.getLength(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+                return new QRPolynomial(num, 0).mod(e);
+            };
+
+            const RS_L = [
+                null,
+                [1, 26, 19], [1, 44, 34], [1, 70, 55], [1, 100, 80], [1, 134, 108],
+                [2, 86, 68], [2, 98, 78], [2, 121, 97], [2, 146, 116], [2, 174, 138]
+            ];
+            const ALIGN_POS = [
+                [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+                [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+            ];
+            const G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | 1;
+            const G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | 1;
+            const G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+            const getBCHDigit = (d) => { let digit = 0; while (d !== 0) { digit++; d >>>= 1; } return digit; };
+            const getBCHTypeInfo = (d) => {
+                let v = d << 10;
+                while (getBCHDigit(v) - getBCHDigit(G15) >= 0) v ^= (G15 << (getBCHDigit(v) - getBCHDigit(G15)));
+                return ((d << 10) | v) ^ G15_MASK;
+            };
+            const getBCHTypeNumber = (d) => {
+                let v = d << 12;
+                while (getBCHDigit(v) - getBCHDigit(G18) >= 0) v ^= (G18 << (getBCHDigit(v) - getBCHDigit(G18)));
+                return (d << 12) | v;
+            };
+
+            const rawBytes = Array.from(new TextEncoder().encode(String(text || 'https://argreen316.github.io/stockpicker/shop_floor_live.html')));
+            let typeNumber = 1;
+            while (typeNumber < 10) {
+                const cap = RS_L[typeNumber][0] * RS_L[typeNumber][2];
+                const lenBits = typeNumber < 10 ? 8 : 16;
+                if (rawBytes.length * 8 + 4 + lenBits <= cap * 8) break;
+                typeNumber++;
+            }
+
+            const [blockCount, totalCount, dataCount] = RS_L[typeNumber];
+            const totalDataBytes = blockCount * dataCount;
+            const bitBuf = [];
+            const putBits = (val, len) => { for (let i = 0; i < len; i++) bitBuf.push(((val >>> (len - i - 1)) & 1) === 1); };
+            putBits(4, 4);
+            putBits(rawBytes.length, 8);
+            rawBytes.forEach(b => putBits(b, 8));
+            if (bitBuf.length + 4 <= totalDataBytes * 8) putBits(0, 4);
+            while (bitBuf.length % 8 !== 0) bitBuf.push(false);
+            while (bitBuf.length < totalDataBytes * 8) {
+                putBits(0xEC, 8);
+                if (bitBuf.length >= totalDataBytes * 8) break;
+                putBits(0x11, 8);
+            }
+
+            const dcdata = [];
+            const ecdata = [];
+            let offset = 0;
+            const ecCount = totalCount - dataCount;
+            let rsPoly = new QRPolynomial([1], 0);
+            for (let i = 0; i < ecCount; i++) rsPoly = rsPoly.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+
+            for (let r = 0; r < blockCount; r++) {
+                const block = new Array(dataCount);
+                for (let i = 0; i < dataCount; i++) {
+                    let b = 0;
+                    for (let bit = 0; bit < 8; bit++) if (bitBuf[(offset + i) * 8 + bit]) b |= (0x80 >>> bit);
+                    block[i] = b;
+                }
+                offset += dataCount;
+                dcdata.push(block);
+                const modPoly = new QRPolynomial(block, ecCount).mod(rsPoly);
+                const ecBlock = new Array(ecCount);
+                for (let i = 0; i < ecCount; i++) {
+                    const modIndex = i + modPoly.getLength() - ecCount;
+                    ecBlock[i] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
+                }
+                ecdata.push(ecBlock);
+            }
+
+            const finalBytes = [];
+            for (let i = 0; i < dataCount; i++) for (let r = 0; r < blockCount; r++) finalBytes.push(dcdata[r][i]);
+            for (let i = 0; i < ecCount; i++) for (let r = 0; r < blockCount; r++) finalBytes.push(ecdata[r][i]);
+
+            const moduleCount = typeNumber * 4 + 17;
+            const modules = Array.from({ length: moduleCount }, () => Array(moduleCount).fill(null));
+
+            const setupFinder = (row, col) => {
                 for (let r = -1; r <= 7; r++) {
+                    if (row + r <= -1 || moduleCount <= row + r) continue;
                     for (let c = -1; c <= 7; c++) {
-                        const rr = r0 + r, cc = c0 + c;
-                        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-                        reserved[rr][cc] = true;
-                        const isDark = (r >= 0 && r <= 6 && c >= 0 && c <= 6) &&
-                            (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-                        grid[rr][cc] = isDark ? 1 : 0;
+                        if (col + c <= -1 || moduleCount <= col + c) continue;
+                        modules[row + r][col + c] = (0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                            (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                            (2 <= r && r <= 4 && 2 <= c && c <= 4);
                     }
                 }
             };
-            placeFinder(0, 0);
-            placeFinder(0, size - 7);
-            placeFinder(size - 7, 0);
+            setupFinder(0, 0);
+            setupFinder(moduleCount - 7, 0);
+            setupFinder(0, moduleCount - 7);
 
-            // Alignment pattern at (20, 20)
-            for (let r = -2; r <= 2; r++) {
-                for (let c = -2; c <= 2; c++) {
-                    const rr = 20 + r, cc = 20 + c;
-                    reserved[rr][cc] = true;
-                    grid[rr][cc] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
-                }
-            }
-
-            for (let i = 8; i < size - 8; i++) {
-                reserved[6][i] = true;
-                grid[6][i] = i % 2 === 0 ? 1 : 0;
-                reserved[i][6] = true;
-                grid[i][6] = i % 2 === 0 ? 1 : 0;
-            }
-
-            for (let i = 0; i < 9; i++) {
-                if (i !== 6) {
-                    reserved[8][i] = true;
-                    reserved[i][8] = true;
-                }
-                if (i < 8) {
-                    reserved[8][size - 1 - i] = true;
-                    reserved[size - 1 - i][8] = true;
-                }
-            }
-            reserved[size - 8][8] = true;
-            grid[size - 8][8] = 1;
-
-            // Byte-mode bit stream
-            const bits = [0, 1, 0, 0];
-            const len = Math.min(53, data.length);
-            for (let i = 7; i >= 0; i--) bits.push((len >> i) & 1);
-            for (let i = 0; i < len; i++) {
-                const ch = data.charCodeAt(i);
-                for (let b = 7; b >= 0; b--) bits.push((ch >> b) & 1);
-            }
-            bits.push(0, 0, 0, 0);
-            while (bits.length % 8 !== 0) bits.push(0);
-            let padToggle = true;
-            while (bits.length < 440) {
-                const padByte = padToggle ? 0xEC : 0x11;
-                padToggle = !padToggle;
-                for (let b = 7; b >= 0; b--) bits.push((padByte >> b) & 1);
-            }
-
-            let bitIdx = 0;
-            let upward = true;
-            for (let right = size - 1; right >= 1; right -= 2) {
-                if (right === 6) right = 5;
-                for (let step = 0; step < size; step++) {
-                    const r = upward ? size - 1 - step : step;
-                    for (let dx = 0; dx < 2; dx++) {
-                        const c = right - dx;
-                        if (!reserved[r][c]) {
-                            const rawBit = bitIdx < bits.length ? bits[bitIdx++] : 0;
-                            const mask = ((r + c) % 2 === 0) ? 1 : 0;
-                            grid[r][c] = rawBit ^ mask;
+            const pos = ALIGN_POS[typeNumber];
+            for (let i = 0; i < pos.length; i++) {
+                for (let j = 0; j < pos.length; j++) {
+                    const row = pos[i], col = pos[j];
+                    if (modules[row][col] !== null) continue;
+                    for (let r = -2; r <= 2; r++) {
+                        for (let c = -2; c <= 2; c++) {
+                            modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
                         }
                     }
                 }
-                upward = !upward;
+            }
+
+            for (let i = 8; i < moduleCount - 8; i++) {
+                if (modules[i][6] === null) modules[i][6] = (i % 2 === 0);
+                if (modules[6][i] === null) modules[6][i] = (i % 2 === 0);
+            }
+
+            if (typeNumber >= 7) {
+                const bits = getBCHTypeNumber(typeNumber);
+                for (let i = 0; i < 18; i++) {
+                    const mod = ((bits >> i) & 1) === 1;
+                    modules[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
+                    modules[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+                }
+            }
+
+            const fmtBits = getBCHTypeInfo((1 << 3) | 0);
+            for (let i = 0; i < 15; i++) {
+                const mod = ((fmtBits >> i) & 1) === 1;
+                if (i < 6) modules[i][8] = mod;
+                else if (i < 8) modules[i + 1][8] = mod;
+                else modules[moduleCount - 15 + i][8] = mod;
+
+                if (i < 8) modules[8][moduleCount - i - 1] = mod;
+                else if (i < 9) modules[8][15 - i - 1 + 1] = mod;
+                else modules[8][15 - i - 1] = mod;
+            }
+            modules[moduleCount - 8][8] = true;
+
+            let inc = -1;
+            let row = moduleCount - 1;
+            let bitIndex = 7;
+            let byteIndex = 0;
+            for (let col = moduleCount - 1; col > 0; col -= 2) {
+                if (col === 6) col--;
+                while (true) {
+                    for (let c = 0; c < 2; c++) {
+                        if (modules[row][col - c] === null) {
+                            let dark = false;
+                            if (byteIndex < finalBytes.length) dark = (((finalBytes[byteIndex] >>> bitIndex) & 1) === 1);
+                            if ((row + col - c) % 2 === 0) dark = !dark;
+                            modules[row][col - c] = dark;
+                            bitIndex--;
+                            if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+                        }
+                    }
+                    row += inc;
+                    if (row < 0 || moduleCount <= row) { row -= inc; inc = -inc; break; }
+                }
             }
 
             let rects = '';
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    if (grid[r][c] === 1) {
-                        rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1" fill="#0f172a"/>`;
+            for (let r = 0; r < moduleCount; r++) {
+                for (let c = 0; c < moduleCount; c++) {
+                    if (modules[r][c]) {
+                        rects += `<rect x="${c + 4}" y="${r + 4}" width="1" height="1" fill="#000000"/>`;
                     }
                 }
             }
-            return `<svg viewBox="0 0 ${size + 4} ${size + 4}" class="w-full h-full" shape-rendering="crispEdges"><rect width="${size + 4}" height="${size + 4}" fill="#ffffff"/>${rects}</svg>`;
+            return `<svg viewBox="0 0 ${moduleCount + 8} ${moduleCount + 8}" class="w-full h-full" shape-rendering="crispEdges"><rect width="${moduleCount + 8}" height="${moduleCount + 8}" fill="#ffffff"/>${rects}</svg>`;
         }
 
         function renderQrCodes() {
@@ -1713,7 +1796,6 @@
             fetchPicklistsFromCloud(false);
             startCountdownTimer();
 
-            // Department Switcher
             document.querySelectorAll('.board-dept-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     boardDepartment = btn.dataset.boardDept;
@@ -1724,7 +1806,6 @@
                 });
             });
 
-            // Room Code Input
             document.getElementById('room-code-input')?.addEventListener('change', (e) => {
                 const val = e.target.value.trim().toUpperCase();
                 if (val) {
@@ -1736,7 +1817,6 @@
                 }
             });
 
-            // Header Action Buttons
             document.getElementById('open-qr-modal-btn')?.addEventListener('click', () => {
                 renderQrCodes();
                 document.getElementById('qr-modal').classList.remove('hidden');
@@ -1789,7 +1869,6 @@
                 showToast('Session count reset');
             });
 
-            // OOS & Cleared Drawers
             const oosDrawer = document.getElementById('oos-drawer');
             document.getElementById('open-oos-drawer-btn')?.addEventListener('click', () => {
                 renderOosDrawer();
@@ -1807,7 +1886,6 @@
                 activeClothingOosTarget = null;
             });
 
-            // Cross-Window Dual-Screen BroadcastChannel Sync
             if (dualScreenChannel) {
                 dualScreenChannel.onmessage = (ev) => {
                     const msg = ev.data;
@@ -1834,14 +1912,12 @@
                 };
             }
 
-            // Global Numpad & Keyboard Controls
             document.addEventListener('keydown', (e) => {
                 if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
 
                 const isNumLockOn = e.getModifierState ? e.getModifierState('NumLock') : true;
                 applyNumLockVisualHighlight(isNumLockOn, true);
 
-                // Route 0-9 directly to OOS modal when open
                 if (activeClothingOosTarget) {
                     let choiceDigit = null;
                     if (/^[0-9]$/.test(e.key)) choiceDigit = Number(e.key);
@@ -1868,7 +1944,6 @@
                 const intendedDept = isNumLockOn ? 'hardlines' : 'clothing';
                 const isForThisScreen = boardDepartment === 'all' || boardDepartment === intendedDept;
 
-                // OOS Prefix (* or /)
                 if (e.key === '*' || e.key === '/' || e.code === 'NumpadMultiply' || e.code === 'NumpadDivide') {
                     e.preventDefault();
                     if (isForThisScreen) {
@@ -1879,7 +1954,6 @@
                     return;
                 }
 
-                // Unpick Prefix (- or Backspace)
                 if (e.key === '-' || e.code === 'NumpadSubtract' || e.key === 'Backspace') {
                     e.preventDefault();
                     if (isForThisScreen) {
@@ -1890,7 +1964,6 @@
                     return;
                 }
 
-                // Undo (0 or Insert)
                 if (e.key === '0' || e.code === 'Numpad0' || e.key === 'Insert') {
                     e.preventDefault();
                     if (isForThisScreen) {
@@ -1901,7 +1974,6 @@
                     return;
                 }
 
-                // Slot Digit 1–9 (works with NumLock ON or OFF)
                 let slot = null;
                 if (/^[1-9]$/.test(e.key)) slot = Number(e.key);
                 else if (NUMLOCK_OFF_CODE_MAP[e.code]) slot = NUMLOCK_OFF_CODE_MAP[e.code];
