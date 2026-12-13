@@ -1499,19 +1499,41 @@
                     renderMain();
                 });
             });
-            // One-tap Empty Peg curve preset (skips any sizes currently flagged OOS in the warehouse & marks Urgent)
+            // One-tap Empty Peg curve preset using exact garment rail capacities (skips any sizes flagged OOS & marks Urgent)
             container.querySelectorAll('.empty-peg-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const item = catalog.find(i => i.id === btn.dataset.emptyPegId);
                     if (!item || item.department !== 'clothing') return;
                     const { sizeType, keys, labels } = getItemSizeConfig(item);
-                    const standardCurves = {
-                        adult: { xs: 1, s: 2, m: 3, l: 3, xl: 2, xxl: 1 },
-                        robes: { xxxxs: 1, xxxs: 1, xxs: 2, xs: 2, s: 2, m: 2, l: 2, xl: 1, xxl: 1 },
-                        kids: { '3-4y': 2, '5-6y': 2, '7-8y': 2, '9-10y': 2, '11-12y': 2, '13-14y': 1 },
-                        baby: { '0-3m': 2, '3-6m': 2, '6-9m': 2 }
-                    };
-                    const curve = standardCurves[sizeType] || standardCurves.adult;
+                    const lowerName = String(item.name || '').toLowerCase();
+
+                    let curve = { xs: 3, s: 3, m: 3, l: 3, xl: 2, xxl: 2 };
+                    let presetLabel = 'Standard';
+
+                    if (sizeType === 'kids') {
+                        curve = { '3-4y': 5, '5-6y': 5, '7-8y': 5, '9-10y': 5, '11-12y': 5, '13-14y': 5 };
+                        presetLabel = "Kids' 5x each";
+                    } else if (sizeType === 'robes') {
+                        curve = { xxxxs: 1, xxxs: 1, xxs: 2, xs: 2, s: 2, m: 2, l: 2, xl: 1, xxl: 1 };
+                        presetLabel = 'Robes';
+                    } else if (sizeType === 'baby') {
+                        curve = { '0-3m': 3, '3-6m': 3, '6-9m': 3 };
+                        presetLabel = 'Baby';
+                    } else if (/\b(sherpa|fleece|gilet)\b/.test(lowerName)) {
+                        curve = { xs: 2, s: 2, m: 2, l: 2, xl: 1, xxl: 1 };
+                        presetLabel = 'Sherpa / Fleece / Gilet';
+                    } else if (/\b(t-?shirts?|tees?)\b/.test(lowerName)) {
+                        curve = { xs: 5, s: 5, m: 5, l: 5, xl: 5, xxl: 3 };
+                        presetLabel = 'T-Shirt';
+                    } else if (/\b(jerseys?|sweatshirts?|cardigans?|pjs?|pyjamas?|pajamas?|jumpers?|knitwear|knitted|loungewear)\b/.test(lowerName)) {
+                        const hasXxl = keys.includes('xxl') && !isProductOrSizeOos(item, 'XXL');
+                        curve = { xs: 4, s: 4, m: 4, l: 4, xl: hasXxl ? 2 : 4, xxl: 2 };
+                        presetLabel = 'Jersey / Sweat / Cardigan / PJ';
+                    } else if (/\b(hoodies?|jackets?|coats?)\b/.test(lowerName)) {
+                        curve = { xs: 3, s: 3, m: 3, l: 3, xl: 2, xxl: 2 };
+                        presetLabel = 'Hoodie / Jacket';
+                    }
+
                     if (!item.sizes) item.sizes = createEmptySizesMap(sizeType);
 
                     let skippedOos = 0;
@@ -1520,7 +1542,7 @@
                             item.sizes[sz] = 0;
                             skippedOos++;
                         } else {
-                            item.sizes[sz] = curve[sz] || 2;
+                            item.sizes[sz] = curve[sz] !== undefined ? curve[sz] : 2;
                         }
                     });
                     item.urgent = true;
@@ -1528,7 +1550,9 @@
                     renderTabs();
                     updateHeaderAndBars();
                     renderMain();
-                    showToast(skippedOos > 0 ? `Empty Peg filled (skipped ${skippedOos} OOS size${skippedOos === 1 ? '' : 's'})` : 'Empty Peg rail quantities filled!');
+                    showToast(skippedOos > 0
+                        ? `Empty Peg (${presetLabel}) filled — skipped ${skippedOos} OOS size${skippedOos === 1 ? '' : 's'}`
+                        : `Empty Peg (${presetLabel}) filled!`);
                 });
             });
             container.querySelectorAll('.inc-qty-btn').forEach(btn => {
