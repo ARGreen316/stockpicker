@@ -1347,18 +1347,18 @@
                                 ${floorBadge}
                                 ${deptPill}
                                 ${item.urgent ? `<span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-black uppercase tracking-wider">URGENT</span>` : ''}
-                                <span class="text-sm sm:text-base font-black text-amber-300 truncate">${escapeHtml(item.zoneLabel)}</span>
+                                <span class="text-sm sm:text-base font-black text-amber-300 break-words">${escapeHtml(item.zoneLabel)}</span>
                             </div>
 
-                            <h3 class="text-xl sm:text-2xl 2xl:text-[1.7rem] font-black text-white leading-tight line-clamp-2">
+                            <h3 class="text-xl sm:text-2xl 2xl:text-[1.7rem] font-black text-white leading-snug break-words">
                                 ${escapeHtml(item.name)}
                             </h3>
 
-                            ${item.note ? `<div class="text-xs sm:text-sm font-bold text-amber-200/95 bg-amber-950/50 border border-amber-700/50 px-2.5 py-1 rounded-lg inline-block truncate max-w-full">Note: ${escapeHtml(item.note)}</div>` : ''}
+                            ${item.note ? `<div class="text-xs sm:text-sm font-bold text-amber-200/95 bg-amber-950/50 border border-amber-700/50 px-2.5 py-1 rounded-lg inline-block break-words max-w-full">Note: ${escapeHtml(item.note)}</div>` : ''}
                         </div>
                     </div>
 
-                    <div class="flex flex-col items-end gap-1.5 shrink-0 max-w-[46%]">
+                    <div class="flex flex-col items-end gap-1.5 shrink-0 max-w-[44%]">
                         ${Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 1
                             ? `<div class="flex flex-wrap justify-end gap-1.5">
                                 ${item.houseBreakdown.map(hb => `
