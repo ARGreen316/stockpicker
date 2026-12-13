@@ -944,8 +944,7 @@
             try {
                 await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
                     method: 'POST',
-                    body: payload,
-                    headers: { 'Title': `OOS Sync (${liveRoomCode})` }
+                    body: payload
                 });
             } catch (e) {}
         }
@@ -974,7 +973,7 @@
                     saveOosRegistry();
                     renderOosDrawer();
                     renderMain();
-                    if (manual) showToast('Synced warehouse OOS list!');
+                    if (manual) showToast(`Synced ${Object.keys(oosRegistry).length} warehouse OOS item(s)!`);
                 } else if (manual) {
                     showToast('OOS list is up to date');
                 }
