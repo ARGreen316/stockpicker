@@ -1786,10 +1786,12 @@
             const sendBtn = document.getElementById('send-live-screen-btn');
             if (sendBtn) sendBtn.disabled = true;
 
+            const normalizedRoom = String(liveRoomCode || 'HP-STUDIO-01').trim().toUpperCase();
+            liveRoomCode = normalizedRoom;
             const waveId = `wave-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
             const sentAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            const toBoardItems = (entries) => entries.map((entry, idx) => {
+            const allBoardItems = allEntries.map((entry, idx) => {
                 if (entry.dept === 'clothing') {
                     const { keys, labels } = SIZE_SETS[entry.sizeType] || SIZE_SETS.adult;
                     const sizesBreakdown = keys
@@ -1828,58 +1830,54 @@
                 };
             });
 
-            const hlEntries = allEntries.filter(e => e.dept === 'hardlines');
-            const clEntries = allEntries.filter(e => e.dept === 'clothing');
-
-            const posts = [];
-            if (hlEntries.length > 0) {
-                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'hardlines'))}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'picklist_wave',
-                        waveId: `${waveId}-hl`,
-                        roomCode: liveRoomCode,
-                        replaceExisting: liveReplaceMode,
-                        sentAt,
-                        items: toBoardItems(hlEntries)
-                    }),
-                    headers: { 'Title': `Hard Lines Wave (${liveRoomCode})` }
-                }));
-            }
-            if (clEntries.length > 0) {
-                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'clothing'))}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'picklist_wave',
-                        waveId: `${waveId}-cl`,
-                        roomCode: liveRoomCode,
-                        replaceExisting: liveReplaceMode,
-                        sentAt,
-                        items: toBoardItems(clEntries)
-                    }),
-                    headers: { 'Title': `Clothing Wave (${liveRoomCode})` }
-                }));
-            }
-            posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'all'))}`, {
-                method: 'POST',
-                body: JSON.stringify({
+            // Split large waves into compact < 2.6 KB chunks so ntfy.sh never drops or truncates big clothing lists
+            const chunks = [];
+            let currentChunk = [];
+            for (const item of allBoardItems) {
+                const candidate = [...currentChunk, item];
+                const testBytes = new TextEncoder().encode(JSON.stringify({
                     type: 'picklist_wave',
-                    waveId,
-                    roomCode: liveRoomCode,
-                    replaceExisting: liveReplaceMode,
+                    waveId: `${waveId}-p${chunks.length}`,
+                    roomCode: normalizedRoom,
+                    replaceExisting: chunks.length === 0 ? liveReplaceMode : false,
                     sentAt,
-                    items: toBoardItems(allEntries)
-                }),
-                headers: { 'Title': `Stock Wave (${liveRoomCode})` }
-            }));
+                    items: candidate
+                })).length;
+
+                if (currentChunk.length > 0 && (testBytes > 2600 || currentChunk.length >= 6)) {
+                    chunks.push(currentChunk);
+                    currentChunk = [item];
+                } else {
+                    currentChunk = candidate;
+                }
+            }
+            if (currentChunk.length > 0) chunks.push(currentChunk);
+
+            const unifiedTopic = getTopicFromRoom(normalizedRoom, 'all');
 
             try {
-                const responses = await Promise.all(posts);
-                if (responses.some(r => r.status === 429)) {
-                    throw new Error('Server rate-limited (429) — wait 10s and tap Send again');
-                }
-                if (responses.some(r => !r.ok)) {
-                    throw new Error('Cloud sync rejected request');
+                for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+                    if (cIdx > 0) {
+                        await new Promise(resolve => setTimeout(resolve, 260));
+                    }
+                    const payload = JSON.stringify({
+                        type: 'picklist_wave',
+                        waveId: chunks.length === 1 ? waveId : `${waveId}-p${cIdx + 1}of${chunks.length}`,
+                        roomCode: normalizedRoom,
+                        replaceExisting: cIdx === 0 ? liveReplaceMode : false,
+                        sentAt,
+                        items: chunks[cIdx]
+                    });
+                    const res = await fetch(`https://ntfy.sh/${encodeURIComponent(unifiedTopic)}`, {
+                        method: 'POST',
+                        body: payload
+                    });
+                    if (res.status === 429) {
+                        throw new Error('Server rate-limited (429) — wait 10s and tap Send again');
+                    }
+                    if (!res.ok) {
+                        throw new Error(`Cloud sync error (HTTP ${res.status})`);
+                    }
                 }
 
                 // Save snapshot for Recall Last before clearing phone quantities
@@ -1921,7 +1919,7 @@
                 renderTabs();
                 updateHeaderAndBars();
                 renderMain();
-                showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${liveRoomCode}!`);
+                showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${normalizedRoom}${chunks.length > 1 ? ` (${chunks.length} batches)` : ''}!`);
             } catch (err) {
                 showToast((err && err.message) ? err.message : 'Network error sending to screen — check connection');
             } finally {
