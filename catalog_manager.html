@@ -75,6 +75,10 @@
                     <option value="all">All Store Zones</option>
                 </select>
 
+                <select id="group-filter-select" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-sky-300 focus:outline-none focus:border-emerald-500">
+                    <option value="all">All Subsections</option>
+                </select>
+
                 <div class="inline-flex p-0.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-extrabold">
                     <button type="button" data-dept-filter="all" class="dept-filter-btn px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950">All</button>
                     <button type="button" data-dept-filter="hardlines" class="dept-filter-btn px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">Hard Lines</button>
@@ -263,6 +267,7 @@
         };
         let searchQuery = '';
         let filterZone = 'all';
+        let filterGroup = 'all';
         let filterDept = 'all';
 
         function escapeHtml(str) {
@@ -460,9 +465,30 @@
 
             const secLabelMap = new Map(STORE_SECTIONS.map(s => [s.id, s.label]));
             const q = searchQuery.trim().toLowerCase();
-            const merged = getMergedCatalog().filter(item => {
+            const allMerged = getMergedCatalog();
+
+            // Dynamically populate the Subsection filter based on the selected Store Zone & Dept
+            const groupFilterEl = document.getElementById('group-filter-select');
+            if (groupFilterEl) {
+                const availableGroups = new Set();
+                allMerged.forEach(item => {
+                    if (filterZone !== 'all' && item.sectionId !== filterZone) return;
+                    if (filterDept !== 'all' && (item.department || 'hardlines') !== filterDept) return;
+                    availableGroups.add(String(item.group || 'General').trim() || 'General');
+                });
+                const sortedGroups = Array.from(availableGroups).sort((a, b) => a.localeCompare(b));
+                if (filterGroup !== 'all' && !availableGroups.has(filterGroup)) {
+                    filterGroup = 'all';
+                }
+                groupFilterEl.innerHTML = `<option value="all">All Subsections</option>` +
+                    sortedGroups.map(g => `<option value="${escapeHtml(g)}"${g === filterGroup ? ' selected' : ''}>${escapeHtml(g)}</option>`).join('');
+            }
+
+            const merged = allMerged.filter(item => {
                 if (filterZone !== 'all' && item.sectionId !== filterZone) return false;
                 if (filterDept !== 'all' && (item.department || 'hardlines') !== filterDept) return false;
+                const itemGroup = String(item.group || 'General').trim() || 'General';
+                if (filterGroup !== 'all' && itemGroup !== filterGroup) return false;
                 if (q) {
                     const zName = secLabelMap.get(item.sectionId) || item.sectionId;
                     const hay = `${item.name} ${item.group || ''} ${item.sku || ''} ${zName}`.toLowerCase();
@@ -566,6 +592,11 @@
             });
             zoneFilterEl.addEventListener('change', (e) => {
                 filterZone = e.target.value;
+                filterGroup = 'all';
+                renderAll();
+            });
+            document.getElementById('group-filter-select').addEventListener('change', (e) => {
+                filterGroup = e.target.value;
                 renderAll();
             });
             document.querySelectorAll('.dept-filter-btn').forEach(btn => {
