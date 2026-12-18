@@ -944,8 +944,9 @@
             try {
                 await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
                     method: 'POST',
-                    body: payload,
-                    headers: { 'Title': `OOS Sync (${liveRoomCode})` }
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: payload
                 });
             } catch (e) {}
         }
@@ -974,7 +975,7 @@
                     saveOosRegistry();
                     renderOosDrawer();
                     renderMain();
-                    if (manual) showToast('Synced warehouse OOS list!');
+                    if (manual) showToast(`Synced ${Object.keys(oosRegistry).length} warehouse OOS item(s)!`);
                 } else if (manual) {
                     showToast('OOS list is up to date');
                 }
@@ -1500,19 +1501,41 @@
                     renderMain();
                 });
             });
-            // One-tap Empty Peg curve preset (skips any sizes currently flagged OOS in the warehouse & marks Urgent)
+            // One-tap Empty Peg curve preset using exact garment rail capacities (skips any sizes flagged OOS & marks Urgent)
             container.querySelectorAll('.empty-peg-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const item = catalog.find(i => i.id === btn.dataset.emptyPegId);
                     if (!item || item.department !== 'clothing') return;
                     const { sizeType, keys, labels } = getItemSizeConfig(item);
-                    const standardCurves = {
-                        adult: { xs: 1, s: 2, m: 3, l: 3, xl: 2, xxl: 1 },
-                        robes: { xxxxs: 1, xxxs: 1, xxs: 2, xs: 2, s: 2, m: 2, l: 2, xl: 1, xxl: 1 },
-                        kids: { '3-4y': 2, '5-6y': 2, '7-8y': 2, '9-10y': 2, '11-12y': 2, '13-14y': 1 },
-                        baby: { '0-3m': 2, '3-6m': 2, '6-9m': 2 }
-                    };
-                    const curve = standardCurves[sizeType] || standardCurves.adult;
+                    const lowerName = String(item.name || '').toLowerCase();
+
+                    let curve = { xs: 3, s: 3, m: 3, l: 3, xl: 2, xxl: 2 };
+                    let presetLabel = 'Standard';
+
+                    if (sizeType === 'kids') {
+                        curve = { '3-4y': 5, '5-6y': 5, '7-8y': 5, '9-10y': 5, '11-12y': 5, '13-14y': 5 };
+                        presetLabel = "Kids' 5x each";
+                    } else if (sizeType === 'robes') {
+                        curve = { xxxxs: 1, xxxs: 1, xxs: 2, xs: 2, s: 2, m: 2, l: 2, xl: 1, xxl: 1 };
+                        presetLabel = 'Robes';
+                    } else if (sizeType === 'baby') {
+                        curve = { '0-3m': 3, '3-6m': 3, '6-9m': 3 };
+                        presetLabel = 'Baby';
+                    } else if (/\b(sherpa|fleece|gilet)\b/.test(lowerName)) {
+                        curve = { xs: 2, s: 2, m: 2, l: 2, xl: 1, xxl: 1 };
+                        presetLabel = 'Sherpa / Fleece / Gilet';
+                    } else if (/\b(t-?shirts?|tees?)\b/.test(lowerName)) {
+                        curve = { xs: 5, s: 5, m: 5, l: 5, xl: 5, xxl: 3 };
+                        presetLabel = 'T-Shirt';
+                    } else if (/\b(jerseys?|sweatshirts?|cardigans?|pjs?|pyjamas?|pajamas?|jumpers?|knitwear|knitted|loungewear)\b/.test(lowerName)) {
+                        const hasXxl = keys.includes('xxl') && !isProductOrSizeOos(item, 'XXL');
+                        curve = { xs: 4, s: 4, m: 4, l: 4, xl: hasXxl ? 2 : 4, xxl: 2 };
+                        presetLabel = 'Jersey / Sweat / Cardigan / PJ';
+                    } else if (/\b(hoodies?|jackets?|coats?)\b/.test(lowerName)) {
+                        curve = { xs: 3, s: 3, m: 3, l: 3, xl: 2, xxl: 2 };
+                        presetLabel = 'Hoodie / Jacket';
+                    }
+
                     if (!item.sizes) item.sizes = createEmptySizesMap(sizeType);
 
                     let skippedOos = 0;
@@ -1521,7 +1544,7 @@
                             item.sizes[sz] = 0;
                             skippedOos++;
                         } else {
-                            item.sizes[sz] = curve[sz] || 2;
+                            item.sizes[sz] = curve[sz] !== undefined ? curve[sz] : 2;
                         }
                     });
                     item.urgent = true;
@@ -1529,7 +1552,9 @@
                     renderTabs();
                     updateHeaderAndBars();
                     renderMain();
-                    showToast(skippedOos > 0 ? `Empty Peg filled (skipped ${skippedOos} OOS size${skippedOos === 1 ? '' : 's'})` : 'Empty Peg rail quantities filled!');
+                    showToast(skippedOos > 0
+                        ? `Empty Peg (${presetLabel}) filled — skipped ${skippedOos} OOS size${skippedOos === 1 ? '' : 's'}`
+                        : `Empty Peg (${presetLabel}) filled!`);
                 });
             });
             container.querySelectorAll('.inc-qty-btn').forEach(btn => {
@@ -1786,10 +1811,12 @@
             const sendBtn = document.getElementById('send-live-screen-btn');
             if (sendBtn) sendBtn.disabled = true;
 
+            const normalizedRoom = String(liveRoomCode || 'HP-STUDIO-01').trim().toUpperCase();
+            liveRoomCode = normalizedRoom;
             const waveId = `wave-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
             const sentAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            const toBoardItems = (entries) => entries.map((entry, idx) => {
+            const allBoardItems = allEntries.map((entry, idx) => {
                 if (entry.dept === 'clothing') {
                     const { keys, labels } = SIZE_SETS[entry.sizeType] || SIZE_SETS.adult;
                     const sizesBreakdown = keys
@@ -1828,58 +1855,50 @@
                 };
             });
 
-            const hlEntries = allEntries.filter(e => e.dept === 'hardlines');
-            const clEntries = allEntries.filter(e => e.dept === 'clothing');
-
-            const posts = [];
-            if (hlEntries.length > 0) {
-                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'hardlines'))}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'picklist_wave',
-                        waveId: `${waveId}-hl`,
-                        roomCode: liveRoomCode,
-                        replaceExisting: liveReplaceMode,
-                        sentAt,
-                        items: toBoardItems(hlEntries)
-                    }),
-                    headers: { 'Title': `Hard Lines Wave (${liveRoomCode})` }
-                }));
-            }
-            if (clEntries.length > 0) {
-                posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'clothing'))}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'picklist_wave',
-                        waveId: `${waveId}-cl`,
-                        roomCode: liveRoomCode,
-                        replaceExisting: liveReplaceMode,
-                        sentAt,
-                        items: toBoardItems(clEntries)
-                    }),
-                    headers: { 'Title': `Clothing Wave (${liveRoomCode})` }
-                }));
-            }
-            posts.push(fetch(`https://ntfy.sh/${encodeURIComponent(getTopicFromRoom(liveRoomCode, 'all'))}`, {
-                method: 'POST',
-                body: JSON.stringify({
+            // Split large waves into compact < 2.6 KB chunks so ntfy.sh never drops or truncates big clothing lists
+            const chunks = [];
+            let currentChunk = [];
+            for (const item of allBoardItems) {
+                const candidate = [...currentChunk, item];
+                const testBytes = new TextEncoder().encode(JSON.stringify({
                     type: 'picklist_wave',
-                    waveId,
-                    roomCode: liveRoomCode,
-                    replaceExisting: liveReplaceMode,
+                    waveId: `${waveId}-p${chunks.length}`,
+                    roomCode: normalizedRoom,
+                    replaceExisting: chunks.length === 0 ? liveReplaceMode : false,
                     sentAt,
-                    items: toBoardItems(allEntries)
-                }),
-                headers: { 'Title': `Stock Wave (${liveRoomCode})` }
-            }));
+                    items: candidate
+                })).length;
+
+                if (currentChunk.length > 0 && (testBytes > 2600 || currentChunk.length >= 6)) {
+                    chunks.push(currentChunk);
+                    currentChunk = [item];
+                } else {
+                    currentChunk = candidate;
+                }
+            }
+            if (currentChunk.length > 0) chunks.push(currentChunk);
+
+            const unifiedTopic = getTopicFromRoom(normalizedRoom, 'all');
 
             try {
-                const responses = await Promise.all(posts);
-                if (responses.some(r => r.status === 429)) {
-                    throw new Error('Server rate-limited (429) — wait 10s and tap Send again');
-                }
-                if (responses.some(r => !r.ok)) {
-                    throw new Error('Cloud sync rejected request');
+                for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+                    if (cIdx > 0) {
+                        await new Promise(resolve => setTimeout(resolve, 260));
+                    }
+                    const payload = JSON.stringify({
+                        type: 'picklist_wave',
+                        waveId: chunks.length === 1 ? waveId : `${waveId}-p${cIdx + 1}of${chunks.length}`,
+                        roomCode: normalizedRoom,
+                        replaceExisting: cIdx === 0 ? liveReplaceMode : false,
+                        sentAt,
+                        items: chunks[cIdx]
+                    });
+                    await fetch(`https://ntfy.sh/${encodeURIComponent(unifiedTopic)}`, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: payload
+                    });
                 }
 
                 // Save snapshot for Recall Last before clearing phone quantities
@@ -1921,9 +1940,9 @@
                 renderTabs();
                 updateHeaderAndBars();
                 renderMain();
-                showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${liveRoomCode}!`);
+                showToast(`Sent ${allEntries.length} card${allEntries.length === 1 ? '' : 's'} to ${normalizedRoom}${chunks.length > 1 ? ` (${chunks.length} batches)` : ''}!`);
             } catch (err) {
-                showToast((err && err.message) ? err.message : 'Network error sending to screen — check connection');
+                showToast('Connection dropped — check Wi-Fi/4G or tap Copy for Teams');
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
             }
