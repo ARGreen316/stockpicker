@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team Leader Live Catalog Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -259,6 +260,7 @@
         ];
 
         let roomCode = 'HP-STUDIO-01';
+        let mqttClient = null;
         let baseCatalog = [];
         let catalogPatch = {
             updatedAt: 0,
@@ -269,15 +271,6 @@
         let filterZone = 'all';
         let filterGroup = 'all';
         let filterDept = 'all';
-
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
 
         let toastTimer = null;
         function showToast(msg, isWarning = false) {
@@ -298,22 +291,31 @@
 
         function getCatalogTopic(code) {
             const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-            return `hp-stock-picker-${clean || 'hp-studio-01'}-catalog`;
+            return `hp-stock-picker/${clean || 'hp-studio-01'}/catalog`;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function buildItemFingerprint(item) {
-            const dept = item.department === 'clothing' ? 'clothing' : 'hardlines';
-            const sec = item.sectionId === 'quidditch' ? 'qudditch' : (item.sectionId || 'qudditch');
+            const dept = (item.department || 'hardlines').toLowerCase();
+            const sec = (item.sectionId || 'qudditch').toLowerCase();
             const grp = String(item.group || 'General').trim().toLowerCase();
-            const nm = String(item.name || '').trim().toLowerCase();
-            return `${dept}::${sec}::${grp}::${nm}`;
+            const name = String(item.name || '').trim().toLowerCase();
+            return `${dept}::${sec}::${grp}::${name}`;
         }
 
         function saveLocalState() {
             try {
+                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, roomCode);
                 localStorage.setItem(LOCAL_BASE_CATALOG_KEY, JSON.stringify(baseCatalog));
                 localStorage.setItem(LOCAL_CATALOG_PATCH_KEY, JSON.stringify(catalogPatch));
-                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify({ roomCode }));
             } catch (e) {}
         }
 
@@ -321,34 +323,111 @@
             try {
                 const params = new URLSearchParams(window.location.search);
                 const urlRoom = params.get('room');
-                const rawRoom = localStorage.getItem(LIVE_ROOM_STORAGE_KEY);
-                if (rawRoom) {
-                    const parsed = JSON.parse(rawRoom);
-                    if (parsed && parsed.roomCode) roomCode = parsed.roomCode;
+                if (urlRoom && urlRoom.trim()) {
+                    roomCode = urlRoom.trim().toUpperCase();
+                } else {
+                    const savedRoom = localStorage.getItem(LIVE_ROOM_STORAGE_KEY);
+                    if (savedRoom && savedRoom.trim()) roomCode = savedRoom.trim().toUpperCase();
                 }
-                if (urlRoom && urlRoom.trim()) roomCode = urlRoom.trim().toUpperCase();
+            } catch (e) {}
 
+            try {
                 const rawBase = localStorage.getItem(LOCAL_BASE_CATALOG_KEY);
                 if (rawBase) {
-                    const parsedBase = JSON.parse(rawBase);
-                    if (Array.isArray(parsedBase) && parsedBase.length > 0) baseCatalog = parsedBase;
+                    const parsed = JSON.parse(rawBase);
+                    if (Array.isArray(parsed) && parsed.length > 0) baseCatalog = parsed;
                 }
+            } catch (e) {}
+            if (baseCatalog.length === 0) baseCatalog = [...SEED_CATALOG];
 
+            try {
                 const rawPatch = localStorage.getItem(LOCAL_CATALOG_PATCH_KEY);
                 if (rawPatch) {
-                    const parsedPatch = JSON.parse(rawPatch);
-                    if (parsedPatch && typeof parsedPatch === 'object') {
+                    const parsed = JSON.parse(rawPatch);
+                    if (parsed && typeof parsed === 'object') {
                         catalogPatch = {
-                            updatedAt: Number(parsedPatch.updatedAt) || 0,
-                            addedItems: Array.isArray(parsedPatch.addedItems) ? parsedPatch.addedItems : [],
-                            removedKeys: Array.isArray(parsedPatch.removedKeys) ? parsedPatch.removedKeys : []
+                            updatedAt: Number(parsed.updatedAt) || 0,
+                            addedItems: Array.isArray(parsed.addedItems) ? parsed.addedItems : [],
+                            removedKeys: Array.isArray(parsed.removedKeys) ? parsed.removedKeys : []
                         };
                     }
                 }
             } catch (e) {}
+        }
 
-            if (baseCatalog.length === 0) {
-                baseCatalog = [...SEED_CATALOG];
+        function startCatalogMqttStream() {
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch (e) {}
+                mqttClient = null;
+            }
+            if (typeof mqtt === 'undefined') {
+                return;
+            }
+            const topic = getCatalogTopic(roomCode);
+            try {
+                mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                    clientId: `hp-tl-${Math.random().toString(16).slice(2, 10)}`,
+                    clean: true,
+                    reconnectPeriod: 3000,
+                    connectTimeout: 8000
+                });
+                mqttClient.on('connect', () => {
+                    mqttClient.subscribe(topic);
+                });
+                mqttClient.on('message', (msgTopic, message) => {
+                    try {
+                        const parsed = JSON.parse(message.toString());
+                        if (parsed && parsed.type === 'catalog_patch' && parsed.patch) {
+                            const incomingAt = Number(parsed.patch.updatedAt) || 0;
+                            if (incomingAt > (catalogPatch.updatedAt || 0)) {
+                                catalogPatch = {
+                                    updatedAt: incomingAt || Date.now(),
+                                    addedItems: Array.isArray(parsed.patch.addedItems) ? parsed.patch.addedItems : [],
+                                    removedKeys: Array.isArray(parsed.patch.removedKeys) ? parsed.patch.removedKeys : []
+                                };
+                                saveLocalState();
+                                renderAll();
+                                showToast('Synced latest Team Leader changes!');
+                            }
+                        }
+                    } catch (e) {}
+                });
+            } catch (e) {}
+        }
+
+        async function broadcastCatalogPatch() {
+            catalogPatch.updatedAt = Date.now();
+            saveLocalState();
+            renderAll();
+
+            const topic = getCatalogTopic(roomCode);
+            const payload = JSON.stringify({
+                type: 'catalog_patch',
+                roomCode,
+                patch: catalogPatch
+            });
+
+            if (mqttClient && mqttClient.connected) {
+                mqttClient.publish(topic, payload, { qos: 1, retain: true }, (err) => {
+                    if (err) {
+                        showToast('Saved locally — check connection to sync phones', true);
+                    } else {
+                        showToast(`Pushed live to all phones in ${roomCode}!`);
+                    }
+                });
+            } else {
+                startCatalogMqttStream();
+                showToast('Saved locally — reconnecting to live sync...', true);
+            }
+        }
+
+        async function pullLatestCatalogPatchFromCloud(manual = false) {
+            if (mqttClient && mqttClient.connected) {
+                mqttClient.subscribe(getCatalogTopic(roomCode));
+                if (manual) showToast('Connected — live catalog sync active!');
+            } else {
+                startCatalogMqttStream();
+                if (manual) showToast('Reconnecting to live sync...', true);
             }
         }
 
@@ -385,66 +464,6 @@
                     renderAll();
                 }
             } catch (e) {}
-        }
-
-        async function broadcastCatalogPatch() {
-            catalogPatch.updatedAt = Date.now();
-            saveLocalState();
-            renderAll();
-
-            const topic = getCatalogTopic(roomCode);
-            try {
-                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        type: 'catalog_patch',
-                        roomCode,
-                        patch: catalogPatch
-                    }),
-                    headers: { 'Title': `Catalog Sync (${roomCode})` }
-                });
-                showToast(`Pushed live to all phones in ${roomCode}!`);
-            } catch (e) {
-                showToast('Saved locally — check connection to sync phones', true);
-            }
-        }
-
-        async function pullLatestCatalogPatchFromCloud(manual = false) {
-            const topic = getCatalogTopic(roomCode);
-            try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=24h`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const text = await res.text();
-                const lines = text.trim().split('\n').filter(Boolean);
-                let newestPatch = null;
-                lines.forEach(line => {
-                    try {
-                        const env = JSON.parse(line);
-                        if (env && env.message) {
-                            const parsed = JSON.parse(env.message);
-                            if (parsed && parsed.type === 'catalog_patch' && parsed.patch) {
-                                if (!newestPatch || (parsed.patch.updatedAt || 0) >= (newestPatch.updatedAt || 0)) {
-                                    newestPatch = parsed.patch;
-                                }
-                            }
-                        }
-                    } catch (e) {}
-                });
-                if (newestPatch && (newestPatch.updatedAt || 0) > (catalogPatch.updatedAt || 0)) {
-                    catalogPatch = {
-                        updatedAt: Number(newestPatch.updatedAt) || Date.now(),
-                        addedItems: Array.isArray(newestPatch.addedItems) ? newestPatch.addedItems : [],
-                        removedKeys: Array.isArray(newestPatch.removedKeys) ? newestPatch.removedKeys : []
-                    };
-                    saveLocalState();
-                    renderAll();
-                    if (manual) showToast('Synced latest Team Leader changes!');
-                } else if (manual) {
-                    showToast('Catalog is up to date');
-                }
-            } catch (e) {
-                if (manual) showToast('Could not reach cloud sync', true);
-            }
         }
 
         function renderAll() {
@@ -570,7 +589,7 @@
 
             renderAll();
             await fetchRepoCatalogJson();
-            await pullLatestCatalogPatchFromCloud(false);
+            startCatalogMqttStream();
 
             // Room Code change
             document.getElementById('room-code-input').addEventListener('change', (e) => {
@@ -579,7 +598,8 @@
                     roomCode = val;
                     saveLocalState();
                     renderAll();
-                    pullLatestCatalogPatchFromCloud(true);
+                    startCatalogMqttStream();
+                    showToast(`Switched to Room ${roomCode}`);
                 }
             });
 
