@@ -53,11 +53,11 @@
         body.wave-flash {
             animation: waveArriveFlash 0.65s ease-out;
         }
-        body.active-numpad-hardlines {
-            box-shadow: inset 0 0 0 5px #38bdf8, inset 0 0 42px rgba(56, 189, 248, 0.28);
+        body.active-numpad-rg {
+            box-shadow: inset 0 0 0 5px #818cf8, inset 0 0 42px rgba(129, 140, 248, 0.28);
         }
-        body.active-numpad-clothing {
-            box-shadow: inset 0 0 0 5px #c084fc, inset 0 0 42px rgba(192, 132, 252, 0.28);
+        body.active-numpad-firstfloor {
+            box-shadow: inset 0 0 0 5px #2dd4bf, inset 0 0 42px rgba(45, 212, 191, 0.28);
         }
     </style>
 </head>
@@ -93,11 +93,11 @@
                     </div>
                 </div>
 
-                <!-- Screen Department Switcher (All / Hard Lines / Clothing) -->
+                <!-- Screen Floor Switcher (All / RG / First Floor) -->
                 <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-extrabold">
-                    <button type="button" data-board-dept="all" class="board-dept-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm">All</button>
-                    <button type="button" data-board-dept="hardlines" class="board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Hard Lines</button>
-                    <button type="button" data-board-dept="clothing" class="board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Clothing</button>
+                    <button type="button" data-board-floor="all" class="board-floor-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm">All Floors</button>
+                    <button type="button" data-board-floor="RG" class="board-floor-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">RG</button>
+                    <button type="button" data-board-floor="First Floor" class="board-floor-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">First Floor</button>
                 </div>
 
                 <!-- Editable Room Code -->
@@ -110,7 +110,7 @@
             <!-- Center: Single-Digit Numpad Readout, NumLock Indicator & Undo -->
             <div class="flex items-center gap-2.5">
                 <div id="numpad-hud" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800">
-                    <span id="numlock-mode-pill" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider">NUM ON → HARD LINES</span>
+                    <span id="numlock-mode-pill" class="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[10px] font-black uppercase tracking-wider">NUM ON → RG</span>
                     <span id="numpad-buffer-display" class="min-w-[2.2rem] text-center text-xl font-black tracking-widest text-amber-400 tabular-nums">1–9</span>
                     <span class="text-[11px] text-slate-400 hidden 2xl:inline">* or / then 1–9 = OOS · - then 1–9 = Unpick</span>
                 </div>
@@ -221,7 +221,7 @@
         </div>
 
         <footer class="shrink-0 pt-2 text-center text-[11px] font-semibold text-slate-600">
-            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.0.0</span>
+            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.1.0</span>
         </footer>
     </main>
 
@@ -359,7 +359,7 @@
             Home: 7, ArrowUp: 8, PageUp: 9
         };
 
-        let boardDepartment = 'all';
+        let boardFloor = 'all'; // 'all' | 'RG' | 'First Floor'
         let roomCode = 'HP-STUDIO-01';
         let activeItems = [];
         let clearedHistory = [];
@@ -414,9 +414,9 @@
                 });
             } catch (e) {}
         }
-
-        function getStorageKeyForDept() {
-            return `${BOARD_STORAGE_KEY_PREFIX}_${boardDepartment}`;
+        function getStorageKeyForFloor() {
+            const slug = String(boardFloor || 'all').toLowerCase().replace(/\s+/g, '');
+            return `${BOARD_STORAGE_KEY_PREFIX}_${slug}`;
         }
 
         function getSharedClearKeyForRoom(code = roomCode) {
@@ -581,7 +581,7 @@
 
         function saveBoardState() {
             try {
-                localStorage.setItem(getStorageKeyForDept(), JSON.stringify({
+                localStorage.setItem(getStorageKeyForFloor(), JSON.stringify({
                     roomCode,
                     activeItems,
                     clearedHistory,
@@ -599,7 +599,7 @@
             clearedHistory = [];
             processedWaveIds = new Set();
             try {
-                const raw = localStorage.getItem(getStorageKeyForDept());
+                const raw = localStorage.getItem(getStorageKeyForFloor());
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.roomCode) roomCode = String(parsed.roomCode).toUpperCase();
@@ -823,7 +823,7 @@
             const topic = getTopicFromRoom(roomCode, 'all');
             try {
                 mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-                    clientId: `hp-board-${boardDepartment}-${Math.random().toString(16).slice(2, 10)}`,
+                    clientId: `hp-board-${boardFloor.toLowerCase().replace(/\s+/g, '')}-${Math.random().toString(16).slice(2, 10)}`,
                     clean: true,
                     reconnectPeriod: 3000,
                     connectTimeout: 8000
@@ -901,32 +901,32 @@
             lastDetectedNumLockState = !!isNumLockOn;
             const pill = document.getElementById('numlock-mode-pill');
             const badge = document.getElementById('numpad-active-screen-badge');
-            document.body.classList.remove('active-numpad-hardlines', 'active-numpad-clothing');
+            document.body.classList.remove('active-numpad-rg', 'active-numpad-firstfloor');
 
             if (isNumLockOn) {
                 if (pill) {
-                    pill.textContent = 'NUM ON → HARD LINES';
-                    pill.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase tracking-wider';
+                    pill.textContent = 'NUM ON → RG';
+                    pill.className = 'px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[10px] font-black uppercase tracking-wider';
                 }
-                if (boardDepartment === 'hardlines') {
-                    document.body.classList.add('active-numpad-hardlines');
+                if (boardFloor === 'RG') {
+                    document.body.classList.add('active-numpad-rg');
                     if (badge) {
                         badge.classList.remove('hidden');
-                        badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-sky-500 text-slate-950';
+                        badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-indigo-500 text-white';
                     }
                 } else if (badge) {
                     badge.classList.add('hidden');
                 }
             } else {
                 if (pill) {
-                    pill.textContent = 'NUM OFF → CLOTHING';
-                    pill.className = 'px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-black uppercase tracking-wider';
+                    pill.textContent = 'NUM OFF → FIRST FLOOR';
+                    pill.className = 'px-2 py-0.5 rounded-md bg-teal-500/20 border border-teal-500/40 text-teal-300 text-[10px] font-black uppercase tracking-wider';
                 }
-                if (boardDepartment === 'clothing') {
-                    document.body.classList.add('active-numpad-clothing');
+                if (boardFloor === 'First Floor') {
+                    document.body.classList.add('active-numpad-firstfloor');
                     if (badge) {
                         badge.classList.remove('hidden');
-                        badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-purple-500 text-white';
+                        badge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-teal-500 text-slate-950';
                     }
                 } else if (badge) {
                     badge.classList.add('hidden');
@@ -1371,7 +1371,7 @@
             const filtered = payload.items.filter(inc => {
                 if (!inc) return false;
                 if (inc.uid && dismissedUids.has(inc.uid)) return false;
-                if (boardDepartment !== 'all' && (inc.dept || 'hardlines') !== boardDepartment) return false;
+                if (boardFloor !== 'all' && resolveItemFloor(inc) !== boardFloor) return false;
                 return true;
             });
 
@@ -1431,16 +1431,16 @@
             if (roomInput) roomInput.value = roomCode;
             if (emptyRoomLabel) emptyRoomLabel.textContent = roomCode;
             if (boardTitle) {
-                boardTitle.textContent = boardDepartment === 'hardlines'
-                    ? 'Hard Lines Monitor'
-                    : (boardDepartment === 'clothing' ? 'Clothing Monitor' : 'Warehouse Pick Monitor');
+                boardTitle.textContent = boardFloor === 'RG'
+                    ? 'RG Floor Monitor'
+                    : (boardFloor === 'First Floor' ? 'First Floor Monitor' : 'Warehouse Pick Monitor');
             }
 
-            document.querySelectorAll('.board-dept-btn').forEach(btn => {
-                const active = btn.dataset.boardDept === boardDepartment;
+            document.querySelectorAll('.board-floor-btn').forEach(btn => {
+                const active = btn.dataset.boardFloor === boardFloor;
                 btn.className = active
-                    ? 'board-dept-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm'
-                    : 'board-dept-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+                    ? 'board-floor-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-sm'
+                    : 'board-floor-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
             });
 
             const clearedBadge = document.getElementById('cleared-count-badge');
@@ -1561,27 +1561,27 @@
 
         function relayKeyEventToOtherWindow(e) {
             if (!dualScreenChannel) return;
-            const targetDept = lastDetectedNumLockState ? 'hardlines' : 'clothing';
+            const targetFloor = lastDetectedNumLockState ? 'RG' : 'First Floor';
 
             if (e.key === '*' || e.key === '/' || e.code === 'NumpadMultiply' || e.code === 'NumpadDivide') {
-                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'arm_oos' }); } catch (err) {}
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetFloor, action: 'arm_oos' }); } catch (err) {}
                 return;
             }
             if (e.key === '-' || e.key === 'Backspace' || e.code === 'NumpadSubtract') {
-                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'arm_unpick' }); } catch (err) {}
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetFloor, action: 'arm_unpick' }); } catch (err) {}
                 return;
             }
             if (e.key === 'Escape') {
-                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'escape' }); } catch (err) {}
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetFloor, action: 'escape' }); } catch (err) {}
                 return;
             }
             if (e.key === '0' || e.key === 'Insert' || e.code === 'Numpad0' || e.code === 'NumpadDecimal' || e.key === '.') {
-                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'zero_or_undo' }); } catch (err) {}
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetFloor, action: 'zero_or_undo' }); } catch (err) {}
                 return;
             }
             const slotNum = resolveRelayedSlotNumber(e);
             if (slotNum !== null) {
-                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetDept, action: 'slot', slotNum }); } catch (err) {}
+                try { dualScreenChannel.postMessage({ type: 'relay_keypad', targetFloor, action: 'slot', slotNum }); } catch (err) {}
             }
         }
 
@@ -1593,11 +1593,11 @@
                     applyNumLockVisualHighlight(!!msg.isNumLockOn, false);
                     return;
                 }
-                if (msg.type === 'relay_keypad' && msg.targetDept === boardDepartment) {
+                if (msg.type === 'relay_keypad' && msg.targetFloor === boardFloor) {
                     if (msg.action === 'arm_oos') {
-                        armOosNumpadMode(boardDepartment);
+                        armOosNumpadMode(boardFloor);
                     } else if (msg.action === 'arm_unpick') {
-                        armUnpickNumpadMode(boardDepartment);
+                        armUnpickNumpadMode(boardFloor);
                     } else if (msg.action === 'escape') {
                         if (activeClothingOosTarget) {
                             document.getElementById('clothing-oos-modal')?.classList.add('hidden');
@@ -1670,7 +1670,7 @@
                         <div class="row"><div class="key">- then 1–9</div><div><strong>Unpick</strong> (remove accidental Picking highlight)</div></div>
                         <div class="row"><div class="key">* then 1–9</div><div><strong>Flag Out of Stock (OOS)</strong> → alerts all shop phones</div></div>
                         <div class="row"><div class="key">0 / Ins</div><div><strong>Undo</strong> last cleared card</div></div>
-                        <div class="row"><div class="key">NumLock</div><div><strong>ON</strong> = Hard Lines Screen &nbsp;|&nbsp; <strong>OFF</strong> = Clothing Screen</div></div>
+                        <div class="row"><div class="key">NumLock</div><div><strong>ON</strong> = RG Floor Screen &nbsp;|&nbsp; <strong>OFF</strong> = First Floor Screen</div></div>
                     </div>
                     <script>window.onload = () => { window.print(); };<\/script>
                 </body></html>`);
@@ -1684,11 +1684,11 @@
                 return;
             }
 
-            const deptLabel = boardDepartment === 'hardlines'
-                ? 'HARD LINES'
-                : (boardDepartment === 'clothing' ? 'CLOTHING' : 'WAREHOUSE');
+            const floorLabel = boardFloor === 'RG'
+                ? 'RG FLOOR'
+                : (boardFloor === 'First Floor' ? 'FIRST FLOOR' : 'WAREHOUSE (ALL FLOORS)');
             const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const lines = [`=== ${deptLabel} HANDOVER (${roomCode} · ${nowStr}) ===`];
+            const lines = [`=== ${floorLabel} HANDOVER (${roomCode} · ${nowStr}) ===`];
 
             const byFloor = { 'RG': [], 'First Floor': [] };
             activeItems.forEach(item => {
@@ -1730,8 +1730,9 @@
         document.addEventListener('DOMContentLoaded', () => {
             try {
                 const params = new URLSearchParams(window.location.search);
-                const urlDept = (params.get('dept') || '').toLowerCase();
-                if (urlDept === 'hardlines' || urlDept === 'clothing') boardDepartment = urlDept;
+                const urlFloor = (params.get('floor') || '').toLowerCase().trim();
+                if (urlFloor === 'rg') boardFloor = 'RG';
+                else if (urlFloor === 'first' || urlFloor === 'first-floor' || urlFloor === 'first floor') boardFloor = 'First Floor';
             } catch (e) {}
 
             loadBoardState();
@@ -1753,9 +1754,9 @@
             startRealtimeStream();
             startCountdownTimer();
 
-            document.querySelectorAll('.board-dept-btn').forEach(btn => {
+            document.querySelectorAll('.board-floor-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    boardDepartment = btn.dataset.boardDept;
+                    boardFloor = btn.dataset.boardFloor;
                     loadBoardState();
                     renderBoard();
                     applyNumLockVisualHighlight(lastDetectedNumLockState, false);
@@ -1990,16 +1991,12 @@
                 if (isNumLockOn !== lastDetectedNumLockState) {
                     applyNumLockVisualHighlight(isNumLockOn, true);
                 }
-
-                const tag = (e.target && e.target.tagName) || '';
-                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-                if (boardDepartment === 'hardlines' && !isNumLockOn) {
+                if (boardFloor === 'RG' && !isNumLockOn) {
                     e.preventDefault();
                     relayKeyEventToOtherWindow(e);
                     return;
                 }
-                if (boardDepartment === 'clothing' && isNumLockOn) {
+                if (boardFloor === 'First Floor' && isNumLockOn) {
                     e.preventDefault();
                     relayKeyEventToOtherWindow(e);
                     return;
@@ -2039,7 +2036,7 @@
                         disarmOosNumpadMode();
                         showToast('Cancelled OOS mode');
                     } else {
-                        armOosNumpadMode(boardDepartment);
+                        armOosNumpadMode(boardFloor);
                     }
                     return;
                 }
@@ -2050,7 +2047,7 @@
                         disarmUnpickNumpadMode();
                         showToast('Cancelled Unpick mode');
                     } else {
-                        armUnpickNumpadMode(boardDepartment);
+                        armUnpickNumpadMode(boardFloor);
                     }
                     return;
                 }
