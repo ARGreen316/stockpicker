@@ -339,6 +339,8 @@
         const BOARD_STORAGE_KEY_PREFIX = 'hp_warehouse_monitor_fifo_v3';
         const SHARED_CLEAR_STATE_PREFIX = 'hp_warehouse_shared_clear_v1';
         const OOS_STORAGE_KEY = 'hp_warehouse_live_oos_v1';
+        const RECENT_REQUESTS_STORAGE_KEY = 'hp_warehouse_recent_requests_v1';
+        const RECENT_REQUEST_TTL_MS = 60 * 60 * 1000; // 60 minutes
         const DUAL_SCREEN_CHANNEL_NAME = 'hp_warehouse_dual_screen_sync_v1';
         const REFRESH_INTERVAL_SECONDS = 60;
         const MAX_VISIBLE_SLOTS = 9;
@@ -362,6 +364,7 @@
         let activeItems = [];
         let clearedHistory = [];
         let oosRegistry = {};
+        let recentRequests = {}; // { "dept::lowercase name": timestampMs }
         let dismissedUids = new Set();
         let processedWaveIds = new Set();
         let ignoreWavesBeforeEpoch = 0;
@@ -787,12 +790,21 @@
                 }
             } catch (e) {}
             try {
+                const rawRecent = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
+                if (rawRecent) {
+                    const parsedRecent = JSON.parse(rawRecent);
+                    if (parsedRecent && typeof parsedRecent === 'object') recentRequests = parsedRecent;
+                }
+            } catch (e) {}
+            pruneExpiredRecentRequests();
+
+            try {
                 const raw = localStorage.getItem(getStorageKeyForDept());
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed) {
-                        if (parsed.roomCode) roomCode = parsed.roomCode;
-                        if (Array.isArray(parsed.activeItems)) activeItems = consolidateBoardItems(parsed.activeItems);
+                        if (parsed.roomCode) roomCode = String(parsed.roomCode).toUpperCase();
+                        if (Array.isArray(parsed.activeItems)) activeItems = parsed.activeItems;
                         if (Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
                         if (Array.isArray(parsed.dismissedUids)) parsed.dismissedUids.forEach(u => dismissedUids.add(u));
                         if (Array.isArray(parsed.processedWaveIds)) parsed.processedWaveIds.forEach(w => processedWaveIds.add(w));
@@ -810,28 +822,74 @@
             } catch (e) {}
         }
 
+        function saveRecentRequests() {
+            try {
+                localStorage.setItem(RECENT_REQUESTS_STORAGE_KEY, JSON.stringify(recentRequests));
+            } catch (e) {}
+        }
+
+        function getRecentRequestKey(item) {
+            return `${item.dept || 'hardlines'}::${String(item.name || '').trim().toLowerCase()}`;
+        }
+
+        function pruneExpiredRecentRequests() {
+            const now = Date.now();
+            let changed = false;
+            Object.keys(recentRequests).forEach(k => {
+                if (!recentRequests[k] || (now - recentRequests[k]) > RECENT_REQUEST_TTL_MS) {
+                    delete recentRequests[k];
+                    changed = true;
+                }
+            });
+            if (changed) saveRecentRequests();
+        }
+
+        function getRecentRequestLabel(item) {
+            const ts = recentRequests[getRecentRequestKey(item)];
+            if (!ts) return '';
+            const ageMs = Date.now() - ts;
+            if (ageMs > RECENT_REQUEST_TTL_MS) return '';
+            const mins = Math.floor(ageMs / 60000);
+            return mins < 1 ? 'JUST SENT' : `SENT ${mins}m ago`;
+        }
+
+        async function broadcastRecentRequests() {
+            pruneExpiredRecentRequests();
+            saveRecentRequests();
+            const topic = getTopicFromRoom(roomCode, 'all');
+            const payload = JSON.stringify({
+                type: 'recent_requests_sync',
+                roomCode,
+                recentRequests
+            });
+            try {
+                if (mqttClient && mqttClient.connected) {
+                    mqttClient.publish(topic, payload, { qos: 1, retain: true });
+                }
+            } catch (e) {}
+        }
+
         function updateOosBadgeAndDrawer() {
-            const badge = document.getElementById('oos-count-badge');
-            const listEl = document.getElementById('oos-drawer-list');
             const entries = Object.values(oosRegistry || {});
+            const badge = document.getElementById('oos-count-badge');
             if (badge) badge.textContent = entries.length;
+
+            const listEl = document.getElementById('oos-drawer-list');
             if (!listEl) return;
 
             if (entries.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items or sizes are currently flagged Out of Stock.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items are currently flagged Out of Stock.</p>`;
                 return;
             }
 
             listEl.innerHTML = entries.map(entry => `
-                <div class="p-3 rounded-2xl bg-rose-950/35 border border-rose-700/60 flex items-center justify-between gap-2.5">
+                <div class="p-3 rounded-2xl bg-slate-950 border border-rose-800/60 flex items-center justify-between gap-2.5">
                     <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">OOS</span>
-                            ${entry.size ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-200 text-xs font-black uppercase">${escapeHtml(entry.size)}</span>` : ''}
-                            <span class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(entry.name)}</span>
+                        <div class="text-xs font-extrabold text-white truncate">
+                            ${escapeHtml(entry.name)}${entry.size ? ` <span class="text-rose-300">(${escapeHtml(entry.size)})</span>` : ''}
                         </div>
-                        <div class="text-[10px] font-semibold text-slate-400 mt-1">
-                            ${entry.dept === 'clothing' ? 'Clothing' : 'Hard Lines'}${entry.zoneLabel ? ` · ${escapeHtml(entry.zoneLabel)}` : ''}${entry.flaggedAt ? ` · ${escapeHtml(entry.flaggedAt)}` : ''}
+                        <div class="text-[10px] font-semibold text-slate-400 mt-0.5">
+                            ${escapeHtml(entry.dept === 'clothing' ? 'Clothing' : 'Hard Lines')}${entry.zoneLabel ? ` · ${escapeHtml(entry.zoneLabel)}` : ''}${entry.flaggedAt ? ` · Flagged ${escapeHtml(entry.flaggedAt)}` : ''}
                         </div>
                     </div>
                     <button type="button" data-restock-key="${escapeHtml(entry.key)}" class="restock-oos-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0 transition-colors">
@@ -842,10 +900,11 @@
 
             listEl.querySelectorAll('.restock-oos-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const k = btn.dataset.restockKey;
-                    delete oosRegistry[k];
+                    const key = btn.dataset.restockKey;
+                    const removed = oosRegistry[key];
+                    delete oosRegistry[key];
                     broadcastOosRegistry();
-                    showToast('Marked as Restocked!');
+                    showToast(`Restocked: ${removed ? removed.name : 'Item'}`);
                 });
             });
         }
@@ -857,7 +916,6 @@
             const payload = JSON.stringify({
                 type: 'oos_sync',
                 roomCode,
-                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 oosRegistry
             });
             try {
@@ -866,6 +924,7 @@
                 }
             } catch (e) {}
         }
+
         function startRealtimeStream() {
             if (liveEventSource) {
                 try { liveEventSource.close(); } catch (e) {}
@@ -905,6 +964,13 @@
                             oosRegistry = parsed.oosRegistry;
                             saveOosRegistry();
                             updateOosBadgeAndDrawer();
+                            return;
+                        }
+                        if (parsed && parsed.type === 'recent_requests_sync' && parsed.recentRequests && typeof parsed.recentRequests === 'object') {
+                            recentRequests = { ...recentRequests, ...parsed.recentRequests };
+                            pruneExpiredRecentRequests();
+                            saveRecentRequests();
+                            renderBoard();
                             return;
                         }
                         ingestWavePayload(parsed, Math.floor(Date.now() / 1000));
@@ -995,7 +1061,15 @@
 
         function getShopFloorAppUrl() {
             const inputEl = document.getElementById('qr-target-url-input');
-            if (inputEl && inputEl.value.trim()) return inputEl.value.trim();
+            if (inputEl && inputEl.value.trim()) {
+                try {
+                    const u = new URL(inputEl.value.trim());
+                    u.searchParams.set('room', roomCode);
+                    return u.toString();
+                } catch (e) {
+                    return inputEl.value.trim();
+                }
+            }
             try {
                 const u = new URL('./shop_floor_live.html', window.location.href);
                 u.searchParams.set('room', roomCode);
@@ -1013,7 +1087,7 @@
         function renderQrCodes() {
             const url = getShopFloorAppUrl();
             const inputEl = document.getElementById('qr-target-url-input');
-            if (inputEl && !inputEl.value.trim()) inputEl.value = url;
+            if (inputEl && document.activeElement !== inputEl) inputEl.value = url;
             const qrHtml = buildSelfContainedQrSvg(url);
             const emptyBox = document.getElementById('empty-state-qr-box');
             const modalBox = document.getElementById('modal-qr-box');
@@ -1375,12 +1449,30 @@
 
             let addedCount = 0;
             filtered.forEach(inc => {
-                const existing = activeItems.find(a =>
-                    (a.dept || 'hardlines') === (inc.dept || 'hardlines') &&
-                    String(a.name || '').trim().toLowerCase() === String(inc.name || '').trim().toLowerCase()
-                );
+                const incDept = inc.dept || 'hardlines';
+                const incNameLower = String(inc.name || '').trim().toLowerCase();
+                const { house: incHouse, baseName: incBaseName } = extractHouseAndBaseProduct(inc.name);
+
+                // Match exact single-item cards OR grouped multi-house cards sharing the same base product
+                const existing = activeItems.find(a => {
+                    const aDept = a.dept || 'hardlines';
+                    if (aDept !== incDept) return false;
+                    const aNameLower = String(a.name || '').trim().toLowerCase();
+                    if (aNameLower === incNameLower) return true;
+                    if (incHouse && Array.isArray(a.houseBreakdown) && a.houseBreakdown.length > 0) {
+                        const aBaseLower = String(a.baseProductName || '').trim().toLowerCase();
+                        return aBaseLower && aBaseLower === incBaseName.toLowerCase();
+                    }
+                    return false;
+                });
+
                 if (existing) {
-                    mergeDuplicateIncomingItem(existing, inc);
+                    if (incHouse && Array.isArray(existing.houseBreakdown) && existing.houseBreakdown.length > 0) {
+                        // Let consolidateBoardItems() sum the matching houseBreakdown entry accurately
+                        activeItems.push({ ...inc, inProgress: false });
+                    } else {
+                        mergeDuplicateIncomingItem(existing, inc);
+                    }
                 } else {
                     activeItems.push({ ...inc, inProgress: false });
                     addedCount++;
@@ -1388,6 +1480,12 @@
             });
 
             if (filtered.length > 0) {
+                const nowTs = Date.now();
+                filtered.forEach(it => {
+                    recentRequests[getRecentRequestKey(it)] = nowTs;
+                });
+                broadcastRecentRequests();
+
                 activeItems = consolidateBoardItems(activeItems);
                 const lastWaveEl = document.getElementById('last-wave-label');
                 if (lastWaveEl) lastWaveEl.textContent = `Last wave: ${payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
@@ -1473,11 +1571,14 @@
                 const isClothing = item.dept === 'clothing';
                 const fl = resolveItemFloor(item);
                 const hasMultiHouse = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 1;
+                const recentLabel = getRecentRequestLabel(item);
                 const borderClass = item.inProgress
                     ? 'border-sky-400 in-progress-card bg-sky-950/30'
                     : (item.urgent
                         ? 'border-rose-500/80 bg-rose-950/20'
-                        : (isClothing ? 'border-purple-500/50 bg-slate-900/90' : 'border-slate-800 bg-slate-900/90'));
+                        : (recentLabel
+                            ? 'border-emerald-500/70 bg-emerald-950/25'
+                            : (isClothing ? 'border-purple-500/50 bg-slate-900/90' : 'border-slate-800 bg-slate-900/90')));
 
                 const housePillsHtml = hasMultiHouse
                     ? `<div class="flex flex-wrap gap-2 mt-2">${item.houseBreakdown.map(hb => `
@@ -1503,6 +1604,7 @@
                                     <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 text-xl font-black flex items-center justify-center shadow">${slotNum}</span>
                                     ${item.urgent ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs sm:text-sm font-black uppercase">URGENT</span>` : ''}
                                     ${item.inProgress ? `<span class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 text-xs sm:text-sm font-black uppercase">PICKING</span>` : ''}
+                                    ${recentLabel ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs sm:text-sm font-black uppercase">${escapeHtml(recentLabel)}</span>` : ''}
                                     <span class="px-2.5 py-1 rounded-lg border text-xs sm:text-sm font-extrabold uppercase ${fl === 'RG' ? 'bg-indigo-950/80 text-indigo-300 border-indigo-700/70' : 'bg-teal-950/80 text-teal-300 border-teal-700/70'}">${escapeHtml(fl)}</span>
                                 </div>
                                 ${singleQtyBadge}
@@ -1749,9 +1851,19 @@
                     loadSharedClearState();
                     saveBoardState();
                     renderBoard();
+                    renderQrCodes();
                     fetchPicklistsFromCloud(true);
                     fetchOosUpdatesFromCloud();
                     startRealtimeStream();
+                }
+            });
+            document.getElementById('room-code-input')?.addEventListener('input', (e) => {
+                const val = e.target.value.trim().toUpperCase();
+                if (val) {
+                    roomCode = val;
+                    const emptyRoomLabel = document.getElementById('empty-room-label');
+                    if (emptyRoomLabel) emptyRoomLabel.textContent = roomCode;
+                    renderQrCodes();
                 }
             });
 
