@@ -221,7 +221,7 @@
         </div>
 
         <footer class="shrink-0 pt-2 text-center text-[11px] font-semibold text-slate-600">
-            &copy; Andy Green 2026
+            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.0.0</span>
         </footer>
     </main>
 
@@ -476,346 +476,6 @@
             return 'bg-slate-800 text-slate-300 border-slate-700';
         }
 
-        function extractHouseAndBaseProduct(rawName) {
-            const nameStr = String(rawName || '').trim();
-            for (const house of HOGWARTS_HOUSE_NAMES) {
-                const rx = new RegExp(`^${house}\\b\\s*[-:]?\\s*(.+)$`, 'i');
-                const m = nameStr.match(rx);
-                if (m && m[1]) {
-                    return { house, baseName: m[1].trim() };
-                }
-            }
-            return { house: '', baseName: nameStr };
-        }
-
-        function extractUnitQtyFromCard(item) {
-            if (!item || !item.qtyLabel) return 0;
-            const m = String(item.qtyLabel).trim().match(/^x\s*(\d+)$/i);
-            return m ? (parseInt(m[1], 10) || 0) : 0;
-        }
-
-        function parseBoxesAndUnitsFromLabel(label) {
-            const str = String(label || '').trim();
-            if (!str) return null;
-            // Reject clothing size labels like "x2 S, x3 M"
-            if (/x\s*\d+\s*[a-z0-9-]+/i.test(str) && !/box/i.test(str)) return null;
-
-            let boxes = 0;
-            let units = 0;
-            let matchedAny = false;
-
-            const boxRegex = /(\d+)\s*box(?:es)?/gi;
-            let bm;
-            while ((bm = boxRegex.exec(str)) !== null) {
-                boxes += parseInt(bm[1], 10) || 0;
-                matchedAny = true;
-            }
-
-            const unitRegex = /(?:^|[+\s])x\s*(\d+)(?=$|[+\s])/gi;
-            let um;
-            while ((um = unitRegex.exec(str)) !== null) {
-                units += parseInt(um[1], 10) || 0;
-                matchedAny = true;
-            }
-
-            if (!matchedAny) return null;
-            // Verify the entire string consisted only of Box and xN parts joined by '+'
-            const stripped = str
-                .replace(/\d+\s*box(?:es)?/gi, '')
-                .replace(/x\s*\d+/gi, '')
-                .replace(/[+\s]/g, '');
-            if (stripped.length > 0) return null;
-
-            return { boxes, units };
-        }
-
-        function formatBoxesAndUnitsLabel(boxes, units) {
-            const parts = [];
-            if (boxes > 0) parts.push(`${boxes} ${boxes === 1 ? 'Box' : 'Boxes'}`);
-            if (units > 0) parts.push(`x${units}`);
-            return parts.length > 0 ? parts.join(' + ') : 'x0';
-        }
-
-        function consolidateBoardItems(itemsList) {
-            const step1 = [];
-            const clothingMap = new Map();
-
-            (itemsList || []).forEach(rawItem => {
-                if (!rawItem || rawItem.dept !== 'clothing') {
-                    step1.push(rawItem);
-                    return;
-                }
-
-                const key = `${String(rawItem.name || '').trim().toLowerCase()}::${String(rawItem.zoneLabel || '').trim().toLowerCase()}`;
-                let parsedSizes = Array.isArray(rawItem.sizesBreakdown)
-                    ? rawItem.sizesBreakdown.map(s => ({ size: String(s.size).toUpperCase(), qty: Number(s.qty) || 0 }))
-                    : [];
-
-                if (parsedSizes.length === 0 && rawItem.qtyLabel) {
-                    const rx = /x\s*(\d+)\s*([a-z0-9-]+)/gi;
-                    let m;
-                    while ((m = rx.exec(String(rawItem.qtyLabel))) !== null) {
-                        parsedSizes.push({ size: m[2].toUpperCase(), qty: parseInt(m[1], 10) || 0 });
-                    }
-                }
-
-                if (!clothingMap.has(key)) {
-                    const groupedEntry = {
-                        ...rawItem,
-                        sizesBreakdown: parsedSizes.length > 0 ? parsedSizes : undefined
-                    };
-                    clothingMap.set(key, groupedEntry);
-                    step1.push(groupedEntry);
-                } else {
-                    const existing = clothingMap.get(key);
-                    if (rawItem.urgent) existing.urgent = true;
-                    if (rawItem.inProgress) existing.inProgress = true;
-                    if (rawItem.note && !String(existing.note || '').includes(rawItem.note)) {
-                        existing.note = existing.note ? `${existing.note}; ${rawItem.note}` : rawItem.note;
-                    }
-                    if (!existing.sizesBreakdown) existing.sizesBreakdown = [];
-                    parsedSizes.forEach(ps => {
-                        const found = existing.sizesBreakdown.find(x => x.size === ps.size);
-                        if (found) found.qty += ps.qty;
-                        else existing.sizesBreakdown.push({ ...ps });
-                    });
-                    if (existing.sizesBreakdown.length > 0) {
-                        const totalGarments = existing.sizesBreakdown.reduce((s, x) => s + x.qty, 0);
-                        existing.qtyLabel = existing.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                        existing.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
-                    }
-                }
-            });
-
-            const result = [];
-            const houseGroupMap = new Map();
-
-            step1.forEach(item => {
-                if (!item) return;
-
-                const subEntries = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0
-                    ? item.houseBreakdown.map(hb => ({
-                        ...item,
-                        name: hb.fullName || `${hb.house} ${item.baseProductName || item.name}`,
-                        qtyLabel: hb.qtyLabel,
-                        sizesBreakdown: hb.sizesBreakdown,
-                        houseBreakdown: undefined
-                    }))
-                    : [item];
-
-                subEntries.forEach(entry => {
-                    const { house, baseName } = extractHouseAndBaseProduct(entry.name);
-                    if (!house) {
-                        result.push(entry);
-                        return;
-                    }
-
-                    const dept = entry.dept || 'hardlines';
-                    const groupKey = `${dept}::${baseName.toLowerCase()}`;
-
-                    if (!houseGroupMap.has(groupKey)) {
-                        const container = {
-                            ...entry,
-                            baseProductName: baseName,
-                            houseBreakdown: [{
-                                house,
-                                fullName: entry.name,
-                                qtyLabel: entry.qtyLabel,
-                                sizesBreakdown: entry.sizesBreakdown
-                            }]
-                        };
-                        houseGroupMap.set(groupKey, container);
-                        result.push(container);
-                    } else {
-                        const existing = houseGroupMap.get(groupKey);
-                        if (entry.urgent) existing.urgent = true;
-                        if (entry.inProgress) existing.inProgress = true;
-                        if (entry.note && !String(existing.note || '').includes(entry.note)) {
-                            existing.note = existing.note ? `${existing.note}; ${entry.note}` : entry.note;
-                        }
-
-                        const existingZones = String(existing.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
-                        const incomingZones = String(entry.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
-                        existing.zoneLabel = [...new Set([...existingZones, ...incomingZones])].join(' + ');
-
-                        const existingHouse = existing.houseBreakdown.find(hb => hb.house.toLowerCase() === house.toLowerCase());
-                        if (!existingHouse) {
-                            existing.houseBreakdown.push({
-                                house,
-                                fullName: entry.name,
-                                qtyLabel: entry.qtyLabel,
-                                sizesBreakdown: entry.sizesBreakdown
-                            });
-                        } else {
-                            if (dept === 'clothing' && Array.isArray(entry.sizesBreakdown)) {
-                                if (!existingHouse.sizesBreakdown) existingHouse.sizesBreakdown = [];
-                                entry.sizesBreakdown.forEach(sb => {
-                                    const f = existingHouse.sizesBreakdown.find(x => x.size === sb.size);
-                                    if (f) f.qty += sb.qty;
-                                    else existingHouse.sizesBreakdown.push({ ...sb });
-                                });
-                                existingHouse.qtyLabel = existingHouse.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                            } else {
-                                const prevParsed = parseBoxesAndUnitsFromLabel(existingHouse.qtyLabel);
-                                const addParsed = parseBoxesAndUnitsFromLabel(entry.qtyLabel);
-                                if (prevParsed && addParsed) {
-                                    existingHouse.qtyLabel = formatBoxesAndUnitsLabel(prevParsed.boxes + addParsed.boxes, prevParsed.units + addParsed.units);
-                                } else {
-                                    existingHouse.qtyLabel = `${existingHouse.qtyLabel} + ${entry.qtyLabel}`;
-                                }
-                            }
-                        }
-
-                        if (existing.houseBreakdown.length > 1) {
-                            existing.name = `${baseName} (${existing.houseBreakdown.length} Houses)`;
-                            const totalUnits = existing.houseBreakdown.reduce((sum, hb) => {
-                                if (Array.isArray(hb.sizesBreakdown)) {
-                                    return sum + hb.sizesBreakdown.reduce((s, x) => s + (Number(x.qty) || 0), 0);
-                                }
-                                return sum + extractUnitQtyFromCard({ qtyLabel: hb.qtyLabel });
-                            }, 0);
-                            existing.qtyLabel = existing.houseBreakdown.map(hb => `${hb.house}: ${hb.qtyLabel}`).join(' · ');
-                            existing.secondaryQty = totalUnits > 0
-                                ? `${totalUnits} ${dept === 'clothing' ? 'garments' : 'items'} total`
-                                : '';
-                        } else {
-                            existing.name = existing.houseBreakdown[0].fullName;
-                            existing.qtyLabel = existing.houseBreakdown[0].qtyLabel;
-                            existing.sizesBreakdown = existing.houseBreakdown[0].sizesBreakdown;
-                        }
-                    }
-                });
-            });
-
-            return result;
-        }
-
-        function mergeDuplicateIncomingItem(target, incoming) {
-            if (!target || !incoming) return;
-            if (incoming.urgent) target.urgent = true;
-
-            const existingZones = String(target.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
-            const incomingZones = String(incoming.zoneLabel || '').split(/\s*\+\s*/).filter(Boolean);
-            target.zoneLabel = [...new Set([...existingZones, ...incomingZones])].join(' + ');
-
-            if (incoming.note && !String(target.note || '').includes(incoming.note)) {
-                target.note = target.note ? `${target.note}; ${incoming.note}` : incoming.note;
-            }
-
-            if ((target.dept || 'hardlines') === 'clothing') {
-                const map = new Map();
-                const addSizes = (list) => {
-                    (list || []).forEach(sb => {
-                        const sz = String(sb.size || '').toUpperCase();
-                        map.set(sz, (map.get(sz) || 0) + (Number(sb.qty) || 0));
-                    });
-                };
-                addSizes(target.sizesBreakdown);
-                addSizes(incoming.sizesBreakdown);
-                if (map.size > 0) {
-                    target.sizesBreakdown = Array.from(map.entries()).map(([size, qty]) => ({ size, qty }));
-                    const totalGarments = target.sizesBreakdown.reduce((s, x) => s + x.qty, 0);
-                    target.qtyLabel = target.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                    target.secondaryQty = `${totalGarments} garment${totalGarments === 1 ? '' : 's'} total`;
-                }
-            } else {
-                const prevParsed = parseBoxesAndUnitsFromLabel(target.qtyLabel);
-                const addParsed = parseBoxesAndUnitsFromLabel(incoming.qtyLabel);
-                if (prevParsed && addParsed) {
-                    const totalBoxes = prevParsed.boxes + addParsed.boxes;
-                    const totalUnits = prevParsed.units + addParsed.units;
-                    target.qtyLabel = formatBoxesAndUnitsLabel(totalBoxes, totalUnits);
-                    target.secondaryQty = '';
-                } else if (incoming.qtyLabel && incoming.qtyLabel !== target.qtyLabel) {
-                    target.qtyLabel = `${target.qtyLabel} + ${incoming.qtyLabel}`;
-                }
-            }
-        }
-
-        function saveSharedClearState() {
-            try {
-                localStorage.setItem(getSharedClearKeyForRoom(), JSON.stringify({
-                    ignoreWavesBeforeEpoch,
-                    dismissedUids: Array.from(dismissedUids).slice(-500),
-                    processedWaveIds: Array.from(processedWaveIds).slice(-250)
-                }));
-            } catch (e) {}
-        }
-
-        function loadSharedClearState() {
-            try {
-                const raw = localStorage.getItem(getSharedClearKeyForRoom());
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (parsed) {
-                    if (typeof parsed.ignoreWavesBeforeEpoch === 'number') {
-                        ignoreWavesBeforeEpoch = Math.max(ignoreWavesBeforeEpoch, parsed.ignoreWavesBeforeEpoch);
-                    }
-                    if (Array.isArray(parsed.dismissedUids)) {
-                        parsed.dismissedUids.forEach(u => dismissedUids.add(u));
-                    }
-                    if (Array.isArray(parsed.processedWaveIds)) {
-                        parsed.processedWaveIds.forEach(w => processedWaveIds.add(w));
-                    }
-                }
-            } catch (e) {}
-        }
-
-        function saveBoardState() {
-            saveSharedClearState();
-            try {
-                localStorage.setItem(getStorageKeyForDept(), JSON.stringify({
-                    roomCode,
-                    activeItems,
-                    clearedHistory: clearedHistory.slice(0, 60),
-                    dismissedUids: Array.from(dismissedUids).slice(-500),
-                    processedWaveIds: Array.from(processedWaveIds).slice(-250),
-                    ignoreWavesBeforeEpoch
-                }));
-            } catch (e) {}
-        }
-
-        function loadBoardState() {
-            activeItems = [];
-            clearedHistory = [];
-            dismissedUids = new Set();
-            processedWaveIds = new Set();
-            ignoreWavesBeforeEpoch = 0;
-
-            try {
-                const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
-                if (rawOos) {
-                    const parsedOos = JSON.parse(rawOos);
-                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
-                }
-            } catch (e) {}
-            try {
-                const rawRecent = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
-                if (rawRecent) {
-                    const parsedRecent = JSON.parse(rawRecent);
-                    if (parsedRecent && typeof parsedRecent === 'object') recentRequests = parsedRecent;
-                }
-            } catch (e) {}
-            pruneExpiredRecentRequests();
-
-            try {
-                const raw = localStorage.getItem(getStorageKeyForDept());
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed) {
-                        if (parsed.roomCode) roomCode = String(parsed.roomCode).toUpperCase();
-                        if (Array.isArray(parsed.activeItems)) activeItems = parsed.activeItems;
-                        if (Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
-                        if (Array.isArray(parsed.dismissedUids)) parsed.dismissedUids.forEach(u => dismissedUids.add(u));
-                        if (Array.isArray(parsed.processedWaveIds)) parsed.processedWaveIds.forEach(w => processedWaveIds.add(w));
-                        if (typeof parsed.ignoreWavesBeforeEpoch === 'number') ignoreWavesBeforeEpoch = parsed.ignoreWavesBeforeEpoch;
-                    }
-                }
-            } catch (e) {}
-
-            loadSharedClearState();
-        }
-
         function saveOosRegistry() {
             try {
                 localStorage.setItem(OOS_STORAGE_KEY, JSON.stringify(oosRegistry));
@@ -829,7 +489,9 @@
         }
 
         function getRecentRequestKey(item) {
-            return `${item.dept || 'hardlines'}::${String(item.name || '').trim().toLowerCase()}`;
+            const dept = (item && item.dept === 'clothing') ? 'clothing' : 'hardlines';
+            const name = String((item && (item.baseProductName || item.name)) || '').trim().toLowerCase();
+            return `${dept}::${name}`;
         }
 
         function pruneExpiredRecentRequests() {
@@ -844,16 +506,7 @@
             if (changed) saveRecentRequests();
         }
 
-        function getRecentRequestLabel(item) {
-            const ts = recentRequests[getRecentRequestKey(item)];
-            if (!ts) return '';
-            const ageMs = Date.now() - ts;
-            if (ageMs > RECENT_REQUEST_TTL_MS) return '';
-            const mins = Math.floor(ageMs / 60000);
-            return mins < 1 ? 'JUST SENT' : `SENT ${mins}m ago`;
-        }
-
-        async function broadcastRecentRequests() {
+        function broadcastRecentRequests() {
             pruneExpiredRecentRequests();
             saveRecentRequests();
             const topic = getTopicFromRoom(roomCode, 'all');
@@ -870,42 +523,270 @@
         }
 
         function updateOosBadgeAndDrawer() {
-            const entries = Object.values(oosRegistry || {});
             const badge = document.getElementById('oos-count-badge');
-            if (badge) badge.textContent = entries.length;
-
             const listEl = document.getElementById('oos-drawer-list');
+            const entries = Object.values(oosRegistry || {});
+            if (badge) badge.textContent = entries.length;
             if (!listEl) return;
 
             if (entries.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items are currently flagged Out of Stock.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items or sizes are currently flagged Out of Stock.</p>`;
                 return;
             }
 
-            listEl.innerHTML = entries.map(entry => `
-                <div class="p-3 rounded-2xl bg-slate-950 border border-rose-800/60 flex items-center justify-between gap-2.5">
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-extrabold text-white truncate">
-                            ${escapeHtml(entry.name)}${entry.size ? ` <span class="text-rose-300">(${escapeHtml(entry.size)})</span>` : ''}
+            listEl.innerHTML = entries.map(entry => {
+                const isClothing = entry.dept === 'clothing';
+                return `
+                    <div class="p-3 rounded-2xl bg-rose-950/30 border border-rose-700/60 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">OOS</span>
+                                ${entry.size ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-200 text-xs font-black uppercase">${escapeHtml(entry.size)}</span>` : ''}
+                                <span class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(entry.name)}</span>
+                            </div>
+                            <div class="text-[10px] font-semibold text-slate-400 mt-1">
+                                ${isClothing ? 'Clothing' : 'Hard Lines'}${entry.zoneLabel ? ` · ${escapeHtml(entry.zoneLabel)}` : ''}${entry.flaggedAt ? ` · Flagged ${escapeHtml(entry.flaggedAt)}` : ''}
+                            </div>
                         </div>
-                        <div class="text-[10px] font-semibold text-slate-400 mt-0.5">
-                            ${escapeHtml(entry.dept === 'clothing' ? 'Clothing' : 'Hard Lines')}${entry.zoneLabel ? ` · ${escapeHtml(entry.zoneLabel)}` : ''}${entry.flaggedAt ? ` · Flagged ${escapeHtml(entry.flaggedAt)}` : ''}
-                        </div>
+                        <button type="button" data-restock-oos-key="${escapeHtml(entry.key)}" class="restock-oos-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0 transition-colors">
+                            Restocked
+                        </button>
                     </div>
-                    <button type="button" data-restock-key="${escapeHtml(entry.key)}" class="restock-oos-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0 transition-colors">
-                        Restocked
-                    </button>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             listEl.querySelectorAll('.restock-oos-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const key = btn.dataset.restockKey;
-                    const removed = oosRegistry[key];
-                    delete oosRegistry[key];
+                    const k = btn.dataset.restockOosKey;
+                    delete oosRegistry[k];
                     broadcastOosRegistry();
-                    showToast(`Restocked: ${removed ? removed.name : 'Item'}`);
+                    showToast('Marked as Restocked!');
                 });
+            });
+        }
+
+        function loadSharedClearState() {
+            try {
+                const raw = localStorage.getItem(getSharedClearKeyForRoom(roomCode));
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.dismissedUids)) {
+                    dismissedUids = new Set(parsed.dismissedUids);
+                }
+                if (parsed && typeof parsed.ignoreWavesBeforeEpoch === 'number') {
+                    ignoreWavesBeforeEpoch = parsed.ignoreWavesBeforeEpoch;
+                }
+            } catch (e) {}
+        }
+
+        function saveBoardState() {
+            try {
+                localStorage.setItem(getStorageKeyForDept(), JSON.stringify({
+                    roomCode,
+                    activeItems,
+                    clearedHistory,
+                    processedWaveIds: Array.from(processedWaveIds).slice(-200)
+                }));
+                localStorage.setItem(getSharedClearKeyForRoom(roomCode), JSON.stringify({
+                    dismissedUids: Array.from(dismissedUids).slice(-500),
+                    ignoreWavesBeforeEpoch
+                }));
+            } catch (e) {}
+        }
+
+        function loadBoardState() {
+            activeItems = [];
+            clearedHistory = [];
+            processedWaveIds = new Set();
+            try {
+                const raw = localStorage.getItem(getStorageKeyForDept());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.roomCode) roomCode = String(parsed.roomCode).toUpperCase();
+                    if (parsed && Array.isArray(parsed.activeItems)) activeItems = parsed.activeItems;
+                    if (parsed && Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
+                    if (parsed && Array.isArray(parsed.processedWaveIds)) processedWaveIds = new Set(parsed.processedWaveIds);
+                }
+            } catch (e) {}
+            try {
+                const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
+                if (rawOos) {
+                    const parsedOos = JSON.parse(rawOos);
+                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
+                }
+            } catch (e) {}
+            try {
+                const rawRecent = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
+                if (rawRecent) {
+                    const parsedRecent = JSON.parse(rawRecent);
+                    if (parsedRecent && typeof parsedRecent === 'object') recentRequests = parsedRecent;
+                }
+            } catch (e) {}
+            pruneExpiredRecentRequests();
+            loadSharedClearState();
+        }
+
+        function extractHouseAndBaseProduct(name) {
+            const raw = String(name || '').trim();
+            for (const house of HOGWARTS_HOUSE_NAMES) {
+                const regex = new RegExp(`\\b${house}\\b\\s*[-:]?\\s*`, 'i');
+                if (regex.test(raw)) {
+                    const baseName = raw.replace(regex, '').replace(/\s+/g, ' ').trim();
+                    return { house, baseName: baseName || raw };
+                }
+            }
+            return { house: null, baseName: raw };
+        }
+
+        function extractUnitQtyFromCard(item) {
+            const label = String((item && item.qtyLabel) || '').trim();
+            const sec = String((item && item.secondaryQty) || '').trim();
+            const secMatch = sec.match(/(\d+)\s+(?:units?|garments?|items?)/i);
+            if (secMatch) return parseInt(secMatch[1], 10) || 0;
+            const xMatch = label.match(/x\s*(\d+)/i);
+            if (xMatch) return parseInt(xMatch[1], 10) || 0;
+            const numMatch = label.match(/(\d+)/);
+            return numMatch ? (parseInt(numMatch[1], 10) || 0) : 0;
+        }
+
+        function mergeDuplicateIncomingItem(existing, incoming) {
+            if (!existing || !incoming) return;
+            if (incoming.urgent) existing.urgent = true;
+            if (incoming.note) {
+                if (!existing.note) existing.note = incoming.note;
+                else if (!existing.note.includes(incoming.note)) existing.note = `${existing.note}; ${incoming.note}`;
+            }
+
+            if ((existing.dept || 'hardlines') === 'clothing') {
+                const sizeMap = new Map();
+                const addSizes = (arr) => {
+                    if (!Array.isArray(arr)) return;
+                    arr.forEach(s => {
+                        const sz = String(s.size || '').toUpperCase();
+                        if (!sz) return;
+                        sizeMap.set(sz, (sizeMap.get(sz) || 0) + (Number(s.qty) || 0));
+                    });
+                };
+                addSizes(existing.sizesBreakdown);
+                addSizes(incoming.sizesBreakdown);
+                if (sizeMap.size > 0) {
+                    existing.sizesBreakdown = Array.from(sizeMap.entries()).map(([size, qty]) => ({ size, qty }));
+                    const total = existing.sizesBreakdown.reduce((sum, s) => sum + s.qty, 0);
+                    existing.qtyLabel = existing.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
+                    existing.secondaryQty = `${total} garment${total === 1 ? '' : 's'} total`;
+                }
+            } else {
+                const q1 = extractUnitQtyFromCard(existing);
+                const q2 = extractUnitQtyFromCard(incoming);
+                const total = q1 + q2;
+                if (total > 0 && !/\bbox/i.test(existing.qtyLabel) && !/\bbox/i.test(incoming.qtyLabel)) {
+                    existing.qtyLabel = `x${total}`;
+                } else if (total > 0) {
+                    existing.qtyLabel = `x${total}`;
+                    existing.secondaryQty = '';
+                }
+            }
+        }
+
+        function consolidateBoardItems(items) {
+            const list = Array.isArray(items) ? items : [];
+            const output = [];
+            const houseGroupMap = new Map();
+
+            list.forEach(item => {
+                if (!item) return;
+                const { house, baseName } = extractHouseAndBaseProduct(item.name);
+                if (!house) {
+                    output.push(item);
+                    return;
+                }
+                const dept = item.dept || 'hardlines';
+                const floor = resolveItemFloor(item);
+                const groupKey = `${dept}::${floor}::${baseName.toLowerCase()}`;
+                if (!houseGroupMap.has(groupKey)) {
+                    houseGroupMap.set(groupKey, []);
+                }
+                houseGroupMap.get(groupKey).push({ house, baseName, item });
+            });
+
+            houseGroupMap.forEach(entries => {
+                if (entries.length === 1) {
+                    output.push(entries[0].item);
+                    return;
+                }
+                const byHouse = new Map();
+                let anyUrgent = false;
+                let anyInProgress = false;
+                const notes = [];
+                const zones = [];
+                const baseName = entries[0].baseName;
+                const dept = entries[0].item.dept || 'hardlines';
+                const floor = resolveItemFloor(entries[0].item);
+
+                entries.forEach(({ house, item }) => {
+                    if (item.urgent) anyUrgent = true;
+                    if (item.inProgress) anyInProgress = true;
+                    if (item.note && !notes.includes(item.note)) notes.push(item.note);
+                    if (item.zoneLabel && !zones.includes(item.zoneLabel)) zones.push(item.zoneLabel);
+                    if (!byHouse.has(house)) {
+                        byHouse.set(house, { house, fullName: item.name, qtyLabel: item.qtyLabel, sizesBreakdown: item.sizesBreakdown ? [...item.sizesBreakdown] : undefined, totalUnits: extractUnitQtyFromCard(item) });
+                    } else {
+                        const prev = byHouse.get(house);
+                        const temp = { dept, qtyLabel: prev.qtyLabel, sizesBreakdown: prev.sizesBreakdown };
+                        mergeDuplicateIncomingItem(temp, item);
+                        prev.qtyLabel = temp.qtyLabel;
+                        prev.sizesBreakdown = temp.sizesBreakdown;
+                        prev.totalUnits += extractUnitQtyFromCard(item);
+                    }
+                });
+
+                const houseBreakdown = Array.from(byHouse.values());
+                if (houseBreakdown.length === 1) {
+                    const only = houseBreakdown[0];
+                    output.push({
+                        ...entries[0].item,
+                        name: only.fullName,
+                        qtyLabel: only.qtyLabel,
+                        sizesBreakdown: only.sizesBreakdown,
+                        urgent: anyUrgent,
+                        inProgress: anyInProgress,
+                        note: notes.join('; '),
+                        zoneLabel: zones.join(' + ')
+                    });
+                } else {
+                    const totalUnits = houseBreakdown.reduce((s, hb) => s + (hb.totalUnits || 0), 0);
+                    output.push({
+                        uid: entries[0].item.uid || `grp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                        dept,
+                        floor,
+                        baseProductName: baseName,
+                        name: `${baseName} (${houseBreakdown.length} Houses)`,
+                        zoneLabel: zones.join(' + '),
+                        urgent: anyUrgent,
+                        inProgress: anyInProgress,
+                        note: notes.join('; '),
+                        houseBreakdown,
+                        qtyLabel: houseBreakdown.map(hb => `${hb.house}: ${hb.qtyLabel}`).join(' · '),
+                        secondaryQty: totalUnits > 0 ? `${totalUnits} ${dept === 'clothing' ? 'garments' : 'items'} total` : ''
+                    });
+                }
+            });
+
+            return output;
+        }
+
+        function sortActiveItemsByPriority(list) {
+            return (list || []).slice().sort((a, b) => {
+                // 1. Keep items already marked PICKING locked in place at the top
+                const aPick = a && a.inProgress ? 1 : 0;
+                const bPick = b && b.inProgress ? 1 : 0;
+                if (aPick !== bPick) return bPick - aPick;
+                // 2. Always put URGENT items above non-urgent items
+                const aUrg = a && a.urgent ? 1 : 0;
+                const bUrg = b && b.urgent ? 1 : 0;
+                if (aUrg !== bUrg) return bUrg - aUrg;
+                // 3. Preserve original arrival order (stable sort)
+                return 0;
             });
         }
 
@@ -1323,8 +1204,10 @@
             clearedHistory.unshift({
                 ...item,
                 inProgress: false,
+                pinnedSlot: null,
                 clearedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             });
+            activeItems = applyPinnedSlotsAndPriority(activeItems);
             saveBoardState();
             renderBoard();
             showToast(`Cleared #${idx + 1}: ${item.name}`);
@@ -1404,6 +1287,8 @@
             if (armedUnpickDept) {
                 disarmUnpickNumpadMode();
                 item.inProgress = false;
+                item.pinnedSlot = null;
+                activeItems = applyPinnedSlotsAndPriority(activeItems);
                 saveBoardState();
                 renderBoard();
                 showToast(`Unpicked #${slotNum}: ${item.name}`);
@@ -1412,6 +1297,7 @@
 
             if (!item.inProgress) {
                 item.inProgress = true;
+                item.pinnedSlot = slotNum;
                 saveBoardState();
                 renderBoard();
                 showToast(`Picking #${slotNum}: ${item.name}`);
@@ -1425,27 +1311,69 @@
                 }
             }
         }
+        function sortActiveItemsByPriority(list) {
+            return (list || []).slice().sort((a, b) => {
+                // Always put URGENT items above non-urgent items
+                const aUrg = a && a.urgent ? 1 : 0;
+                const bUrg = b && b.urgent ? 1 : 0;
+                if (aUrg !== bUrg) return bUrg - aUrg;
+                // Preserve original arrival order (stable sort)
+                return 0;
+            });
+        }
 
-        function ingestWavePayload(payload, msgEpoch = 0) {
-            if (!payload || payload.type !== 'picklist_wave') return;
-            if (payload.roomCode && String(payload.roomCode).toUpperCase() !== String(roomCode).toUpperCase()) return;
-            if (msgEpoch && ignoreWavesBeforeEpoch && msgEpoch < ignoreWavesBeforeEpoch) return;
+        function applyPinnedSlotsAndPriority(list) {
+            const items = Array.isArray(list) ? list : [];
+            const pinnedBySlot = new Map();
+            const unpinned = [];
+
+            items.forEach(item => {
+                if (!item) return;
+                const slot = Number(item.pinnedSlot);
+                if (item.inProgress && slot >= 1 && slot <= MAX_VISIBLE_SLOTS && !pinnedBySlot.has(slot)) {
+                    pinnedBySlot.set(slot, item);
+                } else {
+                    if (item.inProgress && (slot < 1 || slot > MAX_VISIBLE_SLOTS)) {
+                        item.pinnedSlot = null;
+                    }
+                    unpinned.push(item);
+                }
+            });
+
+            const sortedUnpinned = sortActiveItemsByPriority(unpinned);
+            const result = [];
+            let unpinnedIdx = 0;
+
+            for (let slot = 1; slot <= Math.max(MAX_VISIBLE_SLOTS, items.length); slot++) {
+                if (pinnedBySlot.has(slot)) {
+                    result.push(pinnedBySlot.get(slot));
+                } else if (unpinnedIdx < sortedUnpinned.length) {
+                    result.push(sortedUnpinned[unpinnedIdx++]);
+                }
+            }
+            while (unpinnedIdx < sortedUnpinned.length) {
+                result.push(sortedUnpinned[unpinnedIdx++]);
+            }
+            return result;
+        }
+
+        function ingestWavePayload(payload, eventEpoch = 0) {
+            if (!payload || payload.type !== 'picklist_wave' || !Array.isArray(payload.items)) return;
+            if (payload.roomCode && String(payload.roomCode).trim().toUpperCase() !== roomCode) return;
+            if (eventEpoch && ignoreWavesBeforeEpoch && eventEpoch < ignoreWavesBeforeEpoch) return;
             if (payload.waveId && processedWaveIds.has(payload.waveId)) return;
             if (payload.waveId) processedWaveIds.add(payload.waveId);
 
-            const incomingItems = Array.isArray(payload.items) ? payload.items : [];
-            if (incomingItems.length === 0) return;
-
-            const filtered = incomingItems.filter(it => {
-                if (!it) return false;
-                if (it.uid && dismissedUids.has(it.uid)) return false;
-                if (boardDepartment !== 'all' && (it.dept || 'hardlines') !== boardDepartment) return false;
-                return true;
-            });
-
-            if (payload.replaceExisting && filtered.length > 0) {
+            if (payload.replaceExisting) {
                 activeItems = [];
             }
+
+            const filtered = payload.items.filter(inc => {
+                if (!inc) return false;
+                if (inc.uid && dismissedUids.has(inc.uid)) return false;
+                if (boardDepartment !== 'all' && (inc.dept || 'hardlines') !== boardDepartment) return false;
+                return true;
+            });
 
             let addedCount = 0;
             filtered.forEach(inc => {
@@ -1486,7 +1414,7 @@
                 });
                 broadcastRecentRequests();
 
-                activeItems = consolidateBoardItems(activeItems);
+                activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems(activeItems));
                 const lastWaveEl = document.getElementById('last-wave-label');
                 if (lastWaveEl) lastWaveEl.textContent = `Last wave: ${payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
                 saveBoardState();
@@ -1571,49 +1499,41 @@
                 const isClothing = item.dept === 'clothing';
                 const fl = resolveItemFloor(item);
                 const hasMultiHouse = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 1;
-                const recentLabel = getRecentRequestLabel(item);
+                const hasSizeChips = !hasMultiHouse && isClothing && Array.isArray(item.sizesBreakdown) && item.sizesBreakdown.length > 0;
                 const borderClass = item.inProgress
                     ? 'border-sky-400 in-progress-card bg-sky-950/30'
                     : (item.urgent
                         ? 'border-rose-500/80 bg-rose-950/20'
-                        : (recentLabel
-                            ? 'border-emerald-500/70 bg-emerald-950/25'
-                            : (isClothing ? 'border-purple-500/50 bg-slate-900/90' : 'border-slate-800 bg-slate-900/90')));
+                        : (isClothing ? 'border-purple-500/50 bg-slate-900/90' : 'border-slate-800 bg-slate-900/90'));
 
-                const housePillsHtml = hasMultiHouse
-                    ? `<div class="flex flex-wrap gap-2 mt-2">${item.houseBreakdown.map(hb => `
-                        <span class="px-3 py-1 rounded-xl border text-sm sm:text-base font-black ${getHousePillClass(hb.house)}">
-                            ${escapeHtml(hb.house)}: ${escapeHtml(hb.qtyLabel)}
-                        </span>
+                const rightColumnHtml = hasMultiHouse
+                    ? `<div class="flex flex-col gap-2 shrink-0 min-w-[165px] sm:min-w-[195px]">${item.houseBreakdown.map(hb => `
+                        <div class="px-3.5 py-2 rounded-2xl border-2 flex items-center justify-between gap-3 ${getHousePillClass(hb.house)}">
+                            <span class="text-xs sm:text-sm font-black uppercase tracking-wide truncate">${escapeHtml(hb.house)}</span>
+                            <span class="text-xl sm:text-2xl font-black text-white tabular-nums shrink-0">${escapeHtml(hb.qtyLabel)}</span>
+                        </div>
                     `).join('')}</div>`
-                    : '';
-
-                const sizeChips = !hasMultiHouse && isClothing && Array.isArray(item.sizesBreakdown) && item.sizesBreakdown.length > 0
-                    ? `<div class="flex flex-wrap gap-2 mt-2">${item.sizesBreakdown.map(s => `<span class="px-2.5 py-1 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 text-sm sm:text-base font-black">x${s.qty} ${escapeHtml(s.size)}</span>`).join('')}</div>`
-                    : '';
-
-                const singleQtyBadge = !hasMultiHouse
-                    ? `<span class="px-3 py-1.5 rounded-xl text-base sm:text-xl font-black tabular-nums shrink-0 ${isClothing ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'}">${escapeHtml(item.qtyLabel)}</span>`
-                    : '';
+                    : (hasSizeChips
+                        ? `<div class="flex flex-col items-end gap-1.5 shrink-0">${item.sizesBreakdown.map(s => `
+                            <span class="px-3.5 py-1.5 rounded-xl bg-purple-500/20 border-2 border-purple-400/50 text-purple-100 text-base sm:text-lg font-black tabular-nums whitespace-nowrap">x${s.qty} ${escapeHtml(s.size)}</span>
+                        `).join('')}</div>`
+                        : `<span class="px-4 py-2 rounded-2xl text-xl sm:text-2xl font-black tabular-nums shrink-0 ${isClothing ? 'bg-purple-500/25 text-purple-200 border-2 border-purple-400/50' : 'bg-sky-500/20 text-sky-300 border-2 border-sky-500/50'}">${escapeHtml(item.qtyLabel)}</span>`);
 
                 return `
                     <div data-slot-card="${slotNum}" class="slot-card relative rounded-3xl border-2 p-4 sm:p-5 flex flex-col justify-between cursor-pointer transition-all hover:brightness-110 ${borderClass}">
-                        <div class="space-y-2.5 min-w-0">
-                            <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start justify-between gap-4 min-w-0">
+                            <div class="space-y-2.5 min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 text-xl font-black flex items-center justify-center shadow">${slotNum}</span>
                                     ${item.urgent ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs sm:text-sm font-black uppercase">URGENT</span>` : ''}
                                     ${item.inProgress ? `<span class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 text-xs sm:text-sm font-black uppercase">PICKING</span>` : ''}
-                                    ${recentLabel ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs sm:text-sm font-black uppercase">${escapeHtml(recentLabel)}</span>` : ''}
-                                    <span class="px-2.5 py-1 rounded-lg border text-xs sm:text-sm font-extrabold uppercase ${fl === 'RG' ? 'bg-indigo-950/80 text-indigo-300 border-indigo-700/70' : 'bg-teal-950/80 text-teal-300 border-teal-700/70'}">${escapeHtml(fl)}</span>
+                                    <span class="px-3 py-1.5 rounded-xl border-2 text-sm sm:text-base font-black uppercase tracking-wide ${fl === 'RG' ? 'bg-indigo-900/90 text-indigo-100 border-indigo-400/80' : 'bg-teal-900/90 text-teal-100 border-teal-400/80'}">${escapeHtml(fl)}</span>
                                 </div>
-                                ${singleQtyBadge}
+                                <h3 class="text-xl sm:text-2xl xl:text-3xl font-black text-white leading-tight break-words">${escapeHtml(item.name)}</h3>
+                                ${item.secondaryQty ? `<div class="text-sm sm:text-base font-bold text-slate-300">${escapeHtml(item.secondaryQty)}</div>` : ''}
+                                ${item.note ? `<div class="text-sm sm:text-base font-bold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl px-3 py-1.5">Note: ${escapeHtml(item.note)}</div>` : ''}
                             </div>
-                            <h3 class="text-xl sm:text-2xl xl:text-3xl font-black text-white leading-tight break-words">${escapeHtml(item.name)}</h3>
-                            ${housePillsHtml}
-                            ${sizeChips}
-                            ${item.secondaryQty ? `<div class="text-sm sm:text-base font-bold text-slate-300">${escapeHtml(item.secondaryQty)}</div>` : ''}
-                            ${item.note ? `<div class="text-sm sm:text-base font-bold text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl px-3 py-1.5">Note: ${escapeHtml(item.note)}</div>` : ''}
+                            ${rightColumnHtml}
                         </div>
                         <div class="pt-3 mt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-sm sm:text-base font-bold text-slate-400">
                             <span class="text-amber-300/95 truncate">${escapeHtml(item.zoneLabel || 'Store Floor')}</span>
@@ -1995,18 +1915,72 @@
 
             document.getElementById('load-demo-btn')?.addEventListener('click', () => {
                 boardMenuDrop?.classList.add('hidden');
+                const demoPool = [
+                    { dept: 'hardlines', name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', qtyOptions: ['x4', 'x6', 'x12'] },
+                    { dept: 'hardlines', name: 'Slytherin PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', qtyOptions: ['x4', 'x6', 'x12'] },
+                    { dept: 'hardlines', name: 'Ravenclaw PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', qtyOptions: ['x3', 'x6', 'x8'] },
+                    { dept: 'hardlines', name: 'Hufflepuff PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', qtyOptions: ['x3', 'x6', 'x8'] },
+                    { dept: 'clothing', name: 'Gryffindor Sherpa Hoodie', zoneLabel: 'Qudditch', floor: 'First Floor', sizePool: ['XS', 'S', 'M', 'L', 'XL'] },
+                    { dept: 'clothing', name: 'Slytherin Quidditch Jumper', zoneLabel: 'Qudditch', floor: 'First Floor', sizePool: ['XS', 'S', 'M', 'L', 'XL'] },
+                    { dept: 'hardlines', name: 'Diagon Alley Christmas Snow Globe', zoneLabel: 'Diagon Alley', floor: 'RG', qtyOptions: ['1 Box', 'x6', 'x12'], secondary: '12 units total' },
+                    { dept: 'hardlines', name: 'Gryffindor House Scarf', zoneLabel: 'Robes', floor: 'First Floor', qtyOptions: ['x3', 'x4', 'x6'] },
+                    { dept: 'hardlines', name: 'Slytherin House Scarf', zoneLabel: 'Robes', floor: 'First Floor', qtyOptions: ['x3', 'x5', 'x8'] },
+                    { dept: 'hardlines', name: 'Ravenclaw House Scarf', zoneLabel: 'Robes', floor: 'First Floor', qtyOptions: ['x2', 'x4', 'x6'] },
+                    { dept: 'hardlines', name: 'Hufflepuff House Scarf', zoneLabel: 'Robes', floor: 'First Floor', qtyOptions: ['x2', 'x4', 'x6'] },
+                    { dept: 'hardlines', name: 'Elder Wand Interactive', zoneLabel: 'Ollivanders', floor: 'RG', qtyOptions: ['x4', 'x6', 'x8'], note: 'Check front display peg too' },
+                    { dept: 'hardlines', name: 'Dobby the Free Elf LEGO', zoneLabel: 'Toys', floor: 'First Floor', qtyOptions: ['x3', 'x5', 'x6'] },
+                    { dept: 'hardlines', name: 'Hedwig Plush 12in', zoneLabel: 'Bear Bunker', floor: 'First Floor', qtyOptions: ['x4', 'x6', 'x10'] },
+                    { dept: 'clothing', name: 'Diagon Alley Christmas Jumper', zoneLabel: 'Diagon Alley', floor: 'RG', sizePool: ['XS', 'S', 'M', 'L', 'XL'] },
+                    { dept: 'hardlines', name: 'Chocolate Frog Keyring', zoneLabel: 'Honeydukes', floor: 'RG', qtyOptions: ['1 Box', '2 Boxes', 'x24'], secondary: '24 units/box' },
+                    { dept: 'hardlines', name: 'Knight Bus Die-Cast Model', zoneLabel: 'Knight bus', floor: 'RG', qtyOptions: ['x5', 'x8', 'x10'] },
+                    { dept: 'hardlines', name: 'Time-Turner Keyring', zoneLabel: 'Gringotts', floor: 'RG', qtyOptions: ['x10', 'x15', 'x20'] }
+                ];
+
+                // Shuffle pool and pick 6 to 8 random items
+                const shuffled = demoPool.slice().sort(() => Math.random() - 0.5);
+                const pickCount = 6 + Math.floor(Math.random() * 3);
+                const chosen = shuffled.slice(0, pickCount).map((tpl, idx) => {
+                    const isUrgent = Math.random() < 0.2; // ~20% chance of urgent
+                    if (tpl.dept === 'clothing') {
+                        const sizes = tpl.sizePool
+                            .slice()
+                            .sort(() => Math.random() - 0.5)
+                            .slice(0, 2 + Math.floor(Math.random() * 2))
+                            .map(size => ({ size, qty: 1 + Math.floor(Math.random() * 3) }));
+                        const total = sizes.reduce((sum, s) => sum + s.qty, 0);
+                        return {
+                            uid: `demo-${Date.now()}-${idx}`,
+                            dept: 'clothing',
+                            name: tpl.name,
+                            zoneLabel: tpl.zoneLabel,
+                            floor: tpl.floor,
+                            urgent: isUrgent,
+                            sizesBreakdown: sizes,
+                            qtyLabel: sizes.map(s => `x${s.qty} ${s.size}`).join(', '),
+                            secondaryQty: `${total} garment${total === 1 ? '' : 's'} total`
+                        };
+                    }
+                    const qtyLabel = tpl.qtyOptions[Math.floor(Math.random() * tpl.qtyOptions.length)];
+                    return {
+                        uid: `demo-${Date.now()}-${idx}`,
+                        dept: 'hardlines',
+                        name: tpl.name,
+                        zoneLabel: tpl.zoneLabel,
+                        floor: tpl.floor,
+                        urgent: isUrgent,
+                        qtyLabel,
+                        secondaryQty: qtyLabel.includes('Box') ? (tpl.secondary || '') : '',
+                        note: tpl.note && Math.random() < 0.5 ? tpl.note : ''
+                    };
+                });
+
                 ingestWavePayload({
                     type: 'picklist_wave',
                     waveId: `demo-${Date.now()}`,
                     roomCode,
                     replaceExisting: false,
                     sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    items: [
-                        { dept: 'hardlines', name: 'Gryffindor PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: true, qtyLabel: 'x6' },
-                        { dept: 'hardlines', name: 'Slytherin PS Mug', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: false, qtyLabel: 'x12' },
-                        { dept: 'clothing', name: 'Gryffindor Sherpa Hoodie', zoneLabel: 'Qudditch', floor: 'First Floor', urgent: true, sizesBreakdown: [{ size: 'S', qty: 2 }, { size: 'M', qty: 3 }, { size: 'L', qty: 2 }], qtyLabel: 'x2 S, x3 M, x2 L', secondaryQty: '7 garments total' },
-                        { dept: 'hardlines', name: 'Diagon Alley Christmas Snow Globe', zoneLabel: 'Diagon Alley', floor: 'RG', urgent: false, qtyLabel: '1 Box', secondaryQty: '12 units total' }
-                    ]
+                    items: chosen
                 });
             });
 
