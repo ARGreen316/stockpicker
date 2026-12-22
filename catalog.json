@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T00:07:47.905Z",
+  "updatedAt": "2026-12-22T10:16:59.071Z",
   "catalog": [
     {
       "id": "cloth-1",
@@ -7550,6 +7550,60 @@
       "group": "Accessories",
       "sku": "",
       "name": "Bear Boxes",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797934598053-0-lv3",
+      "department": "hardlines",
+      "sectionId": "consumables",
+      "group": "General",
+      "sku": "",
+      "name": "20p Bags",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797934598053-1-6rq",
+      "department": "hardlines",
+      "sectionId": "consumables",
+      "group": "General",
+      "sku": "",
+      "name": "30p Bags",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797934598053-2-bkr",
+      "department": "hardlines",
+      "sectionId": "consumables",
+      "group": "General",
+      "sku": "",
+      "name": "Wand Bags",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797934598053-3-chw",
+      "department": "hardlines",
+      "sectionId": "consumables",
+      "group": "General",
+      "sku": "",
+      "name": "Tissue Paper",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797934598053-4-kbh",
+      "department": "hardlines",
+      "sectionId": "consumables",
+      "group": "General",
+      "sku": "",
+      "name": "Gringotts Checkbooks",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797934598053-5-uc7",
+      "department": "hardlines",
+      "sectionId": "consumables",
+      "group": "General",
+      "sku": "",
+      "name": "Gringotts Coins",
       "boxQty": 0
     }
   ]
