@@ -165,12 +165,6 @@
                     </svg>
                     <input id="search-input" type="search" placeholder="Search items, SKUs, houses, or zones..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
                 </div>
-                <button id="open-scanner-btn" type="button" title="Scan Barcode or Enter SKU" class="px-2.5 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-700/70 text-xs font-extrabold text-sky-300 transition-colors shrink-0 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"></path>
-                    </svg>
-                    <span>Scan</span>
-                </button>
                 <button id="toggle-secondary-filter" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 hover:border-slate-700 transition-colors shrink-0">
                     <span id="secondary-filter-label">Selected Only</span>
                 </button>
@@ -203,7 +197,7 @@
         </div>
 
         <footer class="mt-8 pb-4 text-center text-[11px] font-semibold text-slate-500">
-            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-400 font-bold tabular-nums">v1.0.0</span>
+            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-400 font-bold tabular-nums">v1.2.0</span>
         </footer>
     </main>
 
@@ -344,32 +338,6 @@
         </div>
     </div>
 
-    <!-- Modal: Barcode / SKU Quick-Scanner -->
-    <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h2 class="text-base font-extrabold text-sky-300">Barcode / SKU Quick-Scan</h2>
-                <button id="close-scanner-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-            </div>
-            <div class="p-5 space-y-4">
-                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
-                    <video id="scanner-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                    <div class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500/80 shadow-[0_0_8px_#f43f5e] pointer-events-none"></div>
-                    <div id="scanner-status-banner" class="absolute bottom-2 inset-x-2 text-center text-[11px] font-bold bg-slate-950/80 text-slate-200 px-2.5 py-1 rounded-lg">
-                        Point camera at shelf barcode or enter SKU below
-                    </div>
-                </div>
-                <form id="manual-sku-form" class="space-y-2">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Scan / Type SKU or Product Code</label>
-                    <div class="flex items-center gap-2">
-                        <input id="manual-sku-input" type="text" placeholder="Scan USB barcode or type SKU..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-sky-500">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shrink-0">Find &amp; +1</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notification -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl border border-emerald-400/30">
         Sent!
@@ -425,7 +393,8 @@
             { id: 'robes', label: 'Robes', defaultFloor: 'First Floor' },
             { id: 'bear-bunker', label: 'Bear Bunker', defaultFloor: 'First Floor' },
             { id: 'qudditch', label: 'Qudditch', defaultFloor: 'First Floor' },
-            { id: 'toys', label: 'Toys', defaultFloor: 'First Floor' }
+            { id: 'toys', label: 'Toys', defaultFloor: 'First Floor' },
+            { id: 'consumables', label: 'Consumables', defaultFloor: 'RG' }
         ];
 
         const SEED_CATALOG = [
@@ -438,7 +407,9 @@
             { id: "item-136", department: "hardlines", sectionId: "toys", group: "Lego", aisle: "Toys", name: "Diagon Alley Wizarding Shops LEGO®", innerQty: 0, boxQty: 0 },
             { id: "item-142", department: "hardlines", sectionId: "toys", group: "Lego", aisle: "Toys", name: "Dobby the Free Elf LEGO®", innerQty: 0, boxQty: 0 },
             { id: "item-ps-mug", department: "hardlines", sectionId: "qudditch", group: "Slytherin", aisle: "Drinkware", name: "PS Mug", innerQty: 6, boxQty: 24 },
-            { id: "item-elder-wand", department: "hardlines", sectionId: "ollivanders", group: "General", aisle: "Wands", name: "Elder Wand Interactive", innerQty: 0, boxQty: 0 }
+            { id: "item-elder-wand", department: "hardlines", sectionId: "ollivanders", group: "General", aisle: "Wands", name: "Elder Wand Interactive", innerQty: 0, boxQty: 0 },
+            { id: "item-cons-bags", department: "hardlines", sectionId: "consumables", group: "Bags & Wrapping", aisle: "Consumables", name: "Paper Bags (Standard)", innerQty: 0, boxQty: 0 },
+            { id: "item-cons-tissue", department: "hardlines", sectionId: "consumables", group: "Bags & Wrapping", aisle: "Consumables", name: "Tissue Paper Pack", innerQty: 0, boxQty: 0 }
         ];
 
         let catalog = [];
@@ -594,8 +565,15 @@
 
         function getSubUnitTerms(itemName) {
             const lower = String(itemName || '').toLowerCase();
-            if (/\bsocks?\b/.test(lower)) return { singular: 'Pack', plural: 'Packs' };
+            if (/\b(socks?|tissue|paper)\b/.test(lower)) return { singular: 'Pack', plural: 'Packs' };
             return { singular: 'Inner', plural: 'Inners' };
+        }
+
+        function getDefaultUnitLabel(itemName) {
+            const lower = String(itemName || '').toLowerCase();
+            if (/\bbags?\b/.test(lower)) return { singular: 'Box', plural: 'Boxes' };
+            if (/\b(tissue|paper)\b/.test(lower)) return { singular: 'Pack', plural: 'Packs' };
+            return null;
         }
 
         function formatAutomaticContainerQty({ name = '', qty = 0, extraBoxes = 0, innerQty = 0, boxQty = 0 }) {
@@ -604,6 +582,15 @@
             const iQty = Number(innerQty) || 0;
             const bQty = Number(boxQty) || 0;
             const { singular, plural } = getSubUnitTerms(name);
+            const forcedUnit = getDefaultUnitLabel(name);
+
+            if (forcedUnit && eb <= 0 && bQty <= 0) {
+                return {
+                    primary: `${q} ${q === 1 ? forcedUnit.singular : forcedUnit.plural}`,
+                    secondary: '',
+                    hasBreakdown: false
+                };
+            }
 
             if (eb > 0) {
                 const boxPart = `${eb} ${eb === 1 ? 'Box' : 'Boxes'}`;
@@ -1480,16 +1467,23 @@
                             const isSelected = qty > 0 || extraBoxes > 0;
                             const isItemOos = isProductOrSizeOos(item, '');
                             const recentLabel = getRecentRequestLabel(item);
+                            const forcedUnit = getDefaultUnitLabel(item.name);
 
-                            const quickBoxBtn = item.boxQty > 0
-                                ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box (${item.boxQty})</button>`
-                                : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box${extraBoxes > 0 ? ` (${extraBoxes})` : ''}</button>`;
+                            const quickBoxBtn = forcedUnit
+                                ? ''
+                                : (item.boxQty > 0
+                                    ? `<button type="button" data-add-step-id="${item.id}" data-add-step="${item.boxQty}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box (${item.boxQty})</button>`
+                                    : `<button type="button" data-add-one-box-id="${item.id}" class="quick-one-box-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+1 Box${extraBoxes > 0 ? ` (${extraBoxes})` : ''}</button>`);
                             const extraBoxesPill = extraBoxes > 0
                                 ? `<button type="button" data-dec-one-box-id="${item.id}" title="Tap to remove 1 Box" class="dec-one-box-btn px-2 py-1 rounded-lg bg-indigo-500/25 hover:bg-rose-950/80 border border-indigo-400/50 hover:border-rose-500/60 text-indigo-200 hover:text-rose-200 text-[10px] font-black tabular-nums">${extraBoxes} ${extraBoxes === 1 ? 'Box' : 'Boxes'} ×</button>`
                                 : '';
-                            const quickBulkBtns = [5, 10, 20].map(step =>
-                                `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700/80 hover:border-sky-500/50 text-slate-300 hover:text-sky-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`
-                            ).join('');
+                            const quickBulkBtns = forcedUnit
+                                ? [2, 3, 5].map(step =>
+                                    `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/70 text-indigo-300 text-[10px] font-extrabold tabular-nums">+${step} ${forcedUnit.plural}</button>`
+                                ).join('')
+                                : [5, 10, 20].map(step =>
+                                    `<button type="button" data-add-step-id="${item.id}" data-add-step="${step}" class="quick-step-btn px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700/80 hover:border-sky-500/50 text-slate-300 hover:text-sky-300 text-[10px] font-extrabold tabular-nums">+${step}</button>`
+                                ).join('');
 
                             rowsHtml += `
                                 <div class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border transition-all ${
@@ -1502,6 +1496,7 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                                             <span class="text-xs sm:text-sm font-bold leading-snug break-words ${isItemOos ? 'text-rose-200 line-through' : 'text-white'}">${escapeHtml(displayItemName)}</span>
+                                            ${forcedUnit ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[9px] font-black uppercase">${forcedUnit.plural}</span>` : ''}
                                             ${isItemOos ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black uppercase">WAREHOUSE OOS</span>` : ''}
                                             ${!isItemOos && recentLabel ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[9px] font-black uppercase">${escapeHtml(recentLabel)}</span>` : ''}
                                             <button type="button" data-urgent-id="${item.id}" class="toggle-urgent-btn px-1.5 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors ${
@@ -2253,91 +2248,6 @@
                     showToast('Applied catalog JSON!');
                 } catch (err) {
                     showToast('Invalid JSON format');
-                }
-            });
-
-            const scannerModal = document.getElementById('scanner-modal');
-            const scannerVideo = document.getElementById('scanner-video');
-            let scannerStream = null;
-            let scannerRaf = null;
-
-            const stopCameraScanner = () => {
-                if (scannerRaf) { cancelAnimationFrame(scannerRaf); scannerRaf = null; }
-                if (scannerStream) {
-                    scannerStream.getTracks().forEach(t => t.stop());
-                    scannerStream = null;
-                }
-                if (scannerVideo) scannerVideo.srcObject = null;
-            };
-
-            const matchAndIncrementSku = (codeStr) => {
-                const needle = String(codeStr || '').trim().toLowerCase();
-                if (!needle) return false;
-                const match = catalog.find(it =>
-                    String(it.sku || '').toLowerCase() === needle ||
-                    it.name.toLowerCase().includes(needle)
-                );
-                if (!match) {
-                    showToast(`No item matching "${codeStr}"`);
-                    return false;
-                }
-                if (match.department === 'clothing') {
-                    const cfg = getItemSizeConfig(match);
-                    const defSz = cfg.keys.includes('m') ? 'm' : cfg.keys[0];
-                    if (!match.sizes) match.sizes = createEmptySizesMap(cfg.sizeType);
-                    match.sizes[defSz] = (Number(match.sizes[defSz]) || 0) + 1;
-                } else {
-                    match.qty = (Number(match.qty) || 0) + 1;
-                }
-                saveState();
-                renderTabs();
-                updateHeaderAndBars();
-                renderMain();
-                showToast(`+1 ${getWarehouseDisplayName(match)}`);
-                return true;
-            };
-
-            document.getElementById('open-scanner-btn')?.addEventListener('click', async () => {
-                scannerModal.classList.remove('hidden');
-                const manualInput = document.getElementById('manual-sku-input');
-                manualInput.value = '';
-                setTimeout(() => manualInput.focus(), 60);
-
-                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                    try {
-                        scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                        scannerVideo.srcObject = scannerStream;
-                        if ('BarcodeDetector' in window) {
-                            const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128', 'qr_code'] });
-                            const scanLoop = async () => {
-                                if (!scannerStream) return;
-                                try {
-                                    const barcodes = await detector.detect(scannerVideo);
-                                    if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-                                        if (matchAndIncrementSku(barcodes[0].rawValue)) {
-                                            stopCameraScanner();
-                                            scannerModal.classList.add('hidden');
-                                            return;
-                                        }
-                                    }
-                                } catch (e) {}
-                                scannerRaf = requestAnimationFrame(scanLoop);
-                            };
-                            scannerRaf = requestAnimationFrame(scanLoop);
-                        }
-                    } catch (e) {}
-                }
-            });
-            document.getElementById('close-scanner-modal-btn')?.addEventListener('click', () => {
-                stopCameraScanner();
-                scannerModal.classList.add('hidden');
-            });
-            document.getElementById('manual-sku-form')?.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const val = document.getElementById('manual-sku-input').value.trim();
-                if (val && matchAndIncrementSku(val)) {
-                    stopCameraScanner();
-                    scannerModal.classList.add('hidden');
                 }
             });
         });

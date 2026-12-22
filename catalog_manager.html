@@ -170,6 +170,51 @@
                 </form>
             </div>
 
+            <!-- Move Entire Subsection / Group Between Zones & Floors -->
+            <div class="rounded-2xl bg-slate-900/90 border border-indigo-800/70 p-4 sm:p-5 shadow-xl space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm sm:text-base font-black text-indigo-300">⇄ Move Entire Subsection</h2>
+                    <span class="text-[11px] font-bold text-slate-400">Zone &amp; Floor</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Move every item in a subsection (e.g. <strong class="text-slate-200">Map</strong>) from one store zone to another — including switching it between <strong class="text-indigo-300">RG</strong> and <strong class="text-teal-300">First Floor</strong>.
+                </p>
+
+                <form id="move-section-form" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">From Zone</label>
+                            <select id="move-from-zone" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-amber-300 focus:outline-none focus:border-indigo-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subsection to Move</label>
+                            <select id="move-group-select" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:border-indigo-500">
+                                <option value="__all__">Entire Zone (All Subsections)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">To Zone</label>
+                            <select id="move-to-zone" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-emerald-300 focus:outline-none focus:border-indigo-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Department Filter</label>
+                            <select id="move-dept-select" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="all">Both (All Items)</option>
+                                <option value="hardlines">Hard Lines Only</option>
+                                <option value="clothing">Clothing Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="submit-move-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-[0.99] text-white text-xs sm:text-sm font-black shadow-lg shadow-indigo-500/20 transition-all">
+                        Move Section &amp; Push Live to Phones
+                    </button>
+                </form>
+            </div>
+
             <!-- Live Patch Status & Backup JSON Export -->
             <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
                 <div class="flex items-center justify-between">
@@ -207,7 +252,7 @@
     </main>
 
     <footer class="mt-8 pb-4 text-center text-[11px] font-semibold text-slate-500">
-        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-400 font-bold tabular-nums">v1.0.0</span>
+        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-400 font-bold tabular-nums">v1.2.0</span>
     </footer>
 
     <!-- Modal: Share Team Leader Link -->
@@ -240,18 +285,19 @@
         const LIVE_ROOM_STORAGE_KEY = 'hp_warehouse_live_room_v1';
 
         const STORE_SECTIONS = [
-            { id: 'ollivanders', label: 'Ollivanders' },
-            { id: 'knight-bus', label: 'Knight bus' },
-            { id: 'honeydukes', label: 'Honeydukes' },
-            { id: 'queue-line', label: 'Queue Line' },
-            { id: 'gringotts', label: 'Gringotts' },
-            { id: 'diagon-alley', label: 'Diagon Alley' },
-            { id: 'minalima', label: 'MinaLima' },
-            { id: 'scrib', label: 'Scrib' },
-            { id: 'robes', label: 'Robes' },
-            { id: 'bear-bunker', label: 'Bear Bunker' },
-            { id: 'qudditch', label: 'Qudditch' },
-            { id: 'toys', label: 'Toys' }
+            { id: 'ollivanders', label: 'Ollivanders', defaultFloor: 'RG' },
+            { id: 'knight-bus', label: 'Knight bus', defaultFloor: 'RG' },
+            { id: 'honeydukes', label: 'Honeydukes', defaultFloor: 'RG' },
+            { id: 'queue-line', label: 'Queue Line', defaultFloor: 'RG' },
+            { id: 'gringotts', label: 'Gringotts', defaultFloor: 'RG' },
+            { id: 'diagon-alley', label: 'Diagon Alley', defaultFloor: 'RG' },
+            { id: 'minalima', label: 'MinaLima', defaultFloor: 'First Floor' },
+            { id: 'scrib', label: 'Scrib', defaultFloor: 'First Floor' },
+            { id: 'robes', label: 'Robes', defaultFloor: 'First Floor' },
+            { id: 'bear-bunker', label: 'Bear Bunker', defaultFloor: 'First Floor' },
+            { id: 'qudditch', label: 'Qudditch', defaultFloor: 'First Floor' },
+            { id: 'toys', label: 'Toys', defaultFloor: 'First Floor' },
+            { id: 'consumables', label: 'Consumables', defaultFloor: 'RG' }
         ];
 
         const SEED_CATALOG = [
@@ -260,7 +306,9 @@
             { id: "cloth-9", department: "clothing", sizeType: "adult", sectionId: "qudditch", group: "Gryffindor", name: "Sherpa Hoodie" },
             { id: "item-133", department: "hardlines", sectionId: "diagon-alley", group: "Ornaments", name: "Diagon Alley Christmas Snow Globe", boxQty: 12 },
             { id: "item-ps-mug", department: "hardlines", sectionId: "qudditch", group: "Slytherin", name: "PS Mug", boxQty: 24 },
-            { id: "item-elder-wand", department: "hardlines", sectionId: "ollivanders", group: "General", name: "Elder Wand Interactive", boxQty: 0 }
+            { id: "item-elder-wand", department: "hardlines", sectionId: "ollivanders", group: "General", name: "Elder Wand Interactive", boxQty: 0 },
+            { id: "item-cons-bags", department: "hardlines", sectionId: "consumables", group: "Bags & Wrapping", name: "Paper Bags (Standard)", boxQty: 0 },
+            { id: "item-cons-tissue", department: "hardlines", sectionId: "consumables", group: "Bags & Wrapping", name: "Tissue Paper Pack", boxQty: 0 }
         ];
 
         let roomCode = 'HP-STUDIO-01';
@@ -382,16 +430,15 @@
                     try {
                         const parsed = JSON.parse(message.toString());
                         if (parsed && parsed.type === 'catalog_patch' && parsed.patch) {
-                            const incomingAt = Number(parsed.patch.updatedAt) || 0;
-                            if (incomingAt > (catalogPatch.updatedAt || 0)) {
+                            const incoming = parsed.patch;
+                            if ((incoming.updatedAt || 0) >= (catalogPatch.updatedAt || 0)) {
                                 catalogPatch = {
-                                    updatedAt: incomingAt || Date.now(),
-                                    addedItems: Array.isArray(parsed.patch.addedItems) ? parsed.patch.addedItems : [],
-                                    removedKeys: Array.isArray(parsed.patch.removedKeys) ? parsed.patch.removedKeys : []
+                                    updatedAt: Number(incoming.updatedAt) || Date.now(),
+                                    addedItems: Array.isArray(incoming.addedItems) ? incoming.addedItems : [],
+                                    removedKeys: Array.isArray(incoming.removedKeys) ? incoming.removedKeys : []
                                 };
                                 saveLocalState();
                                 renderAll();
-                                showToast('Synced latest Team Leader changes!');
                             }
                         }
                     } catch (e) {}
@@ -403,24 +450,20 @@
             catalogPatch.updatedAt = Date.now();
             saveLocalState();
             renderAll();
-
             const topic = getCatalogTopic(roomCode);
             const payload = JSON.stringify({
                 type: 'catalog_patch',
                 roomCode,
                 patch: catalogPatch
             });
-
-            if (mqttClient && mqttClient.connected) {
-                mqttClient.publish(topic, payload, { qos: 1, retain: true }, (err) => {
-                    if (err) {
-                        showToast('Saved locally — check connection to sync phones', true);
-                    } else {
-                        showToast(`Pushed live to all phones in ${roomCode}!`);
-                    }
-                });
-            } else {
-                startCatalogMqttStream();
+            try {
+                if (mqttClient && mqttClient.connected) {
+                    mqttClient.publish(topic, payload, { qos: 1, retain: true });
+                } else {
+                    startCatalogMqttStream();
+                    showToast('Saved locally — reconnecting to live sync...', true);
+                }
+            } catch (e) {
                 showToast('Saved locally — reconnecting to live sync...', true);
             }
         }
@@ -571,19 +614,42 @@
                     showToast(`Removed "${nm}" from phones!`, true);
                 });
             });
+
+            if (typeof window.__refreshMoveGroups === 'function') {
+                window.__refreshMoveGroups();
+            }
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
             loadLocalState();
 
-            // Populate zone dropdown and checkboxes
+            // Populate zone dropdowns and checkboxes
             const zoneFilterEl = document.getElementById('zone-filter-select');
             const zonesGridEl = document.getElementById('add-zones-grid');
+            const moveFromZoneEl = document.getElementById('move-from-zone');
+            const moveToZoneEl = document.getElementById('move-to-zone');
+            const moveGroupEl = document.getElementById('move-group-select');
+            const moveDeptEl = document.getElementById('move-dept-select');
+
             STORE_SECTIONS.forEach(sec => {
                 const opt = document.createElement('option');
                 opt.value = sec.id;
                 opt.textContent = sec.label;
                 zoneFilterEl.appendChild(opt);
+
+                if (moveFromZoneEl) {
+                    const fromOpt = document.createElement('option');
+                    fromOpt.value = sec.id;
+                    fromOpt.textContent = `${sec.label} (${sec.defaultFloor})`;
+                    moveFromZoneEl.appendChild(fromOpt);
+                }
+
+                if (moveToZoneEl) {
+                    const toOpt = document.createElement('option');
+                    toOpt.value = sec.id;
+                    toOpt.textContent = `${sec.label} (${sec.defaultFloor})`;
+                    moveToZoneEl.appendChild(toOpt);
+                }
 
                 const lbl = document.createElement('label');
                 lbl.className = 'flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer p-1 rounded hover:bg-slate-900';
@@ -591,8 +657,39 @@
                 zonesGridEl.appendChild(lbl);
             });
 
+            if (moveFromZoneEl && moveToZoneEl && STORE_SECTIONS.length > 1) {
+                moveFromZoneEl.value = 'minalima';
+                moveToZoneEl.value = 'diagon-alley';
+            }
+
+            const populateMoveGroups = () => {
+                if (!moveFromZoneEl || !moveGroupEl) return;
+                const fromZone = moveFromZoneEl.value;
+                const deptFilter = moveDeptEl ? moveDeptEl.value : 'all';
+                const prevVal = moveGroupEl.value;
+                const groups = new Set();
+                getMergedCatalog().forEach(it => {
+                    const itemSec = it.sectionId === 'quidditch' ? 'qudditch' : it.sectionId;
+                    if (itemSec !== fromZone) return;
+                    if (deptFilter !== 'all' && (it.department || 'hardlines') !== deptFilter) return;
+                    groups.add(String(it.group || 'General').trim() || 'General');
+                });
+                const sorted = Array.from(groups).sort((a, b) => a.localeCompare(b));
+                moveGroupEl.innerHTML = `<option value="__all__">Entire Zone (All Subsections)</option>` +
+                    sorted.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+                if (prevVal && (prevVal === '__all__' || groups.has(prevVal))) {
+                    moveGroupEl.value = prevVal;
+                }
+            };
+            window.__refreshMoveGroups = populateMoveGroups;
+
+            moveFromZoneEl?.addEventListener('change', populateMoveGroups);
+            moveDeptEl?.addEventListener('change', populateMoveGroups);
+
             renderAll();
+            populateMoveGroups();
             await fetchRepoCatalogJson();
+            populateMoveGroups();
             startCatalogMqttStream();
 
             // Room Code change
@@ -677,6 +774,67 @@
                 document.getElementById('add-names-textarea').value = '';
                 document.getElementById('add-sku-input').value = '';
                 await broadcastCatalogPatch();
+                populateMoveGroups();
+            });
+
+            // Move Entire Subsection / Zone Submit
+            document.getElementById('move-section-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fromZone = document.getElementById('move-from-zone').value;
+                const toZone = document.getElementById('move-to-zone').value;
+                const targetGroup = document.getElementById('move-group-select').value;
+                const deptFilter = document.getElementById('move-dept-select').value;
+
+                if (fromZone === toZone) {
+                    showToast('Pick a different destination zone!', true);
+                    return;
+                }
+
+                const itemsToMove = getMergedCatalog().filter(it => {
+                    if (it.sectionId !== fromZone) return false;
+                    if (deptFilter !== 'all' && (it.department || 'hardlines') !== deptFilter) return false;
+                    if (targetGroup !== '__all__') {
+                        const g = String(it.group || 'General').trim() || 'General';
+                        if (g !== targetGroup) return false;
+                    }
+                    return true;
+                });
+
+                if (itemsToMove.length === 0) {
+                    showToast('No items found in that selection to move', true);
+                    return;
+                }
+
+                itemsToMove.forEach(item => {
+                    const oldFp = item._fp || buildItemFingerprint(item);
+                    // Hide from old zone
+                    catalogPatch.addedItems = (catalogPatch.addedItems || []).filter(it => buildItemFingerprint(it) !== oldFp);
+                    if (!catalogPatch.removedKeys.includes(oldFp)) {
+                        catalogPatch.removedKeys.push(oldFp);
+                    }
+
+                    // Add into new zone (automatically inherits the destination zone's floor)
+                    const movedItem = {
+                        id: item.id || `${item.department === 'clothing' ? 'cloth' : 'item'}-mv-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+                        department: item.department || 'hardlines',
+                        sizeType: item.department === 'clothing' ? item.sizeType : undefined,
+                        sectionId: toZone,
+                        group: item.group || 'General',
+                        sku: item.sku || '',
+                        name: item.name,
+                        boxQty: item.department === 'clothing' ? 0 : (Number(item.boxQty) || 0)
+                    };
+                    const newFp = buildItemFingerprint(movedItem);
+                    catalogPatch.removedKeys = (catalogPatch.removedKeys || []).filter(k => k !== newFp);
+                    catalogPatch.addedItems = (catalogPatch.addedItems || []).filter(it => buildItemFingerprint(it) !== newFp);
+                    catalogPatch.addedItems.push(movedItem);
+                });
+
+                const fromLabel = STORE_SECTIONS.find(s => s.id === fromZone)?.label || fromZone;
+                const toLabel = STORE_SECTIONS.find(s => s.id === toZone)?.label || toZone;
+                await broadcastCatalogPatch();
+                populateMoveGroups();
+                showToast(`Moved ${itemsToMove.length} item${itemsToMove.length === 1 ? '' : 's'} from ${fromLabel} → ${toLabel}!`);
             });
 
             // Share TL Link Modal
