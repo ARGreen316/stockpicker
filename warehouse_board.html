@@ -221,7 +221,7 @@
         </div>
 
         <footer class="shrink-0 pt-2 text-center text-[11px] font-semibold text-slate-600">
-            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.0</span>
+            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.1</span>
         </footer>
     </main>
 
@@ -1987,6 +1987,12 @@
 
             // Unified Dual-Screen USB Numpad Listener (with BroadcastChannel Key Relay across monitors)
             document.addEventListener('keydown', (e) => {
+                // Allow normal typing when focused inside an input, textarea, or select (e.g., Room Code)
+                const activeTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+                if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || (e.target && e.target.isContentEditable)) {
+                    return;
+                }
+
                 const isNumLockOn = e.getModifierState ? e.getModifierState('NumLock') : true;
                 if (isNumLockOn !== lastDetectedNumLockState) {
                     applyNumLockVisualHighlight(isNumLockOn, true);
