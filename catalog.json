@@ -1,25 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-12T16:47:06.766Z",
-  "shelfPhotos": {},
-  "sectionFloors": {
-    "qudditch": "RG",
-    "diagon-alley": "RG"
-  },
-  "warehouseAisles": [
-    "Drinkware",
-    "Plush",
-    "Toys",
-    "Bags",
-    "Collectables",
-    "Ornaments",
-    "Accessories",
-    "Keyrings/Pin Badges",
-    "Stationary/MinaLima",
-    "Knitwear",
-    "Wands",
-    "Confectionary"
-  ],
+  "updatedAt": "2026-12-22T00:07:47.905Z",
   "catalog": [
     {
       "id": "cloth-1",
@@ -91,16 +72,6 @@
       "name": "Funko POP! Luna in Dress Vinyl Figure",
       "innerQty": 0,
       "boxQty": 0
-    },
-    {
-      "id": "cloth-11",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
     },
     {
       "id": "cloth-13",
@@ -241,16 +212,6 @@
       "aisle": "",
       "sortOrder": 16,
       "name": "Niffler Oversized Hoodie"
-    },
-    {
-      "id": "cloth-45",
-      "department": "clothing",
-      "sizeType": "robes",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
     },
     {
       "id": "cloth-57",
@@ -2179,39 +2140,6 @@
       "group": "General",
       "aisle": "Keyrings/Pin Badges",
       "name": "Hogwarts Scarf Keyring",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-271",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "H and R",
-      "aisle": "Knitwear",
-      "sortOrder": 33,
-      "name": "Hogwarts School Crest Knitted Gloves",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-272",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "H and R",
-      "aisle": "Knitwear",
-      "sortOrder": 32,
-      "name": "Hogwarts School Crest Knitted Hat",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-273",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "H and R",
-      "aisle": "Knitwear",
-      "sortOrder": 34,
-      "name": "Hogwarts School Crest Knitted Scarf",
       "innerQty": 0,
       "boxQty": 0
     },
@@ -5118,28 +5046,6 @@
       "boxQty": 0
     },
     {
-      "id": "item-custom-1795729689604-0",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "H and R",
-      "aisle": "",
-      "sortOrder": 37,
-      "name": "Hedwig Ankle Socks M/L",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-custom-1795729689604-1",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "H and R",
-      "aisle": "",
-      "sortOrder": 38,
-      "name": "Hedwig Ankle Socks S/M",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
       "id": "item-custom-1795730154967-0",
       "department": "hardlines",
       "sectionId": "toys",
@@ -5980,17 +5886,6 @@
       "boxQty": 0
     },
     {
-      "id": "item-1795731944472",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hagrid's Hut",
-      "aisle": "Toys",
-      "sortOrder": 17,
-      "name": "Funko POP! Hagrid Vinyl Figure - Large",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
       "id": "cloth-1795731944473",
       "department": "clothing",
       "sizeType": "adult",
@@ -6063,72 +5958,6 @@
       "aisle": "Bags",
       "sortOrder": 41,
       "name": "Mini Hogwarts School Trunk Replica",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1795731944480",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "Accessories",
-      "sortOrder": 42,
-      "name": "Authentic Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1795731944481",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "Drinkware",
-      "sortOrder": 43,
-      "name": "MM25 Glass Mug",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1795731944482",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "Knitwear",
-      "sortOrder": 44,
-      "name": "Authentic Scarf",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1795731944483",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "Accessories",
-      "sortOrder": 45,
-      "name": "Bow Clip",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1795731944484",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "Accessories",
-      "sortOrder": 46,
-      "name": "Striped Headband",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-1795731944485",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Ravenclaw",
-      "aisle": "Accessories",
-      "sortOrder": 49,
-      "name": "Scrunchie",
       "innerQty": 0,
       "boxQty": 0
     },
@@ -7344,264 +7173,6 @@
       "boxQty": 0
     },
     {
-      "id": "item-clone-1795814172352-G-0-ryb",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "Accessories",
-      "sortOrder": 42,
-      "name": "Authentic Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-G-1-ie4",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "Drinkware",
-      "sortOrder": 43,
-      "name": "MM25 Glass Mug",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-G-2-xae",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "Knitwear",
-      "sortOrder": 44,
-      "name": "Authentic Scarf",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-G-3-9d2",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "Accessories",
-      "sortOrder": 45,
-      "name": "Bow Clip",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-G-4-z8j",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "Accessories",
-      "sortOrder": 46,
-      "name": "Striped Headband",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "cloth-clone-1795814172352-G-5-x3m",
-      "department": "clothing",
-      "sizeType": "robes",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
-    },
-    {
-      "id": "cloth-clone-1795814172352-G-6-02w",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
-    },
-    {
-      "id": "item-clone-1795814172352-G-7-wim",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Gryffindor",
-      "aisle": "Accessories",
-      "sortOrder": 49,
-      "name": "Scrunchie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-S-0-zv7",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "Accessories",
-      "sortOrder": 42,
-      "name": "Authentic Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-S-1-zgu",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "Drinkware",
-      "sortOrder": 43,
-      "name": "MM25 Glass Mug",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-S-2-w1z",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "Knitwear",
-      "sortOrder": 44,
-      "name": "Authentic Scarf",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-S-3-yks",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "Accessories",
-      "sortOrder": 45,
-      "name": "Bow Clip",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-S-4-kmr",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "Accessories",
-      "sortOrder": 46,
-      "name": "Striped Headband",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "cloth-clone-1795814172352-S-5-pf8",
-      "department": "clothing",
-      "sizeType": "robes",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
-    },
-    {
-      "id": "cloth-clone-1795814172352-S-6-w2e",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
-    },
-    {
-      "id": "item-clone-1795814172352-S-7-mog",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Slytherin",
-      "aisle": "Accessories",
-      "sortOrder": 49,
-      "name": "Scrunchie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-H-0-dr7",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "Accessories",
-      "sortOrder": 42,
-      "name": "Authentic Tie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-H-1-26e",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "Drinkware",
-      "sortOrder": 43,
-      "name": "MM25 Glass Mug",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-H-2-ynw",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "Knitwear",
-      "sortOrder": 44,
-      "name": "Authentic Scarf",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-H-3-ipl",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "Accessories",
-      "sortOrder": 45,
-      "name": "Bow Clip",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "item-clone-1795814172352-H-4-991",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "Accessories",
-      "sortOrder": 46,
-      "name": "Striped Headband",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
-      "id": "cloth-clone-1795814172352-H-5-l6z",
-      "department": "clothing",
-      "sizeType": "robes",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 47,
-      "name": "Robe"
-    },
-    {
-      "id": "cloth-clone-1795814172352-H-6-xqm",
-      "department": "clothing",
-      "sizeType": "adult",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "",
-      "sortOrder": 48,
-      "name": "Knitted School Cardigan"
-    },
-    {
-      "id": "item-clone-1795814172352-H-7-yag",
-      "department": "hardlines",
-      "sectionId": "robes",
-      "group": "Hufflepuff",
-      "aisle": "Accessories",
-      "sortOrder": 49,
-      "name": "Scrunchie",
-      "innerQty": 0,
-      "boxQty": 0
-    },
-    {
       "id": "item-clone-1796507182948-G-0-i20",
       "department": "hardlines",
       "sectionId": "scrib",
@@ -7863,6 +7434,122 @@
       "sortOrder": 7,
       "name": "Crest Bookmark",
       "innerQty": 0,
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-0-vsl",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Gryffindor",
+      "sku": "",
+      "name": "HBO Knitted Jumper",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-0-bgo",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Slytherin",
+      "sku": "",
+      "name": "HBO Knitted Jumper",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-0-h49",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Ravenclaw",
+      "sku": "",
+      "name": "HBO Knitted Jumper",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-0-qcj",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Hufflepuff",
+      "sku": "",
+      "name": "HBO Knitted Jumper",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-1-46t",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Gryffindor",
+      "sku": "",
+      "name": "HBO Quidditch Sweater",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-1-zh9",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Slytherin",
+      "sku": "",
+      "name": "HBO Quidditch Sweater",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-1-2sq",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Ravenclaw",
+      "sku": "",
+      "name": "HBO Quidditch Sweater",
+      "boxQty": 0
+    },
+    {
+      "id": "cloth-tl-1797897865403-1-su3",
+      "department": "clothing",
+      "sizeType": "adult",
+      "sectionId": "robes",
+      "group": "Hufflepuff",
+      "sku": "",
+      "name": "HBO Quidditch Sweater",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797898056413-0-wbo",
+      "department": "hardlines",
+      "sectionId": "bear-bunker",
+      "group": "Accessories",
+      "sku": "",
+      "name": "Bear Glasses",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797898056413-1-7t5",
+      "department": "hardlines",
+      "sectionId": "bear-bunker",
+      "group": "Accessories",
+      "sku": "",
+      "name": "Bear Trunk",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797898056413-2-big",
+      "department": "hardlines",
+      "sectionId": "bear-bunker",
+      "group": "Accessories",
+      "sku": "",
+      "name": "Bear Sorting Hat",
+      "boxQty": 0
+    },
+    {
+      "id": "item-tl-1797898056413-3-6az",
+      "department": "hardlines",
+      "sectionId": "bear-bunker",
+      "group": "Accessories",
+      "sku": "",
+      "name": "Bear Boxes",
       "boxQty": 0
     }
   ]
