@@ -176,7 +176,7 @@
 
     <!-- Footer -->
     <footer class="shrink-0 pt-3 text-center text-[11px] font-semibold text-slate-600">
-        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.8</span>
+        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.9</span>
     </footer>
 
     <!-- OOS Drawer -->
@@ -504,6 +504,10 @@
                 } else {
                     const target = groupMap.get(key);
                     if (item.urgent) target.urgent = true;
+                    if (item.picking && !target.picking) {
+                        target.picking = true;
+                        target.pinnedSlot = item.pinnedSlot;
+                    }
                     incomingEntries.forEach(entry => {
                         const existing = target.houseBreakdown.find(h => h.house === entry.house);
                         if (existing) {
@@ -523,6 +527,35 @@
             return result;
         }
 
+        function applyPinnedSlotsAndPriority(items) {
+            const list = Array.isArray(items) ? items : [];
+            const pinned = new Array(9).fill(null);
+            const unpinned = [];
+
+            // Keep any picking items with a valid pinnedSlot (0-8) locked in place
+            list.forEach(item => {
+                if (!item) return;
+                if (item.picking && typeof item.pinnedSlot === 'number' && item.pinnedSlot >= 0 && item.pinnedSlot < 9 && !pinned[item.pinnedSlot]) {
+                    pinned[item.pinnedSlot] = item;
+                } else {
+                    unpinned.push(item);
+                }
+            });
+
+            // Sort remaining unpinned items: Urgent first, then FIFO arrival order
+            unpinned.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
+
+            const ordered = [];
+            for (let i = 0; i < 9; i++) {
+                if (pinned[i]) {
+                    ordered.push(pinned[i]);
+                } else if (unpinned.length > 0) {
+                    ordered.push(unpinned.shift());
+                }
+            }
+            return ordered.concat(unpinned);
+        }
+
         function applyRemoteStateSnapshot(msg) {
             if (!multiDeviceSyncEnabled || !msg || msg.sourceClientId === boardClientId) return;
             if (msg.targetClientId && msg.targetClientId !== boardClientId) return;
@@ -537,7 +570,7 @@
             });
 
             if (filtered.length > 0 && activeItems.length === 0) {
-                activeItems = consolidateBoardItems(filtered);
+                activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems(filtered));
                 if (Array.isArray(msg.clearedHistory) && clearedHistory.length === 0) {
                     clearedHistory = msg.clearedHistory;
                 }
@@ -562,10 +595,23 @@
 
             if (msg.action === 'picking' && msg.uid) {
                 const target = activeItems.find(i => i.uid === msg.uid);
-                if (target) target.picking = true;
+                if (target) {
+                    target.picking = true;
+                    if (typeof msg.pinnedSlot === 'number' && msg.pinnedSlot >= 0 && msg.pinnedSlot < 9) {
+                        target.pinnedSlot = msg.pinnedSlot;
+                    } else {
+                        const idx = getFilteredItems().findIndex(i => i.uid === msg.uid);
+                        if (idx >= 0 && idx < 9) target.pinnedSlot = idx;
+                    }
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
+                }
             } else if (msg.action === 'unpick' && msg.uid) {
                 const target = activeItems.find(i => i.uid === msg.uid);
-                if (target) target.picking = false;
+                if (target) {
+                    target.picking = false;
+                    delete target.pinnedSlot;
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
+                }
             } else if (msg.action === 'clear' && msg.uid) {
                 const idx = activeItems.findIndex(i => i.uid === msg.uid);
                 if (idx !== -1) {
@@ -573,6 +619,7 @@
                     dismissedUids.add(removed.uid);
                     clearedHistory.unshift(removed);
                     sessionClearedCount++;
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
                 }
             } else if (msg.action === 'clear_all') {
                 activeItems.forEach(i => dismissedUids.add(i.uid));
@@ -581,8 +628,9 @@
             } else if (msg.action === 'undo' && msg.item) {
                 if (!activeItems.some(i => i.uid === msg.item.uid)) {
                     dismissedUids.delete(msg.item.uid);
-                    activeItems.unshift({ ...msg.item, picking: false });
+                    activeItems.unshift({ ...msg.item, picking: false, pinnedSlot: undefined });
                     if (sessionClearedCount > 0) sessionClearedCount--;
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
                 }
             }
             saveBoardState();
@@ -605,7 +653,7 @@
             });
 
             if (added > 0) {
-                activeItems = consolidateBoardItems(activeItems);
+                activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems(activeItems));
                 const lastWaveEl = document.getElementById('last-wave-text');
                 if (lastWaveEl) lastWaveEl.textContent = `Last wave: ${payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
                 playChime();
@@ -698,7 +746,9 @@
 
             if (pendingMode === 'unpick') {
                 item.picking = false;
+                delete item.pinnedSlot;
                 pendingMode = null;
+                activeItems = applyPinnedSlotsAndPriority(activeItems);
                 broadcastBoardAction('unpick', { uid: item.uid });
                 saveBoardState();
                 renderBoard();
@@ -722,6 +772,7 @@
                     const [removed] = activeItems.splice(idx, 1);
                     dismissedUids.add(removed.uid);
                     clearedHistory.unshift(removed);
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
                     broadcastBoardAction('clear', { uid: removed.uid });
                 }
                 showToast(`Marked "${item.name}" Out of Stock!`, true);
@@ -733,7 +784,9 @@
 
             if (!item.picking) {
                 item.picking = true;
-                broadcastBoardAction('picking', { uid: item.uid });
+                item.pinnedSlot = slotIndex;
+                activeItems = applyPinnedSlotsAndPriority(activeItems);
+                broadcastBoardAction('picking', { uid: item.uid, pinnedSlot: slotIndex });
             } else {
                 const idx = activeItems.findIndex(i => i.uid === item.uid);
                 if (idx !== -1) {
@@ -741,6 +794,7 @@
                     dismissedUids.add(removed.uid);
                     clearedHistory.unshift(removed);
                     sessionClearedCount++;
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
                     broadcastBoardAction('clear', { uid: removed.uid });
                 }
             }
@@ -753,8 +807,10 @@
             const restored = clearedHistory.shift();
             dismissedUids.delete(restored.uid);
             restored.picking = false;
+            delete restored.pinnedSlot;
             activeItems.unshift(restored);
             if (sessionClearedCount > 0) sessionClearedCount--;
+            activeItems = applyPinnedSlotsAndPriority(activeItems);
             broadcastBoardAction('undo', { item: restored });
             saveBoardState();
             renderBoard();
