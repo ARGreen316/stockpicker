@@ -166,7 +166,7 @@
 
     <!-- Footer -->
     <footer class="shrink-0 pt-3 text-center text-[11px] font-semibold text-slate-600">
-        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.4</span>
+        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.6</span>
     </footer>
 
     <!-- OOS Drawer -->
@@ -280,16 +280,41 @@
             return 'First Floor';
         }
 
-        function saveBoardState() {
-            try {
-                localStorage.setItem(BOARD_STATE_KEY, JSON.stringify({
-                    roomCode,
-                    boardFloor,
-                    activeItems,
-                    clearedHistory: clearedHistory.slice(0, 50),
-                    sessionClearedCount
-                }));
-            } catch (e) {}
+        function getHouseTheme(name) {
+            const lower = String(name || '').toLowerCase();
+            if (lower.includes('gryffindor')) {
+                return {
+                    label: 'GRYFFINDOR',
+                    pill: 'bg-red-900/90 text-red-100 border border-red-500/80',
+                    qty: 'bg-red-600/25 text-red-200 border-2 border-red-500/70',
+                    border: 'border-red-500/60 hover:border-red-400'
+                };
+            }
+            if (lower.includes('slytherin')) {
+                return {
+                    label: 'SLYTHERIN',
+                    pill: 'bg-emerald-900/90 text-emerald-100 border border-emerald-500/80',
+                    qty: 'bg-emerald-600/25 text-emerald-200 border-2 border-emerald-500/70',
+                    border: 'border-emerald-500/60 hover:border-emerald-400'
+                };
+            }
+            if (lower.includes('ravenclaw')) {
+                return {
+                    label: 'RAVENCLAW',
+                    pill: 'bg-sky-900/90 text-sky-100 border border-sky-500/80',
+                    qty: 'bg-sky-600/25 text-sky-200 border-2 border-sky-500/70',
+                    border: 'border-sky-500/60 hover:border-sky-400'
+                };
+            }
+            if (lower.includes('hufflepuff')) {
+                return {
+                    label: 'HUFFLEPUFF',
+                    pill: 'bg-amber-900/90 text-amber-100 border border-amber-500/80',
+                    qty: 'bg-amber-500/25 text-amber-200 border-2 border-amber-400/70',
+                    border: 'border-amber-500/60 hover:border-amber-400'
+                };
+            }
+            return null;
         }
 
         function loadBoardState() {
@@ -342,12 +367,25 @@
             if (changed) saveRecentRequests();
         }
 
+        function saveBoardState() {
+            try {
+                localStorage.setItem(BOARD_STATE_KEY, JSON.stringify({
+                    roomCode,
+                    boardFloor,
+                    activeItems,
+                    clearedHistory: clearedHistory.slice(0, 50),
+                    sessionClearedCount
+                }));
+            } catch (e) {}
+        }
+
         function broadcastOosRegistry() {
             try {
                 if (mqttClient && mqttClient.connected) {
                     mqttClient.publish(getTopicFromRoom(roomCode, 'all'), JSON.stringify({
                         type: 'oos_sync',
                         roomCode,
+                        updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                         oosRegistry
                     }), { qos: 1, retain: false });
                 }
@@ -403,6 +441,78 @@
             } catch (e) {}
         }
 
+        function extractHouseAndBaseProduct(name) {
+            const raw = String(name || '').trim();
+            const match = raw.match(/\b(Gryffindor|Slytherin|Ravenclaw|Hufflepuff)\b/i);
+            if (!match) return { house: null, baseName: raw };
+            const house = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+            const baseName = raw.replace(/\b(Gryffindor|Slytherin|Ravenclaw|Hufflepuff)\b\s*[-:]?\s*/gi, '').replace(/\s+/g, ' ').trim();
+            return { house, baseName: baseName || raw };
+        }
+
+        function getHouseBadgeClass(house) {
+            const h = String(house || '').toLowerCase();
+            if (h === 'gryffindor') return 'bg-red-950/90 text-red-200 border-red-500/70';
+            if (h === 'slytherin') return 'bg-emerald-950/90 text-emerald-200 border-emerald-500/70';
+            if (h === 'ravenclaw') return 'bg-sky-950/90 text-sky-200 border-sky-500/70';
+            if (h === 'hufflepuff') return 'bg-amber-950/90 text-amber-200 border-amber-500/70';
+            return 'bg-sky-500/20 text-sky-200 border-sky-400/40';
+        }
+
+        function consolidateBoardItems(items) {
+            const result = [];
+            const groupMap = new Map();
+
+            (items || []).forEach(raw => {
+                if (!raw) return;
+                const item = { ...raw };
+                const { house, baseName } = extractHouseAndBaseProduct(item.baseName || item.name);
+
+                // If item has no house and isn't already grouped, push as-is
+                if (!house && (!Array.isArray(item.houseBreakdown) || item.houseBreakdown.length === 0)) {
+                    result.push(item);
+                    return;
+                }
+
+                const dept = item.dept || 'hardlines';
+                const floor = resolveItemFloor(item);
+                const key = `${dept}::${floor}::${baseName.toLowerCase()}`;
+
+                const incomingEntries = (Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0)
+                    ? item.houseBreakdown.map(e => ({ ...e }))
+                    : [{ house, qtyLabel: item.qtyLabel || 'x1' }];
+
+                if (!groupMap.has(key)) {
+                    const merged = {
+                        ...item,
+                        baseName,
+                        name: incomingEntries.length > 1 ? `${baseName} (${incomingEntries.length} Houses)` : (item.name || baseName),
+                        houseBreakdown: incomingEntries
+                    };
+                    groupMap.set(key, merged);
+                    result.push(merged);
+                } else {
+                    const target = groupMap.get(key);
+                    if (item.urgent) target.urgent = true;
+                    incomingEntries.forEach(entry => {
+                        const existing = target.houseBreakdown.find(h => h.house === entry.house);
+                        if (existing) {
+                            if (existing.qtyLabel !== entry.qtyLabel) {
+                                existing.qtyLabel = `${existing.qtyLabel} + ${entry.qtyLabel}`;
+                            }
+                        } else {
+                            target.houseBreakdown.push(entry);
+                        }
+                    });
+                    const count = target.houseBreakdown.length;
+                    target.name = count > 1 ? `${target.baseName} (${count} Houses)` : target.name;
+                    target.qtyLabel = target.houseBreakdown.map(h => `${h.house} ${h.qtyLabel}`).join(' · ');
+                }
+            });
+
+            return result;
+        }
+
         function applyRemoteStateSnapshot(msg) {
             if (!multiDeviceSyncEnabled || !msg || msg.sourceClientId === boardClientId) return;
             if (msg.targetClientId && msg.targetClientId !== boardClientId) return;
@@ -417,7 +527,7 @@
             });
 
             if (filtered.length > 0 && activeItems.length === 0) {
-                activeItems = filtered;
+                activeItems = consolidateBoardItems(filtered);
                 if (Array.isArray(msg.clearedHistory) && clearedHistory.length === 0) {
                     clearedHistory = msg.clearedHistory;
                 }
@@ -485,6 +595,7 @@
             });
 
             if (added > 0) {
+                activeItems = consolidateBoardItems(activeItems);
                 const lastWaveEl = document.getElementById('last-wave-text');
                 if (lastWaveEl) lastWaveEl.textContent = `Last wave: ${payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
                 playChime();
@@ -758,31 +869,41 @@
                 const slot = idx + 1;
                 const floor = resolveItemFloor(item);
                 const isPicking = !!item.picking;
+                const hasHouses = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0;
+                const singleHouse = hasHouses && item.houseBreakdown.length === 1 ? item.houseBreakdown[0].house : null;
+                const qtyDisplayHtml = hasHouses && item.houseBreakdown.length > 1
+                    ? `<div class="flex flex-col items-end gap-1.5">${item.houseBreakdown.map(h => `
+                        <span class="px-3 py-1 rounded-xl border text-xs sm:text-sm font-black uppercase tracking-wide flex items-center gap-2 ${getHouseBadgeClass(h.house)}">
+                            <span>${escapeHtml(h.house)}</span>
+                            <span class="text-white tabular-nums">${escapeHtml(h.qtyLabel)}</span>
+                        </span>`).join('')}</div>`
+                    : `<span class="px-3.5 py-1.5 rounded-xl border text-base sm:text-lg font-black tabular-nums ${
+                        singleHouse ? getHouseBadgeClass(singleHouse) : (item.dept === 'clothing' ? 'bg-purple-500/20 text-purple-200 border-purple-400/40' : 'bg-sky-500/20 text-sky-200 border-sky-400/40')
+                    }">${escapeHtml(item.qtyLabel || 'x1')}</span>`;
+
                 return `
-                    <button type="button" data-slot="${idx}" class="pick-card text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3 min-h-[148px] ${
+                    <button type="button" data-slot="${idx}" class="pick-card text-left p-5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3 min-h-[168px] ${
                         isPicking
                             ? 'bg-amber-950/35 border-amber-400 picking-pulse'
                             : (item.urgent ? 'bg-rose-950/25 border-rose-500/80 hover:border-rose-400' : 'bg-slate-900 border-slate-800 hover:border-sky-500/60')
                     }">
                         <div class="flex items-start justify-between gap-2 w-full">
-                            <div class="flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black ${
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black ${
                                     isPicking ? 'bg-amber-400 text-slate-950' : 'bg-amber-500 text-slate-950'
                                 }">${slot}</span>
-                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${
-                                    floor === 'RG' ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40' : 'bg-teal-500/20 text-teal-300 border border-teal-500/40'
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-black uppercase ${
+                                    floor === 'RG' ? 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/50' : 'bg-teal-500/25 text-teal-200 border border-teal-400/50'
                                 }">${escapeHtml(floor)}</span>
-                                ${item.urgent ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black uppercase">URGENT</span>` : ''}
+                                ${item.urgent ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">URGENT</span>` : ''}
                             </div>
-                            <span class="px-3 py-1 rounded-xl text-sm font-black tabular-nums ${
-                                item.dept === 'clothing' ? 'bg-purple-500/20 text-purple-200 border border-purple-400/40' : 'bg-sky-500/20 text-sky-200 border border-sky-400/40'
-                            }">${escapeHtml(item.qtyLabel || 'x1')}</span>
+                            ${qtyDisplayHtml}
                         </div>
                         <div class="space-y-1 w-full">
-                            <div class="text-base sm:text-lg font-black text-white leading-snug">${escapeHtml(item.name)}</div>
-                            ${item.secondaryQty ? `<div class="text-xs font-semibold text-slate-400">${escapeHtml(item.secondaryQty)}</div>` : ''}
+                            <div class="text-xl sm:text-2xl font-black text-white leading-tight">${escapeHtml(item.name)}</div>
+                            ${item.secondaryQty ? `<div class="text-xs sm:text-sm font-semibold text-slate-400">${escapeHtml(item.secondaryQty)}</div>` : ''}
                         </div>
-                        <div class="flex items-center justify-between text-[11px] font-bold w-full pt-1 border-t border-slate-800/70">
+                        <div class="flex items-center justify-between text-xs font-bold w-full pt-1.5 border-t border-slate-800/70">
                             <span class="text-amber-300">${escapeHtml(item.zoneLabel || 'Store')}</span>
                             <span class="${isPicking ? 'text-amber-300 font-black' : 'text-slate-400'}">${isPicking ? 'PICKING — Press again to Clear' : `Press ${slot} → Picking`}</span>
                         </div>
