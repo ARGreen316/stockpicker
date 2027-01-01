@@ -166,7 +166,7 @@
 
     <!-- Footer -->
     <footer class="shrink-0 pt-3 text-center text-[11px] font-semibold text-slate-600">
-        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.3</span>
+        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.4</span>
     </footer>
 
     <!-- OOS Drawer -->
@@ -249,7 +249,10 @@
 
         function getTopicFromRoom(code, scope = 'all') {
             const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-            return `hp-stock-picker/${clean || 'hp-studio-01'}/${scope}`;
+            const base = `hp-stock-picker-${clean || 'hp-studio-01'}`;
+            if (scope === 'hardlines') return `${base}-hardlines`;
+            if (scope === 'clothing') return `${base}-clothing`;
+            return base;
         }
 
         function playChime() {
