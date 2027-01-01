@@ -148,6 +148,11 @@
                         </svg>
                     </button>
                     <div id="board-menu-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl py-1.5 z-50">
+                        <button id="toggle-multidevice-sync-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-extrabold text-emerald-300 hover:bg-slate-800 flex items-center justify-between gap-2">
+                            <span>Live Multi-Device Sync</span>
+                            <span id="multidevice-sync-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[9px] font-black uppercase">BETA ON</span>
+                        </button>
+                        <div class="my-1 border-t border-slate-800"></div>
                         <button id="copy-teams-handover-btn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-extrabold text-indigo-300 hover:bg-slate-800 flex items-center gap-2.5">
                             <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
@@ -221,7 +226,7 @@
         </div>
 
         <footer class="shrink-0 pt-2 text-center text-[11px] font-semibold text-slate-600">
-            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.1</span>
+            &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.2</span>
         </footer>
     </main>
 
@@ -380,6 +385,8 @@
         let mqttClient = null;
         let lastDetectedNumLockState = true;
         let chimeEnabled = true;
+        let multiDeviceSyncEnabled = true;
+        const boardClientId = `hp-board-${Math.random().toString(16).slice(2, 10)}`;
         let dualScreenChannel = null;
 
         try {
@@ -482,50 +489,93 @@
             } catch (e) {}
         }
 
-        function saveRecentRequests() {
+        function loadBoardState() {
             try {
-                localStorage.setItem(RECENT_REQUESTS_STORAGE_KEY, JSON.stringify(recentRequests));
+                const raw = localStorage.getItem(getStorageKeyForFloor());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        if (parsed.roomCode) roomCode = String(parsed.roomCode).trim().toUpperCase();
+                        activeItems = Array.isArray(parsed.activeItems) ? parsed.activeItems : [];
+                        clearedHistory = Array.isArray(parsed.clearedHistory) ? parsed.clearedHistory : [];
+                        dismissedUids = new Set(Array.isArray(parsed.dismissedUids) ? parsed.dismissedUids : []);
+                        processedWaveIds = new Set(Array.isArray(parsed.processedWaveIds) ? parsed.processedWaveIds : []);
+                        ignoreWavesBeforeEpoch = Number(parsed.ignoreWavesBeforeEpoch) || 0;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
+                if (rawOos) {
+                    const parsedOos = JSON.parse(rawOos);
+                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
+                }
+            } catch (e) {}
+
+            try {
+                const rawRecent = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
+                if (rawRecent) {
+                    const parsedRecent = JSON.parse(rawRecent);
+                    if (parsedRecent && typeof parsedRecent === 'object') recentRequests = parsedRecent;
+                }
+            } catch (e) {}
+            pruneExpiredRecentRequests();
+            loadSharedClearState();
+        }
+
+        function saveBoardState() {
+            try {
+                localStorage.setItem(getStorageKeyForFloor(), JSON.stringify({
+                    roomCode,
+                    activeItems,
+                    clearedHistory,
+                    dismissedUids: Array.from(dismissedUids).slice(-500),
+                    processedWaveIds: Array.from(processedWaveIds).slice(-300),
+                    ignoreWavesBeforeEpoch
+                }));
+                localStorage.setItem(getSharedClearKeyForRoom(roomCode), JSON.stringify({
+                    ignoreWavesBeforeEpoch,
+                    dismissedUids: Array.from(dismissedUids).slice(-500)
+                }));
             } catch (e) {}
         }
 
-        function getRecentRequestKey(item) {
-            const dept = (item && item.dept === 'clothing') ? 'clothing' : 'hardlines';
-            const name = String((item && (item.baseProductName || item.name)) || '').trim().toLowerCase();
-            return `${dept}::${name}`;
-        }
-
-        function pruneExpiredRecentRequests() {
-            const now = Date.now();
-            let changed = false;
-            Object.keys(recentRequests).forEach(k => {
-                if (!recentRequests[k] || (now - recentRequests[k]) > RECENT_REQUEST_TTL_MS) {
-                    delete recentRequests[k];
-                    changed = true;
+        function loadSharedClearState() {
+            try {
+                const raw = localStorage.getItem(getSharedClearKeyForRoom(roomCode));
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (Number(parsed.ignoreWavesBeforeEpoch) > ignoreWavesBeforeEpoch) {
+                        ignoreWavesBeforeEpoch = Number(parsed.ignoreWavesBeforeEpoch);
+                    }
+                    if (Array.isArray(parsed.dismissedUids)) {
+                        parsed.dismissedUids.forEach(uid => dismissedUids.add(uid));
+                    }
                 }
-            });
-            if (changed) saveRecentRequests();
+            } catch (e) {}
         }
 
-        function broadcastRecentRequests() {
-            pruneExpiredRecentRequests();
-            saveRecentRequests();
-            const topic = getTopicFromRoom(roomCode, 'all');
-            const payload = JSON.stringify({
-                type: 'recent_requests_sync',
-                roomCode,
-                recentRequests
-            });
+        function broadcastOosRegistry() {
+            saveOosRegistry();
+            updateOosBadgeAndDrawer();
             try {
                 if (mqttClient && mqttClient.connected) {
-                    mqttClient.publish(topic, payload, { qos: 1, retain: true });
+                    mqttClient.publish(getTopicFromRoom(roomCode, 'all'), JSON.stringify({
+                        type: 'oos_sync',
+                        roomCode,
+                        updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        oosRegistry
+                    }), { qos: 1, retain: false });
                 }
             } catch (e) {}
         }
 
         function updateOosBadgeAndDrawer() {
+            const entries = Object.values(oosRegistry || {});
             const badge = document.getElementById('oos-count-badge');
             const listEl = document.getElementById('oos-drawer-list');
-            const entries = Object.values(oosRegistry || {});
             if (badge) badge.textContent = entries.length;
             if (!listEl) return;
 
@@ -565,245 +615,214 @@
             });
         }
 
-        function loadSharedClearState() {
-            try {
-                const raw = localStorage.getItem(getSharedClearKeyForRoom(roomCode));
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (parsed && Array.isArray(parsed.dismissedUids)) {
-                    dismissedUids = new Set(parsed.dismissedUids);
-                }
-                if (parsed && typeof parsed.ignoreWavesBeforeEpoch === 'number') {
-                    ignoreWavesBeforeEpoch = parsed.ignoreWavesBeforeEpoch;
-                }
-            } catch (e) {}
-        }
-
-        function saveBoardState() {
-            try {
-                localStorage.setItem(getStorageKeyForFloor(), JSON.stringify({
-                    roomCode,
-                    activeItems,
-                    clearedHistory,
-                    processedWaveIds: Array.from(processedWaveIds).slice(-200)
-                }));
-                localStorage.setItem(getSharedClearKeyForRoom(roomCode), JSON.stringify({
-                    dismissedUids: Array.from(dismissedUids).slice(-500),
-                    ignoreWavesBeforeEpoch
-                }));
-            } catch (e) {}
-        }
-
-        function loadBoardState() {
-            activeItems = [];
-            clearedHistory = [];
-            processedWaveIds = new Set();
-            try {
-                const raw = localStorage.getItem(getStorageKeyForFloor());
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.roomCode) roomCode = String(parsed.roomCode).toUpperCase();
-                    if (parsed && Array.isArray(parsed.activeItems)) activeItems = parsed.activeItems;
-                    if (parsed && Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
-                    if (parsed && Array.isArray(parsed.processedWaveIds)) processedWaveIds = new Set(parsed.processedWaveIds);
-                }
-            } catch (e) {}
-            try {
-                const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
-                if (rawOos) {
-                    const parsedOos = JSON.parse(rawOos);
-                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
-                }
-            } catch (e) {}
-            try {
-                const rawRecent = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
-                if (rawRecent) {
-                    const parsedRecent = JSON.parse(rawRecent);
-                    if (parsedRecent && typeof parsedRecent === 'object') recentRequests = parsedRecent;
-                }
-            } catch (e) {}
-            pruneExpiredRecentRequests();
-            loadSharedClearState();
-        }
-
         function extractHouseAndBaseProduct(name) {
             const raw = String(name || '').trim();
             for (const house of HOGWARTS_HOUSE_NAMES) {
-                const regex = new RegExp(`\\b${house}\\b\\s*[-:]?\\s*`, 'i');
-                if (regex.test(raw)) {
-                    const baseName = raw.replace(regex, '').replace(/\s+/g, ' ').trim();
+                const re = new RegExp(`\\b${house}\\b`, 'i');
+                if (re.test(raw)) {
+                    const baseName = raw.replace(re, '').replace(/\s{2,}/g, ' ').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
                     return { house, baseName: baseName || raw };
                 }
             }
             return { house: null, baseName: raw };
         }
 
-        function extractUnitQtyFromCard(item) {
-            const label = String((item && item.qtyLabel) || '').trim();
-            const sec = String((item && item.secondaryQty) || '').trim();
-            const secMatch = sec.match(/(\d+)\s+(?:units?|garments?|items?)/i);
-            if (secMatch) return parseInt(secMatch[1], 10) || 0;
-            const xMatch = label.match(/x\s*(\d+)/i);
-            if (xMatch) return parseInt(xMatch[1], 10) || 0;
-            const numMatch = label.match(/(\d+)/);
-            return numMatch ? (parseInt(numMatch[1], 10) || 0) : 0;
+        function extractUnitQtyFromCard(card) {
+            if (!card) return 0;
+            const qtyLabel = String(card.qtyLabel || '');
+            const xMatch = qtyLabel.match(/x\s*(\d+)/i);
+            if (xMatch) return Number(xMatch[1]) || 0;
+            const numMatch = qtyLabel.match(/\b(\d+)\b/);
+            return numMatch ? (Number(numMatch[1]) || 0) : 0;
         }
 
-        function mergeDuplicateIncomingItem(existing, incoming) {
-            if (!existing || !incoming) return;
-            if (incoming.urgent) existing.urgent = true;
-            if (incoming.note) {
-                if (!existing.note) existing.note = incoming.note;
-                else if (!existing.note.includes(incoming.note)) existing.note = `${existing.note}; ${incoming.note}`;
+        function mergeDuplicateIncomingItem(existing, inc) {
+            if (!existing || !inc) return;
+            if (inc.urgent) existing.urgent = true;
+            if (inc.note && !String(existing.note || '').includes(inc.note)) {
+                existing.note = existing.note ? `${existing.note}; ${inc.note}` : inc.note;
             }
-
-            if ((existing.dept || 'hardlines') === 'clothing') {
+            if (existing.dept === 'clothing' && Array.isArray(inc.sizesBreakdown)) {
                 const sizeMap = new Map();
-                const addSizes = (arr) => {
-                    if (!Array.isArray(arr)) return;
-                    arr.forEach(s => {
-                        const sz = String(s.size || '').toUpperCase();
-                        if (!sz) return;
-                        sizeMap.set(sz, (sizeMap.get(sz) || 0) + (Number(s.qty) || 0));
-                    });
-                };
-                addSizes(existing.sizesBreakdown);
-                addSizes(incoming.sizesBreakdown);
-                if (sizeMap.size > 0) {
-                    existing.sizesBreakdown = Array.from(sizeMap.entries()).map(([size, qty]) => ({ size, qty }));
-                    const total = existing.sizesBreakdown.reduce((sum, s) => sum + s.qty, 0);
-                    existing.qtyLabel = existing.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
-                    existing.secondaryQty = `${total} garment${total === 1 ? '' : 's'} total`;
-                }
+                (existing.sizesBreakdown || []).forEach(s => sizeMap.set(String(s.size).toUpperCase(), Number(s.qty) || 0));
+                inc.sizesBreakdown.forEach(s => {
+                    const k = String(s.size).toUpperCase();
+                    sizeMap.set(k, (sizeMap.get(k) || 0) + (Number(s.qty) || 0));
+                });
+                existing.sizesBreakdown = Array.from(sizeMap.entries()).map(([size, qty]) => ({ size, qty }));
+                const total = existing.sizesBreakdown.reduce((sum, s) => sum + s.qty, 0);
+                existing.qtyLabel = existing.sizesBreakdown.map(s => `x${s.qty} ${s.size}`).join(', ');
+                existing.secondaryQty = `${total} garment${total === 1 ? '' : 's'} total`;
             } else {
-                const q1 = extractUnitQtyFromCard(existing);
-                const q2 = extractUnitQtyFromCard(incoming);
-                const total = q1 + q2;
-                if (total > 0 && !/\bbox/i.test(existing.qtyLabel) && !/\bbox/i.test(incoming.qtyLabel)) {
-                    existing.qtyLabel = `x${total}`;
-                } else if (total > 0) {
-                    existing.qtyLabel = `x${total}`;
-                    existing.secondaryQty = '';
+                const prevUnits = extractUnitQtyFromCard(existing);
+                const incUnits = extractUnitQtyFromCard(inc);
+                if (prevUnits > 0 && incUnits > 0 && /^x\d+$/i.test(String(existing.qtyLabel || '').trim()) && /^x\d+$/i.test(String(inc.qtyLabel || '').trim())) {
+                    existing.qtyLabel = `x${prevUnits + incUnits}`;
+                } else if (inc.qtyLabel && inc.qtyLabel !== existing.qtyLabel) {
+                    existing.qtyLabel = `${existing.qtyLabel} + ${inc.qtyLabel}`;
                 }
             }
         }
 
-        function consolidateBoardItems(items) {
-            const list = Array.isArray(items) ? items : [];
-            const output = [];
-            const houseGroupMap = new Map();
+        function consolidateBoardItems(list) {
+            if (!Array.isArray(list)) return [];
+            const result = [];
+            const byKey = new Map();
 
             list.forEach(item => {
                 if (!item) return;
-                const { house, baseName } = extractHouseAndBaseProduct(item.name);
-                if (!house) {
-                    output.push(item);
-                    return;
-                }
                 const dept = item.dept || 'hardlines';
                 const floor = resolveItemFloor(item);
-                const groupKey = `${dept}::${floor}::${baseName.toLowerCase()}`;
-                if (!houseGroupMap.has(groupKey)) {
-                    houseGroupMap.set(groupKey, []);
-                }
-                houseGroupMap.get(groupKey).push({ house, baseName, item });
-            });
+                const { house, baseName } = extractHouseAndBaseProduct(item.name);
+                const key = house
+                    ? `${dept}::${floor}::base::${baseName.toLowerCase()}`
+                    : `${dept}::${floor}::item::${String(item.name || '').trim().toLowerCase()}`;
 
-            houseGroupMap.forEach(entries => {
-                if (entries.length === 1) {
-                    output.push(entries[0].item);
-                    return;
-                }
-                const byHouse = new Map();
-                let anyUrgent = false;
-                let anyInProgress = false;
-                const notes = [];
-                const zones = [];
-                const baseName = entries[0].baseName;
-                const dept = entries[0].item.dept || 'hardlines';
-                const floor = resolveItemFloor(entries[0].item);
-
-                entries.forEach(({ house, item }) => {
-                    if (item.urgent) anyUrgent = true;
-                    if (item.inProgress) anyInProgress = true;
-                    if (item.note && !notes.includes(item.note)) notes.push(item.note);
-                    if (item.zoneLabel && !zones.includes(item.zoneLabel)) zones.push(item.zoneLabel);
-                    if (!byHouse.has(house)) {
-                        byHouse.set(house, { house, fullName: item.name, qtyLabel: item.qtyLabel, sizesBreakdown: item.sizesBreakdown ? [...item.sizesBreakdown] : undefined, totalUnits: extractUnitQtyFromCard(item) });
-                    } else {
-                        const prev = byHouse.get(house);
-                        const temp = { dept, qtyLabel: prev.qtyLabel, sizesBreakdown: prev.sizesBreakdown };
-                        mergeDuplicateIncomingItem(temp, item);
-                        prev.qtyLabel = temp.qtyLabel;
-                        prev.sizesBreakdown = temp.sizesBreakdown;
-                        prev.totalUnits += extractUnitQtyFromCard(item);
+                if (!byKey.has(key)) {
+                    const copy = { ...item };
+                    if (house && !Array.isArray(copy.houseBreakdown)) {
+                        copy.baseProductName = baseName;
+                        copy.houseBreakdown = [{
+                            house,
+                            fullName: item.name,
+                            qtyLabel: item.qtyLabel,
+                            sizesBreakdown: item.sizesBreakdown
+                        }];
                     }
-                });
-
-                const houseBreakdown = Array.from(byHouse.values());
-                if (houseBreakdown.length === 1) {
-                    const only = houseBreakdown[0];
-                    output.push({
-                        ...entries[0].item,
-                        name: only.fullName,
-                        qtyLabel: only.qtyLabel,
-                        sizesBreakdown: only.sizesBreakdown,
-                        urgent: anyUrgent,
-                        inProgress: anyInProgress,
-                        note: notes.join('; '),
-                        zoneLabel: zones.join(' + ')
-                    });
+                    byKey.set(key, copy);
+                    result.push(copy);
                 } else {
-                    const totalUnits = houseBreakdown.reduce((s, hb) => s + (hb.totalUnits || 0), 0);
-                    output.push({
-                        uid: entries[0].item.uid || `grp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                        dept,
-                        floor,
-                        baseProductName: baseName,
-                        name: `${baseName} (${houseBreakdown.length} Houses)`,
-                        zoneLabel: zones.join(' + '),
-                        urgent: anyUrgent,
-                        inProgress: anyInProgress,
-                        note: notes.join('; '),
-                        houseBreakdown,
-                        qtyLabel: houseBreakdown.map(hb => `${hb.house}: ${hb.qtyLabel}`).join(' · '),
-                        secondaryQty: totalUnits > 0 ? `${totalUnits} ${dept === 'clothing' ? 'garments' : 'items'} total` : ''
-                    });
+                    const target = byKey.get(key);
+                    if (item.urgent) target.urgent = true;
+                    if (item.inProgress) {
+                        target.inProgress = true;
+                        if (item.pinnedSlot) target.pinnedSlot = item.pinnedSlot;
+                    }
+                    if (house && Array.isArray(target.houseBreakdown)) {
+                        const existingHouse = target.houseBreakdown.find(h => h.house.toLowerCase() === house.toLowerCase());
+                        if (existingHouse) {
+                            mergeDuplicateIncomingItem(existingHouse, item);
+                        } else {
+                            target.houseBreakdown.push({
+                                house,
+                                fullName: item.name,
+                                qtyLabel: item.qtyLabel,
+                                sizesBreakdown: item.sizesBreakdown
+                            });
+                        }
+                        if (target.houseBreakdown.length > 1) {
+                            target.name = `${target.baseProductName || baseName} (${target.houseBreakdown.length} Houses)`;
+                            const totalUnits = target.houseBreakdown.reduce((sum, hb) => sum + extractUnitQtyFromCard(hb), 0);
+                            target.qtyLabel = target.houseBreakdown.map(hb => `${hb.house}: ${hb.qtyLabel}`).join(' · ');
+                            target.secondaryQty = totalUnits > 0 ? `${totalUnits} ${dept === 'clothing' ? 'garments' : 'items'} total` : '';
+                        }
+                    } else {
+                        mergeDuplicateIncomingItem(target, item);
+                    }
                 }
             });
 
-            return output;
+            return result;
         }
 
-        function sortActiveItemsByPriority(list) {
-            return (list || []).slice().sort((a, b) => {
-                // 1. Keep items already marked PICKING locked in place at the top
-                const aPick = a && a.inProgress ? 1 : 0;
-                const bPick = b && b.inProgress ? 1 : 0;
-                if (aPick !== bPick) return bPick - aPick;
-                // 2. Always put URGENT items above non-urgent items
-                const aUrg = a && a.urgent ? 1 : 0;
-                const bUrg = b && b.urgent ? 1 : 0;
-                if (aUrg !== bUrg) return bUrg - aUrg;
-                // 3. Preserve original arrival order (stable sort)
-                return 0;
-            });
+        function getRecentRequestKey(item) {
+            const dept = item && (item.dept || item.department) === 'clothing' ? 'clothing' : 'hardlines';
+            return `${dept}::${String((item && item.name) || '').trim().toLowerCase()}`;
         }
 
-        async function broadcastOosRegistry() {
-            saveOosRegistry();
-            updateOosBadgeAndDrawer();
-            const topic = getTopicFromRoom(roomCode, 'all');
-            const payload = JSON.stringify({
-                type: 'oos_sync',
-                roomCode,
-                oosRegistry
+        function saveRecentRequests() {
+            try {
+                localStorage.setItem(RECENT_REQUESTS_STORAGE_KEY, JSON.stringify(recentRequests));
+            } catch (e) {}
+        }
+
+        function pruneExpiredRecentRequests() {
+            const now = Date.now();
+            let changed = false;
+            Object.keys(recentRequests || {}).forEach(k => {
+                if (!recentRequests[k] || (now - recentRequests[k]) > RECENT_REQUEST_TTL_MS) {
+                    delete recentRequests[k];
+                    changed = true;
+                }
             });
+            if (changed) saveRecentRequests();
+        }
+
+        function broadcastRecentRequests() {
+            pruneExpiredRecentRequests();
+            saveRecentRequests();
             try {
                 if (mqttClient && mqttClient.connected) {
-                    mqttClient.publish(topic, payload, { qos: 1, retain: true });
+                    mqttClient.publish(getTopicFromRoom(roomCode, 'all'), JSON.stringify({
+                        type: 'recent_requests_sync',
+                        roomCode,
+                        recentRequests
+                    }), { qos: 0, retain: false });
                 }
             } catch (e) {}
+        }
+
+        function broadcastBoardAction(action, data = {}) {
+            if (!multiDeviceSyncEnabled) return;
+            try {
+                if (mqttClient && mqttClient.connected) {
+                    mqttClient.publish(getTopicFromRoom(roomCode, 'all'), JSON.stringify({
+                        type: 'board_action_sync',
+                        sourceClientId: boardClientId,
+                        roomCode,
+                        floor: boardFloor,
+                        action,
+                        ...data
+                    }), { qos: 1, retain: false });
+                }
+            } catch (e) {}
+        }
+
+        function applyRemoteBoardAction(msg) {
+            if (!multiDeviceSyncEnabled || !msg || msg.sourceClientId === boardClientId) return;
+            if (msg.roomCode && String(msg.roomCode).trim().toUpperCase() !== roomCode) return;
+            if (msg.action === 'picking') {
+                const target = activeItems.find(it => (msg.uid && it.uid === msg.uid) || (msg.name && it.name === msg.name));
+                if (target) {
+                    target.inProgress = true;
+                    if (msg.pinnedSlot) target.pinnedSlot = msg.pinnedSlot;
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
+                }
+            } else if (msg.action === 'unpick') {
+                const target = activeItems.find(it => (msg.uid && it.uid === msg.uid) || (msg.name && it.name === msg.name));
+                if (target) {
+                    target.inProgress = false;
+                    target.pinnedSlot = null;
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
+                }
+            } else if (msg.action === 'clear') {
+                const idx = activeItems.findIndex(it => (msg.uid && it.uid === msg.uid) || (msg.name && it.name === msg.name));
+                if (idx !== -1) {
+                    const [removed] = activeItems.splice(idx, 1);
+                    if (removed && removed.uid) dismissedUids.add(removed.uid);
+                    clearedHistory.unshift({
+                        ...removed,
+                        inProgress: false,
+                        pinnedSlot: null,
+                        clearedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
+                }
+            } else if (msg.action === 'undo' && msg.item) {
+                if (msg.item.uid) dismissedUids.delete(msg.item.uid);
+                if (!activeItems.some(it => msg.item.uid && it.uid === msg.item.uid)) {
+                    activeItems.unshift({ ...msg.item, inProgress: false });
+                    activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
+                }
+            }
         }
 
         function startRealtimeStream() {
@@ -826,7 +845,7 @@
                     clientId: `hp-board-${boardFloor.toLowerCase().replace(/\s+/g, '')}-${Math.random().toString(16).slice(2, 10)}`,
                     clean: true,
                     reconnectPeriod: 3000,
-                    connectTimeout: 8000
+                    connectTimeout: 12000
                 });
                 mqttClient.on('connect', () => {
                     if (statusText) statusText.textContent = 'LIVE · INSTANT';
@@ -837,6 +856,9 @@
                 });
                 mqttClient.on('error', () => {
                     if (statusText) statusText.textContent = 'LIVE · RETRYING';
+                });
+                mqttClient.on('offline', () => {
+                    if (statusText) statusText.textContent = 'OFFLINE · RETRYING';
                 });
                 mqttClient.on('message', (msgTopic, message) => {
                     try {
@@ -852,6 +874,10 @@
                             pruneExpiredRecentRequests();
                             saveRecentRequests();
                             renderBoard();
+                            return;
+                        }
+                        if (parsed && parsed.type === 'board_action_sync') {
+                            applyRemoteBoardAction(parsed);
                             return;
                         }
                         ingestWavePayload(parsed, Math.floor(Date.now() / 1000));
@@ -1210,6 +1236,7 @@
             activeItems = applyPinnedSlotsAndPriority(activeItems);
             saveBoardState();
             renderBoard();
+            broadcastBoardAction('clear', { uid: item.uid, name: item.name });
             showToast(`Cleared #${idx + 1}: ${item.name}`);
         }
 
@@ -1223,6 +1250,7 @@
             activeItems.unshift({ ...restored, inProgress: false });
             saveBoardState();
             renderBoard();
+            broadcastBoardAction('undo', { item: restored });
             showToast(`Restored: ${restored.name}`);
         }
 
@@ -1291,6 +1319,7 @@
                 activeItems = applyPinnedSlotsAndPriority(activeItems);
                 saveBoardState();
                 renderBoard();
+                broadcastBoardAction('unpick', { uid: item.uid, name: item.name });
                 showToast(`Unpicked #${slotNum}: ${item.name}`);
                 return;
             }
@@ -1300,6 +1329,7 @@
                 item.pinnedSlot = slotNum;
                 saveBoardState();
                 renderBoard();
+                broadcastBoardAction('picking', { uid: item.uid, name: item.name, pinnedSlot: slotNum });
                 showToast(`Picking #${slotNum}: ${item.name}`);
             } else {
                 const cardEl = document.querySelector(`[data-slot-card="${slotNum}"]`);
@@ -1803,6 +1833,19 @@
                 boardMenuDrop?.classList.toggle('hidden');
             });
             document.addEventListener('click', () => boardMenuDrop?.classList.add('hidden'));
+
+            document.getElementById('toggle-multidevice-sync-btn')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                multiDeviceSyncEnabled = !multiDeviceSyncEnabled;
+                const badge = document.getElementById('multidevice-sync-badge');
+                if (badge) {
+                    badge.textContent = multiDeviceSyncEnabled ? 'BETA ON' : 'OFF';
+                    badge.className = multiDeviceSyncEnabled
+                        ? 'px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[9px] font-black uppercase'
+                        : 'px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 text-[9px] font-black uppercase';
+                }
+                showToast(multiDeviceSyncEnabled ? 'Multi-Device Sync (Beta) ON' : 'Multi-Device Sync OFF', !multiDeviceSyncEnabled);
+            });
 
             document.getElementById('copy-teams-handover-btn')?.addEventListener('click', () => {
                 boardMenuDrop?.classList.add('hidden');
