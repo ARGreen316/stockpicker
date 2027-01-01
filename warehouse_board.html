@@ -25,6 +25,16 @@
             50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); }
         }
         .picking-pulse { animation: pulse-border 2s infinite; }
+        @keyframes pulse-border-rg {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.45); }
+            50% { box-shadow: 0 0 0 7px rgba(168, 85, 247, 0); }
+        }
+        @keyframes pulse-border-ff {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.45); }
+            50% { box-shadow: 0 0 0 7px rgba(45, 212, 191, 0); }
+        }
+        .picking-pulse-rg { animation: pulse-border-rg 2s infinite; }
+        .picking-pulse-ff { animation: pulse-border-ff 2s infinite; }
     </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col p-3 sm:p-4 selection:bg-amber-500/30">
@@ -138,7 +148,7 @@
         </div>
 
         <!-- 3x3 Live Pick Grid -->
-        <div id="pick-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 flex-1"></div>
+        <div id="pick-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-3 flex-1"></div>
 
         <!-- Empty State with QR Code -->
         <div id="empty-state" class="flex-1 flex items-center justify-center rounded-3xl border-2 border-dashed border-slate-800 bg-slate-900/30 p-6 sm:p-10">
@@ -166,7 +176,7 @@
 
     <!-- Footer -->
     <footer class="shrink-0 pt-3 text-center text-[11px] font-semibold text-slate-600">
-        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.6</span>
+        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.8</span>
     </footer>
 
     <!-- OOS Drawer -->
@@ -853,63 +863,76 @@
             grid.classList.remove('hidden');
             boardMeta.classList.remove('hidden');
             document.getElementById('active-on-screen-count').textContent = onScreen.length;
-
-            const qBadge = document.getElementById('queued-badge');
-            if (queued.length > 0) {
-                qBadge.textContent = `+${queued.length} queued behind`;
-                qBadge.classList.remove('hidden');
-                ticker.textContent = `Queued next: ${queued.slice(0, 6).map(i => `${i.qtyLabel} ${i.name}`).join(' · ')}`;
-                ticker.classList.remove('hidden');
-            } else {
-                qBadge.classList.add('hidden');
-                ticker.classList.add('hidden');
-            }
-
-            grid.innerHTML = onScreen.map((item, idx) => {
+            const cardsHtml = onScreen.map((item, idx) => {
                 const slot = idx + 1;
                 const floor = resolveItemFloor(item);
+                const isRg = floor === 'RG';
                 const isPicking = !!item.picking;
                 const hasHouses = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0;
                 const singleHouse = hasHouses && item.houseBreakdown.length === 1 ? item.houseBreakdown[0].house : null;
                 const qtyDisplayHtml = hasHouses && item.houseBreakdown.length > 1
                     ? `<div class="flex flex-col items-end gap-1.5">${item.houseBreakdown.map(h => `
-                        <span class="px-3 py-1 rounded-xl border text-xs sm:text-sm font-black uppercase tracking-wide flex items-center gap-2 ${getHouseBadgeClass(h.house)}">
+                        <span class="px-3.5 py-1.5 rounded-xl border text-sm sm:text-base font-black uppercase tracking-wide flex items-center gap-2.5 ${getHouseBadgeClass(h.house)}">
                             <span>${escapeHtml(h.house)}</span>
-                            <span class="text-white tabular-nums">${escapeHtml(h.qtyLabel)}</span>
+                            <span class="text-white tabular-nums text-base sm:text-lg">${escapeHtml(h.qtyLabel)}</span>
                         </span>`).join('')}</div>`
-                    : `<span class="px-3.5 py-1.5 rounded-xl border text-base sm:text-lg font-black tabular-nums ${
-                        singleHouse ? getHouseBadgeClass(singleHouse) : (item.dept === 'clothing' ? 'bg-purple-500/20 text-purple-200 border-purple-400/40' : 'bg-sky-500/20 text-sky-200 border-sky-400/40')
+                    : `<span class="px-4 py-2 rounded-xl border-2 text-lg sm:text-2xl font-black tabular-nums ${
+                        singleHouse ? getHouseBadgeClass(singleHouse) : (item.dept === 'clothing' ? 'bg-purple-500/20 text-purple-200 border-purple-400/50' : 'bg-sky-500/20 text-sky-200 border-sky-400/50')
                     }">${escapeHtml(item.qtyLabel || 'x1')}</span>`;
 
+                const cardStateClass = isPicking
+                    ? (isRg
+                        ? 'bg-purple-950/45 border-purple-400 picking-pulse-rg'
+                        : 'bg-teal-950/45 border-teal-400 picking-pulse-ff')
+                    : (item.urgent
+                        ? 'bg-rose-950/25 border-rose-500/80 hover:border-rose-400'
+                        : 'bg-slate-900 border-slate-800 hover:border-sky-500/60');
+
+                const slotBadgeClass = isPicking
+                    ? (isRg ? 'bg-purple-400 text-slate-950' : 'bg-teal-400 text-slate-950')
+                    : 'bg-amber-500 text-slate-950';
+
+                const floorTagClass = isRg
+                    ? 'bg-purple-600 text-white border border-purple-300/70 shadow-sm'
+                    : 'bg-teal-600 text-white border border-teal-300/70 shadow-sm';
+
+                const pickingTextClass = isPicking
+                    ? (isRg ? 'text-purple-300 font-black' : 'text-teal-300 font-black')
+                    : 'text-slate-400';
+
                 return `
-                    <button type="button" data-slot="${idx}" class="pick-card text-left p-5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3 min-h-[168px] ${
-                        isPicking
-                            ? 'bg-amber-950/35 border-amber-400 picking-pulse'
-                            : (item.urgent ? 'bg-rose-950/25 border-rose-500/80 hover:border-rose-400' : 'bg-slate-900 border-slate-800 hover:border-sky-500/60')
-                    }">
+                    <button type="button" data-slot="${idx}" class="pick-card text-left p-5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3.5 h-full min-h-[185px] ${cardStateClass}">
                         <div class="flex items-start justify-between gap-2 w-full">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black ${
-                                    isPicking ? 'bg-amber-400 text-slate-950' : 'bg-amber-500 text-slate-950'
-                                }">${slot}</span>
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-black uppercase ${
-                                    floor === 'RG' ? 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/50' : 'bg-teal-500/25 text-teal-200 border border-teal-400/50'
-                                }">${escapeHtml(floor)}</span>
-                                ${item.urgent ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">URGENT</span>` : ''}
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-black shrink-0 ${slotBadgeClass}">${slot}</span>
+                                <span class="px-3 py-1 rounded-lg text-sm font-black uppercase tracking-wider shrink-0 ${floorTagClass}">${escapeHtml(floor)}</span>
+                                ${item.urgent ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black uppercase tracking-wider">URGENT</span>` : ''}
                             </div>
                             ${qtyDisplayHtml}
                         </div>
-                        <div class="space-y-1 w-full">
-                            <div class="text-xl sm:text-2xl font-black text-white leading-tight">${escapeHtml(item.name)}</div>
-                            ${item.secondaryQty ? `<div class="text-xs sm:text-sm font-semibold text-slate-400">${escapeHtml(item.secondaryQty)}</div>` : ''}
+                        <div class="space-y-1.5 w-full">
+                            <div class="text-2xl sm:text-3xl font-black text-white leading-tight">${escapeHtml(item.name)}</div>
+                            ${item.secondaryQty ? `<div class="text-sm sm:text-base font-bold text-slate-300">${escapeHtml(item.secondaryQty)}</div>` : ''}
                         </div>
-                        <div class="flex items-center justify-between text-xs font-bold w-full pt-1.5 border-t border-slate-800/70">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-bold w-full pt-2 border-t border-slate-800/70">
                             <span class="text-amber-300">${escapeHtml(item.zoneLabel || 'Store')}</span>
-                            <span class="${isPicking ? 'text-amber-300 font-black' : 'text-slate-400'}">${isPicking ? 'PICKING — Press again to Clear' : `Press ${slot} → Picking`}</span>
+                            <span class="${pickingTextClass}">${isPicking ? 'PICKING — Press again to Clear' : `Press ${slot} → Picking`}</span>
                         </div>
                     </button>
                 `;
             }).join('');
+
+            // Fill remaining slots (up to 9) with subtle placeholders so the 3x3 grid never resizes
+            let placeholdersHtml = '';
+            for (let i = onScreen.length; i < 9; i++) {
+                placeholdersHtml += `
+                    <div class="hidden lg:flex items-center justify-center rounded-2xl border-2 border-dashed border-slate-800/60 bg-slate-900/15 h-full min-h-[185px] select-none">
+                        <span class="text-2xl font-black text-slate-800">${i + 1}</span>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = cardsHtml + placeholdersHtml;
 
             grid.querySelectorAll('.pick-card').forEach(btn => {
                 btn.addEventListener('click', () => handleSlotAction(parseInt(btn.dataset.slot, 10)));
