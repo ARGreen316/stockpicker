@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#020617">
-    <title>Warehouse Live Numpad Screen (FIFO Arrival Grid)</title>
+    <title>AccioStock — Warehouse Pick Monitor</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -50,7 +50,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base font-black tracking-tight text-white leading-tight truncate">Warehouse Pick Monitor</h1>
+                    <h1 class="text-sm sm:text-base font-black tracking-tight text-white leading-tight truncate">AccioStock · Warehouse Monitor</h1>
                     <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
                         <span class="inline-flex items-center gap-1 text-emerald-400 font-bold">
                             <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -176,7 +176,7 @@
 
     <!-- Footer -->
     <footer class="shrink-0 pt-3 text-center text-[11px] font-semibold text-slate-600">
-        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.2.9</span>
+        &copy; Andy Green 2026 · <span id="app-version-badge" class="text-slate-500 font-bold tabular-nums">v1.3.0</span>
     </footer>
 
     <!-- OOS Drawer -->
@@ -257,104 +257,98 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function getTopicFromRoom(code, scope = 'all') {
+        function formatElapsed(arrivedAt) {
+            const ms = Math.max(0, Date.now() - (Number(arrivedAt) || Date.now()));
+            const totalSec = Math.floor(ms / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            const label = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            let cls = 'bg-slate-950/80 text-slate-300 border-slate-700/80';
+            if (mins >= 10) {
+                cls = 'bg-rose-950/90 text-rose-200 border-rose-500/80';
+            } else if (mins >= 5) {
+                cls = 'bg-amber-950/90 text-amber-200 border-amber-500/80';
+            }
+            return { label, cls };
+        }
+
+        function updateCardTimers() {
+            document.querySelectorAll('.card-timer-badge').forEach(el => {
+                const arrivedAt = Number(el.dataset.arrivedAt) || Date.now();
+                const { label, cls } = formatElapsed(arrivedAt);
+                el.textContent = `⏱ ${label}`;
+                el.className = `card-timer-badge px-2.5 py-0.5 rounded-lg border text-xs font-black tabular-nums ${cls}`;
+            });
+        }
+
+        function getTopicFromRoom(code, deptFilter = 'all') {
             const clean = String(code || 'HP-STUDIO-01').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
             const base = `hp-stock-picker-${clean || 'hp-studio-01'}`;
-            if (scope === 'hardlines') return `${base}-hardlines`;
-            if (scope === 'clothing') return `${base}-clothing`;
+            if (deptFilter === 'hardlines') return `${base}-hardlines`;
+            if (deptFilter === 'clothing') return `${base}-clothing`;
             return base;
         }
 
-        function playChime() {
-            if (!soundEnabled) return;
+        function saveBoardState() {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.08, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.26);
+                localStorage.setItem(BOARD_STATE_KEY, JSON.stringify({
+                    roomCode,
+                    boardFloor,
+                    activeItems,
+                    clearedHistory: clearedHistory.slice(0, 50),
+                    dismissedUids: Array.from(dismissedUids).slice(-300),
+                    sessionClearedCount
+                }));
             } catch (e) {}
-        }
-
-        function resolveItemFloor(item) {
-            if (item && (item.floor === 'RG' || item.floor === 'First Floor')) return item.floor;
-            const z = String((item && item.zoneLabel) || '').toLowerCase();
-            if (/ollivander|knight|honeyduke|queue|gringott|diagon|consumable/.test(z)) return 'RG';
-            return 'First Floor';
-        }
-
-        function getHouseTheme(name) {
-            const lower = String(name || '').toLowerCase();
-            if (lower.includes('gryffindor')) {
-                return {
-                    label: 'GRYFFINDOR',
-                    pill: 'bg-red-900/90 text-red-100 border border-red-500/80',
-                    qty: 'bg-red-600/25 text-red-200 border-2 border-red-500/70',
-                    border: 'border-red-500/60 hover:border-red-400'
-                };
-            }
-            if (lower.includes('slytherin')) {
-                return {
-                    label: 'SLYTHERIN',
-                    pill: 'bg-emerald-900/90 text-emerald-100 border border-emerald-500/80',
-                    qty: 'bg-emerald-600/25 text-emerald-200 border-2 border-emerald-500/70',
-                    border: 'border-emerald-500/60 hover:border-emerald-400'
-                };
-            }
-            if (lower.includes('ravenclaw')) {
-                return {
-                    label: 'RAVENCLAW',
-                    pill: 'bg-sky-900/90 text-sky-100 border border-sky-500/80',
-                    qty: 'bg-sky-600/25 text-sky-200 border-2 border-sky-500/70',
-                    border: 'border-sky-500/60 hover:border-sky-400'
-                };
-            }
-            if (lower.includes('hufflepuff')) {
-                return {
-                    label: 'HUFFLEPUFF',
-                    pill: 'bg-amber-900/90 text-amber-100 border border-amber-500/80',
-                    qty: 'bg-amber-500/25 text-amber-200 border-2 border-amber-400/70',
-                    border: 'border-amber-500/60 hover:border-amber-400'
-                };
-            }
-            return null;
         }
 
         function loadBoardState() {
             try {
-                const params = new URLSearchParams(window.location.search);
-                const urlRoom = params.get('room');
+                const rawMulti = localStorage.getItem(MULTI_SYNC_PREF_KEY);
+                if (rawMulti === 'false') multiDeviceSyncEnabled = false;
+            } catch (e) {}
+
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlRoom = urlParams.get('room');
                 const raw = localStorage.getItem(BOARD_STATE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && parsed.roomCode) roomCode = String(parsed.roomCode).toUpperCase();
+                    if (parsed && parsed.roomCode) roomCode = String(parsed.roomCode).trim().toUpperCase();
                     if (parsed && parsed.boardFloor) boardFloor = parsed.boardFloor;
                     if (parsed && Array.isArray(parsed.activeItems)) activeItems = parsed.activeItems;
                     if (parsed && Array.isArray(parsed.clearedHistory)) clearedHistory = parsed.clearedHistory;
+                    if (parsed && Array.isArray(parsed.dismissedUids)) dismissedUids = new Set(parsed.dismissedUids);
                     if (parsed && typeof parsed.sessionClearedCount === 'number') sessionClearedCount = parsed.sessionClearedCount;
                 }
-                if (urlRoom && urlRoom.trim()) roomCode = urlRoom.trim().toUpperCase();
+                if (urlRoom && urlRoom.trim()) {
+                    roomCode = urlRoom.trim().toUpperCase();
+                }
             } catch (e) {}
+
             try {
                 const rawOos = localStorage.getItem(OOS_STORAGE_KEY);
-                if (rawOos) oosRegistry = JSON.parse(rawOos) || {};
+                if (rawOos) {
+                    const parsedOos = JSON.parse(rawOos);
+                    if (parsedOos && typeof parsedOos === 'object') oosRegistry = parsedOos;
+                }
             } catch (e) {}
+
             try {
-                const rawRec = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
-                if (rawRec) recentRequests = JSON.parse(rawRec) || {};
+                const rawRecent = localStorage.getItem(RECENT_REQUESTS_STORAGE_KEY);
+                if (rawRecent) {
+                    const parsedRecent = JSON.parse(rawRecent);
+                    if (parsedRecent && typeof parsedRecent === 'object') recentRequests = parsedRecent;
+                }
             } catch (e) {}
-            try {
-                const rawSync = localStorage.getItem(MULTI_SYNC_PREF_KEY);
-                if (rawSync === 'false') multiDeviceSyncEnabled = false;
-            } catch (e) {}
+
             pruneExpiredRecentRequests();
+
+            document.querySelectorAll('.floor-btn').forEach(b => {
+                b.className = b.dataset.floor === boardFloor
+                    ? 'floor-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950'
+                    : 'floor-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+            });
         }
 
         function saveOosRegistry() {
@@ -377,18 +371,6 @@
             if (changed) saveRecentRequests();
         }
 
-        function saveBoardState() {
-            try {
-                localStorage.setItem(BOARD_STATE_KEY, JSON.stringify({
-                    roomCode,
-                    boardFloor,
-                    activeItems,
-                    clearedHistory: clearedHistory.slice(0, 50),
-                    sessionClearedCount
-                }));
-            } catch (e) {}
-        }
-
         function broadcastOosRegistry() {
             try {
                 if (mqttClient && mqttClient.connected) {
@@ -400,6 +382,321 @@
                     }), { qos: 1, retain: false });
                 }
             } catch (e) {}
+        }
+
+        function resolveItemFloor(item) {
+            const f = String((item && item.floor) || '').toLowerCase();
+            if (f.includes('first')) return 'First Floor';
+            return 'RG';
+        }
+
+        function getHouseBadgeClass(house) {
+            const h = String(house || '').toLowerCase();
+            if (h.includes('gryffindor')) return 'bg-red-950/90 text-red-200 border-red-500/80';
+            if (h.includes('slytherin')) return 'bg-emerald-950/90 text-emerald-200 border-emerald-500/80';
+            if (h.includes('ravenclaw')) return 'bg-sky-950/90 text-sky-200 border-sky-500/80';
+            if (h.includes('hufflepuff')) return 'bg-amber-950/90 text-amber-200 border-amber-500/80';
+            return 'bg-slate-800 text-slate-200 border-slate-600';
+        }
+
+        function extractHouseAndBaseProduct(name) {
+            const raw = String(name || '').trim();
+            const match = raw.match(/\b(Gryffindor|Slytherin|Ravenclaw|Hufflepuff)\b/i);
+            if (!match) return { house: null, baseName: raw };
+            const house = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+            const baseName = raw
+                .replace(/\(\d+\s+Houses?\)/i, '')
+                .replace(new RegExp(`\\b${match[1]}\\b\\s*[-:]?\\s*`, 'i'), '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return { house, baseName: baseName || raw };
+        }
+
+        function extractUnitQtyFromCard(qtyLabel) {
+            const str = String(qtyLabel || '');
+            const m = str.match(/x\s*(\d+)/i);
+            if (m) return parseInt(m[1], 10) || 0;
+            const b = str.match(/(\d+)\s*Box/i);
+            if (b) return parseInt(b[1], 10) || 0;
+            return 0;
+        }
+
+        function mergeHouseBreakdowns(existingList, incomingList) {
+            const map = new Map();
+            [...(existingList || []), ...(incomingList || [])].forEach(entry => {
+                if (!entry || !entry.house) return;
+                const key = entry.house.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, { house: entry.house, qtyLabel: entry.qtyLabel || 'x1' });
+                } else {
+                    const prev = map.get(key);
+                    const pNum = extractUnitQtyFromCard(prev.qtyLabel);
+                    const iNum = extractUnitQtyFromCard(entry.qtyLabel);
+                    const isBox = /box/i.test(prev.qtyLabel) || /box/i.test(entry.qtyLabel);
+                    if (isBox) {
+                        prev.qtyLabel = entry.qtyLabel;
+                    } else if (pNum > 0 && iNum > 0) {
+                        prev.qtyLabel = `x${pNum + iNum}`;
+                    }
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function consolidateBoardItems(items) {
+            const result = [];
+            const byKey = new Map();
+
+            (items || []).forEach(raw => {
+                if (!raw) return;
+                const item = { ...raw };
+                const floor = resolveItemFloor(item);
+                const dept = item.dept || 'hardlines';
+                const hasBreakdown = Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0;
+                const extracted = hasBreakdown
+                    ? { house: null, baseName: String(item.name || '').replace(/\s*\(\d+\s+Houses?\)/i, '').trim() }
+                    : extractHouseAndBaseProduct(item.name);
+
+                if (dept === 'hardlines' && (hasBreakdown || extracted.house)) {
+                    const baseKey = `${dept}::${floor}::${extracted.baseName.toLowerCase()}`;
+                    const incomingBreakdown = hasBreakdown
+                        ? item.houseBreakdown
+                        : [{ house: extracted.house, qtyLabel: item.qtyLabel || 'x1' }];
+
+                    if (byKey.has(baseKey)) {
+                        const target = byKey.get(baseKey);
+                        target.houseBreakdown = mergeHouseBreakdowns(target.houseBreakdown, incomingBreakdown);
+                        if (item.urgent) target.urgent = true;
+                        if (item.picking) {
+                            target.picking = true;
+                            if (typeof item.pinnedSlot === 'number') target.pinnedSlot = item.pinnedSlot;
+                        }
+                        target.arrivedAt = Math.min(Number(target.arrivedAt) || Date.now(), Number(item.arrivedAt) || Date.now());
+                        if (target.houseBreakdown.length > 1) {
+                            target.name = `${extracted.baseName} (${target.houseBreakdown.length} Houses)`;
+                            const totalUnits = target.houseBreakdown.reduce((s, h) => s + extractUnitQtyFromCard(h.qtyLabel), 0);
+                            target.secondaryQty = totalUnits > 0 ? `${totalUnits} items total` : '';
+                        }
+                        return;
+                    }
+
+                    item.houseBreakdown = incomingBreakdown;
+                    item.arrivedAt = Number(item.arrivedAt) || Date.now();
+                    if (incomingBreakdown.length > 1) {
+                        item.name = `${extracted.baseName} (${incomingBreakdown.length} Houses)`;
+                    }
+                    byKey.set(baseKey, item);
+                    result.push(item);
+                    return;
+                }
+
+                item.arrivedAt = Number(item.arrivedAt) || Date.now();
+                result.push(item);
+            });
+
+            return result;
+        }
+
+        function applyPinnedSlotsAndPriority(items) {
+            const list = [...(items || [])];
+            const pinned = list.filter(it => it.picking && typeof it.pinnedSlot === 'number' && it.pinnedSlot >= 0 && it.pinnedSlot < 9);
+            const unpinned = list.filter(it => !(it.picking && typeof it.pinnedSlot === 'number' && it.pinnedSlot >= 0 && it.pinnedSlot < 9));
+
+            unpinned.sort((a, b) => {
+                if (!!b.urgent !== !!a.urgent) return b.urgent ? 1 : -1;
+                return (Number(a.arrivedAt) || 0) - (Number(b.arrivedAt) || 0);
+            });
+
+            const slotted = new Array(Math.max(9, list.length)).fill(null);
+            pinned.forEach(it => {
+                if (slotted[it.pinnedSlot] === null) {
+                    slotted[it.pinnedSlot] = it;
+                } else {
+                    unpinned.unshift(it);
+                }
+            });
+
+            let uIdx = 0;
+            for (let i = 0; i < slotted.length && uIdx < unpinned.length; i++) {
+                if (slotted[i] === null) {
+                    slotted[i] = unpinned[uIdx++];
+                }
+            }
+            return slotted.filter(Boolean);
+        }
+
+        function getFilteredItems() {
+            return activeItems.filter(it => {
+                if (!it) return false;
+                if (boardFloor !== 'all' && resolveItemFloor(it) !== boardFloor) return false;
+                return true;
+            });
+        }
+
+        function playChime() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {}
+        }
+
+        function updateOosDrawer() {
+            const entries = Object.values(oosRegistry || {});
+            const countEl = document.getElementById('oos-count');
+            const listEl = document.getElementById('oos-list');
+            if (countEl) countEl.textContent = entries.length;
+            if (!listEl) return;
+
+            if (entries.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">No items currently marked Out of Stock.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = entries.map(entry => `
+                <div class="p-3 rounded-2xl bg-rose-950/30 border border-rose-700/60 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">OOS</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(entry.name)}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-1">${escapeHtml(entry.zoneLabel || 'Store')}${entry.flaggedAt ? ` · ${escapeHtml(entry.flaggedAt)}` : ''}</div>
+                    </div>
+                    <button type="button" data-restock-key="${escapeHtml(entry.key)}" class="restock-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0">
+                        Restocked
+                    </button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.restock-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = btn.dataset.restockKey;
+                    delete oosRegistry[k];
+                    saveOosRegistry();
+                    updateOosDrawer();
+                    broadcastOosRegistry();
+                    showToast('Marked as Restocked!');
+                });
+            });
+        }
+
+        function handleSlotAction(slotIdx) {
+            const filtered = getFilteredItems();
+            const item = filtered[slotIdx];
+            if (!item) return;
+
+            if (pendingMode === 'unpick') {
+                item.picking = false;
+                delete item.pinnedSlot;
+                pendingMode = null;
+                activeItems = applyPinnedSlotsAndPriority(activeItems);
+                broadcastBoardAction('unpick', { uid: item.uid });
+                saveBoardState();
+                renderBoard();
+                showToast(`Unpicked ${item.name}`);
+                return;
+            }
+
+            if (pendingMode === 'oos') {
+                const key = `${item.dept || 'hardlines'}::${String(item.name || '').trim().toLowerCase()}`;
+                oosRegistry[key] = {
+                    key,
+                    name: item.name,
+                    dept: item.dept || 'hardlines',
+                    size: '',
+                    zoneLabel: item.zoneLabel || 'Store',
+                    flaggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                saveOosRegistry();
+                updateOosDrawer();
+                broadcastOosRegistry();
+                pendingMode = null;
+                dismissedUids.add(item.uid);
+                clearedHistory.unshift({ ...item, picking: false });
+                activeItems = activeItems.filter(it => it.uid !== item.uid);
+                sessionClearedCount++;
+                broadcastBoardAction('clear', { uid: item.uid });
+                saveBoardState();
+                renderBoard();
+                showToast(`Marked OOS: ${item.name}`, true);
+                return;
+            }
+
+            if (!item.picking) {
+                item.picking = true;
+                item.pinnedSlot = slotIdx;
+                activeItems = applyPinnedSlotsAndPriority(activeItems);
+                broadcastBoardAction('picking', { uid: item.uid, pinnedSlot: slotIdx });
+                saveBoardState();
+                renderBoard();
+                showToast(`Picking slot ${slotIdx + 1}: ${item.name}`);
+            } else {
+                dismissedUids.add(item.uid);
+                clearedHistory.unshift({ ...item, picking: false });
+                clearedHistory = clearedHistory.slice(0, 50);
+                activeItems = activeItems.filter(it => it.uid !== item.uid);
+                sessionClearedCount++;
+                activeItems = applyPinnedSlotsAndPriority(activeItems);
+                broadcastBoardAction('clear', { uid: item.uid });
+                saveBoardState();
+                renderBoard();
+                showToast(`Cleared: ${item.name}`);
+            }
+        }
+
+        function undoLastClear() {
+            if (clearedHistory.length === 0) {
+                showToast('Nothing to undo', true);
+                return;
+            }
+            const restored = clearedHistory.shift();
+            if (restored && restored.uid) {
+                dismissedUids.delete(restored.uid);
+                restored.picking = false;
+                delete restored.pinnedSlot;
+                activeItems.unshift(restored);
+                activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems(activeItems));
+                sessionClearedCount = Math.max(0, sessionClearedCount - 1);
+                broadcastBoardAction('undo', { item: restored });
+                saveBoardState();
+                renderBoard();
+                showToast(`Restored: ${restored.name}`);
+            }
+        }
+
+        function ingestWavePayload(parsed) {
+            if (!parsed || parsed.type !== 'picklist_wave' || !Array.isArray(parsed.items)) return;
+            if (parsed.roomCode && String(parsed.roomCode).trim().toUpperCase() !== roomCode) return;
+
+            const lastWaveEl = document.getElementById('last-wave-text');
+            if (lastWaveEl && parsed.sentAt) lastWaveEl.textContent = `Last wave: ${parsed.sentAt}`;
+
+            if (parsed.replaceExisting) {
+                activeItems = [];
+            }
+
+            const now = Date.now();
+            const incoming = parsed.items
+                .filter(it => it && (!it.uid || !dismissedUids.has(it.uid)))
+                .map(it => ({ ...it, arrivedAt: Number(it.arrivedAt) || now }));
+
+            if (incoming.length === 0) return;
+
+            activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems([...activeItems, ...incoming]));
+            saveBoardState();
+            renderBoard();
+            playChime();
+            showToast(`Received ${incoming.length} new item${incoming.length === 1 ? '' : 's'}!`);
         }
 
         function broadcastBoardAction(action, data = {}) {
@@ -451,111 +748,6 @@
             } catch (e) {}
         }
 
-        function extractHouseAndBaseProduct(name) {
-            const raw = String(name || '').trim();
-            const match = raw.match(/\b(Gryffindor|Slytherin|Ravenclaw|Hufflepuff)\b/i);
-            if (!match) return { house: null, baseName: raw };
-            const house = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
-            const baseName = raw.replace(/\b(Gryffindor|Slytherin|Ravenclaw|Hufflepuff)\b\s*[-:]?\s*/gi, '').replace(/\s+/g, ' ').trim();
-            return { house, baseName: baseName || raw };
-        }
-
-        function getHouseBadgeClass(house) {
-            const h = String(house || '').toLowerCase();
-            if (h === 'gryffindor') return 'bg-red-950/90 text-red-200 border-red-500/70';
-            if (h === 'slytherin') return 'bg-emerald-950/90 text-emerald-200 border-emerald-500/70';
-            if (h === 'ravenclaw') return 'bg-sky-950/90 text-sky-200 border-sky-500/70';
-            if (h === 'hufflepuff') return 'bg-amber-950/90 text-amber-200 border-amber-500/70';
-            return 'bg-sky-500/20 text-sky-200 border-sky-400/40';
-        }
-
-        function consolidateBoardItems(items) {
-            const result = [];
-            const groupMap = new Map();
-
-            (items || []).forEach(raw => {
-                if (!raw) return;
-                const item = { ...raw };
-                const { house, baseName } = extractHouseAndBaseProduct(item.baseName || item.name);
-
-                // If item has no house and isn't already grouped, push as-is
-                if (!house && (!Array.isArray(item.houseBreakdown) || item.houseBreakdown.length === 0)) {
-                    result.push(item);
-                    return;
-                }
-
-                const dept = item.dept || 'hardlines';
-                const floor = resolveItemFloor(item);
-                const key = `${dept}::${floor}::${baseName.toLowerCase()}`;
-
-                const incomingEntries = (Array.isArray(item.houseBreakdown) && item.houseBreakdown.length > 0)
-                    ? item.houseBreakdown.map(e => ({ ...e }))
-                    : [{ house, qtyLabel: item.qtyLabel || 'x1' }];
-
-                if (!groupMap.has(key)) {
-                    const merged = {
-                        ...item,
-                        baseName,
-                        name: incomingEntries.length > 1 ? `${baseName} (${incomingEntries.length} Houses)` : (item.name || baseName),
-                        houseBreakdown: incomingEntries
-                    };
-                    groupMap.set(key, merged);
-                    result.push(merged);
-                } else {
-                    const target = groupMap.get(key);
-                    if (item.urgent) target.urgent = true;
-                    if (item.picking && !target.picking) {
-                        target.picking = true;
-                        target.pinnedSlot = item.pinnedSlot;
-                    }
-                    incomingEntries.forEach(entry => {
-                        const existing = target.houseBreakdown.find(h => h.house === entry.house);
-                        if (existing) {
-                            if (existing.qtyLabel !== entry.qtyLabel) {
-                                existing.qtyLabel = `${existing.qtyLabel} + ${entry.qtyLabel}`;
-                            }
-                        } else {
-                            target.houseBreakdown.push(entry);
-                        }
-                    });
-                    const count = target.houseBreakdown.length;
-                    target.name = count > 1 ? `${target.baseName} (${count} Houses)` : target.name;
-                    target.qtyLabel = target.houseBreakdown.map(h => `${h.house} ${h.qtyLabel}`).join(' · ');
-                }
-            });
-
-            return result;
-        }
-
-        function applyPinnedSlotsAndPriority(items) {
-            const list = Array.isArray(items) ? items : [];
-            const pinned = new Array(9).fill(null);
-            const unpinned = [];
-
-            // Keep any picking items with a valid pinnedSlot (0-8) locked in place
-            list.forEach(item => {
-                if (!item) return;
-                if (item.picking && typeof item.pinnedSlot === 'number' && item.pinnedSlot >= 0 && item.pinnedSlot < 9 && !pinned[item.pinnedSlot]) {
-                    pinned[item.pinnedSlot] = item;
-                } else {
-                    unpinned.push(item);
-                }
-            });
-
-            // Sort remaining unpinned items: Urgent first, then FIFO arrival order
-            unpinned.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
-
-            const ordered = [];
-            for (let i = 0; i < 9; i++) {
-                if (pinned[i]) {
-                    ordered.push(pinned[i]);
-                } else if (unpinned.length > 0) {
-                    ordered.push(unpinned.shift());
-                }
-            }
-            return ordered.concat(unpinned);
-        }
-
         function applyRemoteStateSnapshot(msg) {
             if (!multiDeviceSyncEnabled || !msg || msg.sourceClientId === boardClientId) return;
             if (msg.targetClientId && msg.targetClientId !== boardClientId) return;
@@ -577,6 +769,7 @@
                 if (msg.oosRegistry && typeof msg.oosRegistry === 'object') {
                     oosRegistry = { ...oosRegistry, ...msg.oosRegistry };
                     saveOosRegistry();
+                    updateOosDrawer();
                 }
                 if (msg.recentRequests && typeof msg.recentRequests === 'object') {
                     recentRequests = { ...recentRequests, ...msg.recentRequests };
@@ -594,71 +787,49 @@
             if (msg.roomCode && String(msg.roomCode).trim().toUpperCase() !== roomCode) return;
 
             if (msg.action === 'picking' && msg.uid) {
-                const target = activeItems.find(i => i.uid === msg.uid);
+                const target = activeItems.find(it => it.uid === msg.uid);
                 if (target) {
                     target.picking = true;
-                    if (typeof msg.pinnedSlot === 'number' && msg.pinnedSlot >= 0 && msg.pinnedSlot < 9) {
-                        target.pinnedSlot = msg.pinnedSlot;
-                    } else {
-                        const idx = getFilteredItems().findIndex(i => i.uid === msg.uid);
-                        if (idx >= 0 && idx < 9) target.pinnedSlot = idx;
-                    }
+                    if (typeof msg.pinnedSlot === 'number') target.pinnedSlot = msg.pinnedSlot;
                     activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
                 }
             } else if (msg.action === 'unpick' && msg.uid) {
-                const target = activeItems.find(i => i.uid === msg.uid);
+                const target = activeItems.find(it => it.uid === msg.uid);
                 if (target) {
                     target.picking = false;
                     delete target.pinnedSlot;
                     activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
                 }
             } else if (msg.action === 'clear' && msg.uid) {
-                const idx = activeItems.findIndex(i => i.uid === msg.uid);
-                if (idx !== -1) {
-                    const [removed] = activeItems.splice(idx, 1);
-                    dismissedUids.add(removed.uid);
-                    clearedHistory.unshift(removed);
+                const target = activeItems.find(it => it.uid === msg.uid);
+                if (target) {
+                    dismissedUids.add(target.uid);
+                    clearedHistory.unshift({ ...target, picking: false });
+                    activeItems = activeItems.filter(it => it.uid !== msg.uid);
                     sessionClearedCount++;
                     activeItems = applyPinnedSlotsAndPriority(activeItems);
+                    saveBoardState();
+                    renderBoard();
                 }
             } else if (msg.action === 'clear_all') {
                 activeItems.forEach(i => dismissedUids.add(i.uid));
                 clearedHistory = [...activeItems, ...clearedHistory].slice(0, 50);
                 activeItems = [];
-            } else if (msg.action === 'undo' && msg.item) {
-                if (!activeItems.some(i => i.uid === msg.item.uid)) {
-                    dismissedUids.delete(msg.item.uid);
-                    activeItems.unshift({ ...msg.item, picking: false, pinnedSlot: undefined });
-                    if (sessionClearedCount > 0) sessionClearedCount--;
-                    activeItems = applyPinnedSlotsAndPriority(activeItems);
-                }
-            }
-            saveBoardState();
-            renderBoard();
-        }
-
-        function ingestWavePayload(payload) {
-            if (!payload || payload.type !== 'picklist_wave' || !Array.isArray(payload.items)) return;
-            if (payload.roomCode && String(payload.roomCode).trim().toUpperCase() !== roomCode) return;
-
-            if (payload.replaceExisting) activeItems = [];
-
-            let added = 0;
-            payload.items.forEach(it => {
-                if (!it || (it.uid && dismissedUids.has(it.uid))) return;
-                if (activeItems.some(e => e.uid === it.uid)) return;
-                if (boardFloor !== 'all' && resolveItemFloor(it) !== boardFloor) return;
-                activeItems.push({ ...it, picking: false, arrivedAt: Date.now() });
-                added++;
-            });
-
-            if (added > 0) {
-                activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems(activeItems));
-                const lastWaveEl = document.getElementById('last-wave-text');
-                if (lastWaveEl) lastWaveEl.textContent = `Last wave: ${payload.sentAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-                playChime();
                 saveBoardState();
                 renderBoard();
+            } else if (msg.action === 'undo' && msg.item && msg.item.uid) {
+                if (!activeItems.some(it => it.uid === msg.item.uid)) {
+                    dismissedUids.delete(msg.item.uid);
+                    activeItems.unshift({ ...msg.item, picking: false });
+                    activeItems = applyPinnedSlotsAndPriority(consolidateBoardItems(activeItems));
+                    sessionClearedCount = Math.max(0, sessionClearedCount - 1);
+                    saveBoardState();
+                    renderBoard();
+                }
             }
         }
 
@@ -669,14 +840,14 @@
                 mqttClient = null;
             }
             if (typeof mqtt === 'undefined') {
-                if (statusText) statusText.textContent = 'OFFLINE';
+                if (statusText) statusText.textContent = 'OFFLINE (NO MQTT)';
                 return;
             }
             const topic = getTopicFromRoom(roomCode, 'all');
             if (statusText) statusText.textContent = 'CONNECTING...';
             try {
                 mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-                    clientId: `hp-board-${Math.random().toString(16).slice(2, 10)}`,
+                    clientId: boardClientId,
                     clean: true,
                     reconnectPeriod: 3000,
                     connectTimeout: 12000
@@ -694,11 +865,17 @@
                     if (statusText) statusText.textContent = 'OFFLINE / RETRYING';
                 });
                 mqttClient.on('error', () => {
-                    if (statusText) statusText.textContent = 'OFFLINE / RETRYING';
+                    if (statusText) statusText.textContent = 'CONNECTION ERROR';
                 });
                 mqttClient.on('message', (msgTopic, message) => {
                     try {
                         const parsed = JSON.parse(message.toString());
+                        if (parsed && parsed.type === 'oos_sync' && parsed.oosRegistry && typeof parsed.oosRegistry === 'object') {
+                            oosRegistry = parsed.oosRegistry;
+                            saveOosRegistry();
+                            updateOosDrawer();
+                            return;
+                        }
                         if (parsed && parsed.type === 'board_action_sync') {
                             applyRemoteBoardAction(parsed);
                             return;
@@ -711,12 +888,6 @@
                         }
                         if (parsed && parsed.type === 'state_snapshot') {
                             applyRemoteStateSnapshot(parsed);
-                            return;
-                        }
-                        if (parsed && parsed.type === 'oos_sync' && parsed.oosRegistry) {
-                            oosRegistry = parsed.oosRegistry;
-                            saveOosRegistry();
-                            updateOosDrawer();
                             return;
                         }
                         ingestWavePayload(parsed);
@@ -737,117 +908,6 @@
                 startRealtimeStream();
                 showToast('Reconnecting to live stream...', true);
             }
-        }
-
-        function handleSlotAction(slotIndex) {
-            const visible = getFilteredItems().slice(0, 9);
-            const item = visible[slotIndex];
-            if (!item) return;
-
-            if (pendingMode === 'unpick') {
-                item.picking = false;
-                delete item.pinnedSlot;
-                pendingMode = null;
-                activeItems = applyPinnedSlotsAndPriority(activeItems);
-                broadcastBoardAction('unpick', { uid: item.uid });
-                saveBoardState();
-                renderBoard();
-                return;
-            }
-            if (pendingMode === 'oos') {
-                const key = `${item.dept || 'hardlines'}::${String(item.name || '').trim().toLowerCase()}`;
-                oosRegistry[key] = {
-                    key,
-                    name: item.name,
-                    dept: item.dept || 'hardlines',
-                    size: '',
-                    zoneLabel: item.zoneLabel || '',
-                    flaggedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                };
-                saveOosRegistry();
-                broadcastOosRegistry();
-                pendingMode = null;
-                const idx = activeItems.findIndex(i => i.uid === item.uid);
-                if (idx !== -1) {
-                    const [removed] = activeItems.splice(idx, 1);
-                    dismissedUids.add(removed.uid);
-                    clearedHistory.unshift(removed);
-                    activeItems = applyPinnedSlotsAndPriority(activeItems);
-                    broadcastBoardAction('clear', { uid: removed.uid });
-                }
-                showToast(`Marked "${item.name}" Out of Stock!`, true);
-                saveBoardState();
-                renderBoard();
-                updateOosDrawer();
-                return;
-            }
-
-            if (!item.picking) {
-                item.picking = true;
-                item.pinnedSlot = slotIndex;
-                activeItems = applyPinnedSlotsAndPriority(activeItems);
-                broadcastBoardAction('picking', { uid: item.uid, pinnedSlot: slotIndex });
-            } else {
-                const idx = activeItems.findIndex(i => i.uid === item.uid);
-                if (idx !== -1) {
-                    const [removed] = activeItems.splice(idx, 1);
-                    dismissedUids.add(removed.uid);
-                    clearedHistory.unshift(removed);
-                    sessionClearedCount++;
-                    activeItems = applyPinnedSlotsAndPriority(activeItems);
-                    broadcastBoardAction('clear', { uid: removed.uid });
-                }
-            }
-            saveBoardState();
-            renderBoard();
-        }
-
-        function undoLastClear() {
-            if (clearedHistory.length === 0) return;
-            const restored = clearedHistory.shift();
-            dismissedUids.delete(restored.uid);
-            restored.picking = false;
-            delete restored.pinnedSlot;
-            activeItems.unshift(restored);
-            if (sessionClearedCount > 0) sessionClearedCount--;
-            activeItems = applyPinnedSlotsAndPriority(activeItems);
-            broadcastBoardAction('undo', { item: restored });
-            saveBoardState();
-            renderBoard();
-            showToast(`Restored "${restored.name}"`);
-        }
-
-        function getFilteredItems() {
-            return activeItems.filter(it => boardFloor === 'all' || resolveItemFloor(it) === boardFloor);
-        }
-
-        function updateOosDrawer() {
-            const entries = Object.values(oosRegistry || {});
-            const countEl = document.getElementById('oos-count');
-            const listEl = document.getElementById('oos-list');
-            if (countEl) countEl.textContent = entries.length;
-            if (!listEl) return;
-            if (entries.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No Out-of-Stock items right now.</p>`;
-                return;
-            }
-            listEl.innerHTML = entries.map(e => `
-                <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-700/60 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-extrabold text-white truncate">${escapeHtml(e.name)}</div>
-                        <div class="text-[10px] text-slate-400">${escapeHtml(e.zoneLabel || '')}${e.flaggedAt ? ` · ${escapeHtml(e.flaggedAt)}` : ''}</div>
-                    </div>
-                    <button type="button" data-restock="${escapeHtml(e.key)}" class="restock-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black shrink-0">Restocked</button>
-                </div>
-            `).join('');
-            listEl.querySelectorAll('.restock-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    delete oosRegistry[btn.dataset.restock];
-                    saveOosRegistry();
-                    broadcastOosRegistry();
-                    updateOosDrawer();
-                });
-            });
         }
 
         function renderQrCodes() {
@@ -956,12 +1016,16 @@
                     ? (isRg ? 'text-purple-300 font-black' : 'text-teal-300 font-black')
                     : 'text-slate-400';
 
+                const arrivedAt = Number(item.arrivedAt) || Date.now();
+                const timerInfo = formatElapsed(arrivedAt);
+
                 return `
                     <button type="button" data-slot="${idx}" class="pick-card text-left p-5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3.5 h-full min-h-[185px] ${cardStateClass}">
                         <div class="flex items-start justify-between gap-2 w-full">
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <span class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-black shrink-0 ${slotBadgeClass}">${slot}</span>
                                 <span class="px-3 py-1 rounded-lg text-sm font-black uppercase tracking-wider shrink-0 ${floorTagClass}">${escapeHtml(floor)}</span>
+                                <span data-arrived-at="${arrivedAt}" class="card-timer-badge px-2.5 py-0.5 rounded-lg border text-xs font-black tabular-nums ${timerInfo.cls}">⏱ ${timerInfo.label}</span>
                                 ${item.urgent ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black uppercase tracking-wider">URGENT</span>` : ''}
                             </div>
                             ${qtyDisplayHtml}
@@ -1011,7 +1075,7 @@
             renderQrCodes();
             renderBoard();
             startRealtimeStream();
-
+            setInterval(updateCardTimers, 1000);
             document.querySelectorAll('.floor-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     boardFloor = btn.dataset.floor;
